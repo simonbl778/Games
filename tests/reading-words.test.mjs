@@ -4,6 +4,7 @@ import {LEVELS, getLevel} from '../docs/silbengenerator/curriculum.js';
 import {ReadingGenerator, availableWords, wordInterval} from '../docs/silbengenerator/reading-generator.js';
 import {WORDS} from '../docs/silbengenerator/words.js';
 import {hasLearnedUnits} from '../docs/silbengenerator/reading-units.js';
+import {practicePlan,normalizePracticeMode} from '../docs/silbengenerator/reading-plan.js';
 import {layoutSchoolChain} from '../docs/silbengenerator/school-script.js';
 
 function randomSource(seed = 37) {
@@ -55,7 +56,7 @@ test('ab der T-Stufe mindestens jedes dritte Wort; höhere Stufen erreichen ihre
 
 test('aktuelle Buchstaben kommen in Zufallssilben und echten Wörtern deutlich häufiger vor; alte Inhalte bleiben erhalten',()=>{
   for(const [id,focus] of [['a08',/t/i],['a13',/n/i],['b01',/[gh]/i]]){
-    const level=getLevel(id),generator=new ReadingGenerator({levelId:id,random:randomSource(812)});
+    const level=getLevel(id),generator=new ReadingGenerator({levelId:id,practiceMode:'mixed',random:randomSource(812)});
     const tasks=Array.from({length:450},()=>generator.next(3));
     const words=tasks.filter(task=>task.isWord),parts=tasks.filter(task=>!task.isWord).flatMap(task=>task.syllables);
     const bank=availableWords(id,level.syllables,3);
@@ -109,7 +110,8 @@ test('in jeder laufenden Vierergruppe steht ab Stufe 4 ein echtes Wort, auch bei
         if (chain.isWord) {
           assert.ok(availableWords(level.id, level.syllables, maximum).some(word => word.text === chain.text));
         } else {
-          assert.ok(chain.count >= Math.max(1, maximum - 1));
+          const cap=practicePlan(level.id,maximum).chainMaximum;
+          assert.ok(chain.count >= Math.max(1,cap-1)&&chain.count<=cap);
           assert.ok(chain.syllables.every(part => level.syllables.includes(part)));
         }
       }
@@ -117,7 +119,7 @@ test('in jeder laufenden Vierergruppe steht ab Stufe 4 ein echtes Wort, auch bei
   }
 });
 
-test('frühe Wörter bleiben kürzer; lange Wörter nutzen ausschließlich tatsächlich gewählte Silben', () => {
+test('fünf bleibt eine Höchstzahl: kurze Wörter haben Vorrang, lange echte Wörter bleiben möglich', () => {
   const early = new ReadingGenerator({levelId: 'a04', random: () => 0});
   const chains = Array.from({length: 4}, () => early.next(5));
   assert.ok(chains[3].isWord);
@@ -125,12 +127,13 @@ test('frühe Wörter bleiben kürzer; lange Wörter nutzen ausschließlich tats�
   assert.ok(!/^(Mama){2,}/.test(chains[3].text));
   for (const id of ['a13', 'b01', 'b12', 'b21']) {
     const generator = new ReadingGenerator({levelId: id, random: () => 0.4});
-    const forced = generator.drawWord(5);
-    assert.ok(forced.count >= 4 && forced.count <= 5, `${id}: ${forced.text}`);
+    const draws=Array.from({length:250},()=>generator.next(5)).filter(task=>task.isWord);
+    assert.ok(draws.filter(word=>word.count<=3).length/draws.length>=0.8,`${id}: zu viele lange Wörter`);
   }
   const syllables = ['feu', 'er', 'wehr', 'au', 'to'];
-  const selected = new ReadingGenerator({levelId: 'b21', syllables, random: () => 0});
-  const five = selected.drawWord(5);
+  const selected = new ReadingGenerator({levelId: 'b21', syllables, random: randomSource(21)});
+  const five = Array.from({length:200},()=>selected.next(5)).find(word=>word.text==='Feuerwehrauto');
+  assert.ok(five,'Ein langes freigegebenes Wort bleibt gelegentlich möglich.');
   assert.equal(five.text, 'Feuerwehrauto');assert.equal(five.count, 5);
   assert.ok(five.syllables.every(part => syllables.includes(part.toLowerCase())));
 });
@@ -138,7 +141,8 @@ test('frühe Wörter bleiben kürzer; lange Wörter nutzen ausschließlich tats�
 test('Mumm aus den Screenshots ist weder bei kompletter Stufe 4 noch bei mu allein zulässig', () => {
   assert.ok(!WORDS.some(word => word.text === 'Mumm'));
   assert.deepEqual(availableWords('a04', ['mu'], 1), []);
-  assert.throws(() => new ReadingGenerator({levelId: 'a04', syllables: ['mu']}).next(1), /kein passendes echtes Wort/);
+  assert.equal(new ReadingGenerator({levelId:'a04',syllables:['mu']}).next(1).text.toLowerCase(),'mu');
+  assert.throws(()=>new ReadingGenerator({levelId:'a04',syllables:['mu'],practiceMode:'words'}).next(1),/kein passendes echtes Wort/);
   assert.deepEqual(new Set(availableWords('a04', undefined, 1).map(word => word.text)), new Set(['um', 'im', 'am']));
   for (const level of LEVELS) for (const word of availableWords(level.id)) {
     assert.ok(!/mm/i.test(word.text));
@@ -156,7 +160,7 @@ test('vollständige Kapitel bieten echte Wortendsilben an; eigene Abwahlen bleib
   const noSer=getLevel('a13').syllables.filter(part=>part!=='ser');
   assert.ok(!availableWords('a13',noSer).some(word => word.text === 'Wassermelone'));
   const generator = new ReadingGenerator({levelId: 'a13', random: () => 0});
-  const first = generator.drawWord(5);assert.ok(first.count>=4);
+  const first = generator.drawWord(5);assert.ok(first.count>=1&&first.count<=5);
   generator.recentWords = [first.text];generator.previousText = 'mamamama';
   const next = generator.drawWord(5);assert.notEqual(next.text, first.text);
   assert.ok(next.syllables.every(part => getLevel('a13').syllables.includes(part.toLowerCase())));
@@ -217,13 +221,58 @@ test('eigene Silbenauswahl fügt weder unbekannte Silben noch abgewählte Lautve
   assert.ok(availableWords('a04', ['ma']).some(word => word.text === 'Mama'));
   assert.ok(!availableWords('a04', ['ma']).some(word => word.text === 'Omi'));
   assert.deepEqual(availableWords('a04', ['i']), []);
-  assert.throws(() => new ReadingGenerator({levelId: 'a04', syllables: ['i']}).next(5), /kein passendes echtes Wort/);
-  assert.throws(() => new ReadingGenerator({levelId: 'a04', syllables: ['ma']}).next(1), /kein passendes echtes Wort/);
+  assert.ok(new ReadingGenerator({levelId:'a04',syllables:['i']}).next(5).syllables.every(part=>part==='i'));
+  assert.equal(new ReadingGenerator({levelId:'a04',syllables:['ma']}).next(1).text.toLowerCase(),'ma');
   const withoutNg = getLevel('b10').syllables.filter(part => !part.includes('ng') && !part.includes('nk'));
   assert.ok(!availableWords('b10', withoutNg).some(word => ['danke', 'Bank', 'singen'].includes(word.text)));
   const generator = new ReadingGenerator({levelId: 'a04', syllables: ['ma'], random: randomSource()});
   for (const chain of Array.from({length: 50}, () => generator.next(5))) {
     assert.ok(chain.isWord ? chain.text === 'Mama' : chain.syllables.every(part => part === 'ma'));
+  }
+});
+
+test('die Automatik steigt sinnvoll, echte Wörter sind früher wählbar und Silbenmix bleibt auch in Teil B möglich',()=>{
+  for(const [id,window,minimum] of [['a04',2,1],['a08',3,2],['a13',5,4],['b01',1,1]]){
+    const g=new ReadingGenerator({levelId:id,random:randomSource(59)});
+    const tasks=Array.from({length:100},()=>g.next(5));
+    for(let i=0;i<=tasks.length-window;i++)assert.ok(tasks.slice(i,i+window).filter(t=>t.isWord).length>=minimum,id);
+    assert.ok(tasks.every(t=>t.isWord||t.count<=(getLevel(id).number<8?2:3)));
+  }
+  const words=new ReadingGenerator({levelId:'a08',practiceMode:'words',random:randomSource()});
+  assert.ok(Array.from({length:60},()=>words.next(5)).every(t=>t.isWord));
+  const mixed=new ReadingGenerator({levelId:'b01',practiceMode:'mixed',random:randomSource()});
+  const mix=Array.from({length:80},()=>mixed.next(5));
+  assert.ok(mix.some(t=>!t.isWord));assert.ok(mix.filter(t=>t.isWord).length>=64);
+  assert.equal(normalizePracticeMode('ungültig'),'auto');
+});
+
+test('kurze echte Wörter behalten den aktuellen Kapitel-Schwerpunkt auch in reinen Wortübungen',()=>{
+  for(const [id,focus] of [['a08',/t/i],['a13',/n/i],['b01',/[gh]/i]]){
+    const pool=availableWords(id),g=new ReadingGenerator({levelId:id,practiceMode:'words',random:randomSource(42)});
+    const tasks=Array.from({length:400},()=>g.next(5));
+    const base=pool.filter(word=>focus.test(word.text)).length/pool.length;
+    assert.ok(tasks.filter(word=>focus.test(word.text)).length/tasks.length>base+0.15,id);
+    assert.ok(tasks.some(word=>!focus.test(word.text)),`${id}: frühere Inhalte fehlen`);
+    assert.ok(tasks.filter(word=>word.count<=3).length/tasks.length>0.8,id);
+  }
+});
+
+test('Zufallstreffer werden als ganze Wörter erkannt, korrekt geschrieben und nie mit abgewählten Wortgrenzen getarnt',()=>{
+  for(const [id,parts,text] of [['a07',['mo','le'],'Mole'],['a07',['mu','li'],'Muli'],['a10',['mu','se'],'Muse'],['a10',['o','a','se'],'Oase'],['a07',['li','la'],'lila']]){
+    const generator=new ReadingGenerator({levelId:id,syllables:parts,random:randomSource(8)});
+    const tasks=Array.from({length:140},()=>generator.next(3));
+    assert.ok(tasks.some(task=>task.text===text));
+    for(const task of tasks)if(task.text.toLowerCase()===text.toLowerCase()){
+      assert.equal(task.text,text);assert.equal(task.isWord,true);
+      assert.deepEqual(task.syllables,WORDS.find(word=>word.text===text).syllables);
+    }
+  }
+  const unreviewed=new ReadingGenerator({levelId:'a07',syllables:['ma','li'],random:randomSource()});
+  for(let i=0;i<60;i++)assert.notEqual(unreviewed.next(5).text.toLowerCase(),'mali');
+  const limited=new ReadingGenerator({levelId:'a08',syllables:['tom','a','te'],random:randomSource(99)});
+  for(let i=0;i<200;i++){
+    const task=limited.next(3);assert.notEqual(task.text.toLowerCase(),'tomate');
+    assert.ok(task.syllables.every(part=>['tom','a','te'].includes(part.toLowerCase())));
   }
 });
 

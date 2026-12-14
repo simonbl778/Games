@@ -1,4 +1,4 @@
-Silbengenerator - Silbenfarben, Kapitel-Schwerpunkt und mehr echte Woerter 1.10.0
+Silbengenerator - Silbenfarben, Kapitel-Schwerpunkt und mehr echte Woerter 1.11.0
 
 1. APK auf das Android-Handy herunterladen und oeffnen.
 2. Ist bereits eine APK ab Version 1.1.0 installiert: normal darueber installieren.
@@ -23,7 +23,7 @@ Unbekannte Lautverbindungen wie ei und ie entstehen auch an
 Silbengrenzen nicht vor ihrer Freigabe.
 
 Weiterhin: Alle 19 Kapitel von Teil A wurden geprueft. Der Wortschatz waechst
-bei vollstaendiger Auswahl und hoechstens fuenf Silben auf 1.140 Woerter.
+bei vollstaendiger Auswahl und hoechstens fuenf Silben auf 1.145 Woerter.
 Ab Kapitel 7 werden die benoetigten geschlossenen Silben und Wortendsilben
 sichtbar zur Auswahl angeboten. Vollstaendige alte Standardauswahlen
 werden ergaenzt; individuelle Abwahlen bleiben erhalten.
@@ -38,7 +38,7 @@ Weiterhin: Jedes echte Wort verwendet nur ausdruecklich ausgewaehlte Silben.
 Es werden keine zusaetzlichen Endkonsonanten angehaengt.
 Mumm und andere Woerter mit mm werden ausgelassen. Auch zufaellige
 Silbenketten erzeugen kein mm an den Verbindungsstellen.
-Ohne passendes echtes Wort bittet die Startseite um eine erweiterte Auswahl.
+Im reinen Wortmodus braucht es ein passendes echtes Wort; der Silbenmix bleibt moeglich.
 
 Weiterhin: In Stufe 4 sind am, im, um und om standardmaessig ausgewaehlt.
 Mit dem e in Stufe 5 kommt em dazu. Eigene Silbenauswahlen bleiben erhalten.
@@ -47,16 +47,21 @@ Unten mittig steht ein geschaetztes Tempo aus den letzten bis zu fuenf Aufgaben.
 Hintergrundzeit zaehlt nicht mit. Es ist keine schulische Normbewertung;
 die App kann Lesefehler nicht automatisch erkennen.
 
-Neu: Stufen 4-7: spaetestens jede vierte Aufgabe ein echtes Wort.
-Ab der T-Stufe 8: spaetestens jede dritte Aufgabe ein echtes Wort.
-Stufen 13-19: mindestens zwei von je drei Aufgaben sind echte Woerter.
-Arbeitsheft B: mindestens vier von je fuenf Aufgaben sind echte Woerter.
-Das gilt auch bei maximal fuenf Silben. Fehlen noch lange echte Woerter,
-darf die Wortaufgabe kuerzer sein. Die gewaehlte Hoechstzahl gilt weiter.
+Neu: Uebungsart "Passend zur Lernstufe", "Nur echte Woerter" oder
+"Woerter und Silbenketten" auswaehlen; die Wahl wird gespeichert.
+In der Automatik kommen zunaechst mindestens zur Haelfte echte Woerter,
+soweit die Auswahl dies erlaubt. Ab Stufe 8 zwei von drei, ab Stufe 13
+vier von fuenf, in Teil B nur echte Woerter. Der Silbenmix bleibt waehlbar.
+Die Hoechstzahl fuenf zwingt nicht zu langen Woertern: kurze echte
+Woerter haben Vorrang. Zufallsketten bleiben bei zwei bzw. drei Bausteinen.
+Neue Kapitelinhalte kommen weiterhin haeufiger dran. Worttreffer erhalten
+die richtige Gross-/Kleinschreibung und ihre wirklichen Silbengrenzen.
+Eine zusaetzliche lokale Wortformliste faengt weitere ungepruefte Treffer
+ab. Die App prueft keine Lesefehler und steigert nicht nach Klicktempo.
 Echte Woerter haben korrekte Gross-/Kleinschreibung und echte Silbengrenzen.
 Eigene Silbenauswahlen bleiben beruecksichtigt. Ohne passendes echtes Wort
-bittet die Startseite um weitere Silben oder eine hoehere Silbenzahl.
+ist der Silbenmix moeglich; der reine Wortmodus braucht weitere Bausteine.
 Die gespeicherten Stufen, Zaehler, Timer, Belohnungsklang und Schriften
 bleiben erhalten. Alle Woerter und Spieldateien funktionieren offline.
 
-Nach der Installation steht unten auf der Startseite: Version 1.10.0.
+Nach der Installation steht unten auf der Startseite: Version 1.11.0.

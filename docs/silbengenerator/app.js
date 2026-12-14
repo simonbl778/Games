@@ -1,6 +1,7 @@
 import { DEFAULT_MAX_SYLLABLES } from './config.js';
 import { getMinSyllables, validateMaxSyllables } from './generator.js';
-import { ReadingGenerator, availableWords, wordInterval, wordPattern } from './reading-generator.js';
+import { ReadingGenerator, availableWords } from './reading-generator.js';
+import {normalizePracticeMode,practicePlan} from './reading-plan.js';
 import { renderChain } from './presentation.js';
 import { normalizeReadingFont, readingHeightFactor, ensureReadingFont } from './typography.js';
 
@@ -19,6 +20,7 @@ const wordCollator = new Intl.Collator('de', {usage: 'sort', sensitivity: 'accen
 let wordListSignature = null;
 let maximum = DEFAULT_MAX_SYLLABLES;
 let readingFont = 'print';
+let practiceMode = 'auto';
 let starting = false;
 let readingGenerator;
 let currentChain;
@@ -40,6 +42,8 @@ try {
   const saved = localStorage.getItem('silbengenerator.maximum');
   if (saved !== null) maximum = validateMaxSyllables(Number(saved));
 } catch { /* Reading works when browser storage is unavailable. */ }
+try {practiceMode=normalizePracticeMode(localStorage.getItem('silbengenerator.practice-mode'));}catch{/* Optional. */}
+$('practice-mode').value=practiceMode;
 
 for (const part of ['', 'A', 'B']) {
   const group = part ? document.createElement('optgroup') : levelSelect;
@@ -80,23 +84,33 @@ function refreshSelectedSyllables() {
   saveSelection(storage, selection);
 }
 function refreshWordAvailability() {
-  const interval = wordInterval(selection.levelId);
+  const plan=practicePlan(selection.levelId,maximum,practiceMode);
+  const interval = plan.interval;
   const empty = selection.syllables.length === 0;
   const words = availableWords(selection.levelId, selection.syllables, maximum);
-  const unavailable = !empty && interval > 0 && words.length === 0;
+  const unavailable = !empty && words.length === 0;
   renderWordCatalog(words);
   $('word-selection-error').hidden = !unavailable;
-  $('start-button').disabled = empty || unavailable;
-  $('word-help').hidden = !interval;
-  const ordinal = {2: 'zweite', 3: 'dritte', 4: 'vierte'};
-  const pattern=wordPattern(selection.levelId);
+  $('word-selection-error').textContent=plan.onlyWords
+    ? 'Für diese Auswahl gibt es noch kein passendes Wort im Spielwortschatz. Wähle weitere Silben oder „Wörter und Silbenketten“.'
+    : 'Für diese Auswahl gibt es noch kein passendes Wort im Spielwortschatz. Wir üben kurze Silbenketten mit deinen gewählten Bausteinen.';
+  $('word-selection-error').className=plan.onlyWords?'font-error':'level-help';
+  $('word-selection-error').setAttribute('role',plan.onlyWords?'alert':'status');
+  $('start-button').disabled = empty || (unavailable&&plan.onlyWords);
+  $('word-help').hidden = !interval||words.length===0;
+  const pattern=plan.pattern;
   const share=pattern.filter(Boolean).length;
-  const promise=share===4 ? 'Mindestens vier von je fünf Aufgaben sind echte Wörter.'
+  const promise=plan.onlyWords ? 'Jede Aufgabe ist ein echtes Wort.' : share===4 ? 'Mindestens vier von je fünf Aufgaben sind echte Wörter.'
     : share===2 ? 'Mindestens zwei von je drei Aufgaben sind echte Wörter.'
-    : `Spätestens jede ${ordinal[interval]} Aufgabe ist ein echtes Wort.`;
+    : 'Spätestens jede zweite Aufgabe ist ein echtes Wort.';
   $('word-help').textContent = interval
-    ? `${promise} Falls nötig, ist ein Wort kürzer als die gewählte Silbenlänge.`
+    ? `${promise} Kurze Wörter kommen häufiger vor; die aktuellen Lerninhalte bleiben im Schwerpunkt.`
     : '';
+  $('practice-mode-help').textContent=practiceMode==='words'
+    ? 'Echte Wörter aus deiner Auswahl. Neue Buchstaben und Silben kommen weiterhin häufiger vor.'
+    : practiceMode==='mixed' ? 'Kurze Silbenketten ergänzen die Wortübungen, auch in höheren Stufen.'
+    : plan.onlyWords ? 'Ab Teil B sind echte Wörter der Standard. Bei Bedarf kannst du Silbenketten zusätzlich wählen.'
+    : 'Die Übung wächst mit der Lernstufe: mehr echte Wörter, kurze Silbenketten und bekannte Inhalte zum Wiederholen.';
 }
 function renderWordCatalog(words) {
   const ordered=[...words].sort((a,b)=>wordCollator.compare(a.text,b.text));
@@ -136,14 +150,17 @@ colorOption.checked = true;
 function updateSelection() {
   const values = new FormData(form);
   maximum = validateMaxSyllables(Number(values.get('max-syllables')));
+  practiceMode=normalizePracticeMode(values.get('practice-mode'));
+  try {localStorage.setItem('silbengenerator.practice-mode',practiceMode);}catch{/* Optional. */}
   readingFont = normalizeReadingFont(values.get('reading-font'));
   document.body.classList.toggle('cursive-reading', readingFont !== 'print');
   document.body.classList.toggle('la-reading', readingFont === 'la');
   document.body.classList.toggle('va-reading', readingFont === 'va');
   $('font-error').hidden = true;
-  $('selection-summary').textContent = maximum === 1
-    ? 'Immer eine Silbe pro Kette'
-    : `Zufällig ${getMinSyllables(maximum)} bis ${maximum} Silben pro Kette`;
+  const plan=practicePlan(selection.levelId,maximum,practiceMode);
+  const wordLimit=`Wörter bis zu ${maximum} ${maximum===1?'Silbe':'Silben'}`;
+  $('selection-summary').textContent=plan.onlyWords?`Echte Wörter bis zu ${maximum} ${maximum===1?'Silbe':'Silben'} – kurze Wörter bleiben dabei.`
+    : `${plan.chainMaximum===1?'Einzelne Silben':`Kurze Ketten mit ${getMinSyllables(plan.chainMaximum)} bis ${plan.chainMaximum} Silben`}. ${wordLimit}.`;
   refreshWordAvailability();
 }
 updateSelection();
@@ -226,7 +243,7 @@ form.addEventListener('submit', async (event) => {
   saveSelection(storage, selection);
   session.start();
   if (document.hidden) session.pause();
-  readingGenerator = new ReadingGenerator({levelId: selection.levelId, syllables: selection.syllables});
+  readingGenerator = new ReadingGenerator({levelId: selection.levelId, syllables: selection.syllables,practiceMode});
   lastAdvance = -Infinity;
   clockInterval = setInterval(updatePracticeHud, 250);
   $('practice-count').hidden = false; $('practice-clock').hidden = false;

@@ -58,9 +58,18 @@
               <p id="selection-error" class="font-error" role="alert" hidden>Bitte mindestens eine Silbe auswählen.</p>
               <p id="word-selection-error" class="font-error" role="alert" hidden>Für diese Auswahl gibt es im Spielwortschatz noch kein passendes Wort. Wähle weitere Silben oder eine höhere Silbenzahl.</p>
             </fieldset>
+            <fieldset class="level-choice practice-choice">
+              <legend id="practice-mode-title">Wie üben wir?</legend>
+              <div class="practice-select-wrap"><select id="practice-mode" name="practice-mode" aria-labelledby="practice-mode-title" aria-describedby="practice-mode-help">
+                <option value="auto">Passend zur Lernstufe</option>
+                <option value="words">Nur echte Wörter</option>
+                <option value="mixed">Wörter und Silbenketten</option>
+              </select></div>
+              <p id="practice-mode-help" class="level-help"></p>
+            </fieldset>
             <fieldset>
               <legend>Wie viele Silben<br> höchstens?</legend>
-              <p class="field-help" id="max-help">Auch ein einzelner Vokal zählt als Silbe.</p>
+              <p class="field-help" id="max-help">Eine Obergrenze: Kurze Wörter kommen weiterhin vor. Auch ein einzelner Vokal zählt als Silbe.</p>
               <div class="number-options" aria-describedby="max-help">
                 <label class="number-option"><input type="radio" name="max-syllables" value="1"><span class="number-face"><span>1</span><span class="option-dots" aria-hidden="true">●</span></span></label>
                 <label class="number-option"><input type="radio" name="max-syllables" value="2"><span class="number-face"><span>2</span><span class="option-dots" aria-hidden="true">●●</span></span></label>
@@ -119,7 +128,7 @@
         </section>
       </main>
 
-      <footer class="app-footer" id="app-footer"><span>Neugierig bleiben. Weiterlesen.</span><div class="install-area"><span id="app-version">Version 1.10.0</span><span id="offline-status" role="status" aria-live="polite"></span><button id="install-button" type="button" class="text-button">Aufs Handy</button></div></footer>
+      <footer class="app-footer" id="app-footer"><span>Neugierig bleiben. Weiterlesen.</span><div class="install-area"><span id="app-version">Version 1.11.0</span><span id="offline-status" role="status" aria-live="polite"></span><button id="install-button" type="button" class="text-button">Aufs Handy</button></div></footer>
       <div id="update-notice" class="update-notice" role="status" hidden><span>Eine neue Version ist bereit.</span><button id="update-button" type="button">Jetzt laden</button></div>
       <dialog id="install-dialog" aria-labelledby="install-title">
         <button class="dialog-close" id="close-install" aria-label="Schließen" type="button">×</button>

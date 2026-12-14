@@ -1,0 +1,13 @@
+The derived word-form data in word-guard.js are licensed under
+Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+
+Full license and legal code:
+https://creativecommons.org/licenses/by-sa/4.0/
+https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+Attribution: Hermit Dave / FrequencyWords; underlying corpus:
+OPUS / OpenSubtitles 2018.
+https://github.com/hermitdave/FrequencyWords
+
+The data have been filtered and reformatted; the source, checksum and changes
+are recorded in SOURCE.txt. This notice applies to the derived word-form data.

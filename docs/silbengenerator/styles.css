@@ -130,6 +130,10 @@ dialog .eyebrow{font-size:9px;padding-right:18px}
 .level-choice legend{font-size:17px;line-height:1.35;margin-bottom:10px}
 .level-label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
 #level-select{width:100%;min-height:44px;border:1px solid #c9d3c5;border-radius:11px;padding:10px 12px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px}
+.practice-select-wrap{position:relative}
+.practice-select-wrap::after{content:"";position:absolute;right:17px;top:17px;width:7px;height:7px;border-right:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(45deg);pointer-events:none}
+#practice-mode{appearance:none;width:100%;min-height:44px;border:1px solid #c9d3c5;border-radius:11px;padding:10px 36px 10px 12px;background:var(--paper);color:var(--ink);font:inherit;font-size:.875rem}
+#practice-mode:focus-visible{outline:3px solid #b18124;outline-offset:3px}
 .level-help{font-size:11px;line-height:1.5;color:var(--muted);margin:8px 0 10px}
 .syllable-picker{font-size:12px}.syllable-picker summary{cursor:pointer;color:var(--green);padding:7px 0;min-height:32px}
 .syllable-actions{display:flex;gap:8px;margin:7px 0}.syllable-actions button{border:1px solid var(--line);border-radius:8px;background:var(--sage);color:var(--green);padding:8px;font-size:11px;min-height:36px}

@@ -2,129 +2,122 @@ import {getLevel} from './curriculum.js';
 import {generateChain, getMinSyllables, validateMaxSyllables} from './generator.js';
 import {WORDS} from './words.js';
 import {readingUnits, hasLearnedUnits, hasUnlearnedCombination} from './reading-units.js';
+import {normalizePracticeMode, practicePlan, wordPattern, wordInterval} from './reading-plan.js';
+import {isUnreviewedForm} from './lexicon/word-guard.js';
 
-const WORD_PATTERNS=Object.freeze({
-  early:Object.freeze([false,false,false,true]),
-  t:Object.freeze([false,false,true]),
-  advanced:Object.freeze([true,true,false]),
-  b:Object.freeze([true,true,true,true,false]),
-  none:Object.freeze([false]),
-});
+export {wordPattern,wordInterval};
+const BY_TEXT=new Map(WORDS.map(word=>[word.text.toLowerCase(),word]));
+const VOWELS=new Set(['a','e','i','o','u','ä','ö','ü','y','ei','ie','ai','au','eu','äu']);
 
-export function wordPattern(levelId) {
-  const number=getLevel(levelId).number;
-  return number>=20 ? WORD_PATTERNS.b : number>=13 ? WORD_PATTERNS.advanced : number>=8 ? WORD_PATTERNS.t : number>=4 ? WORD_PATTERNS.early : WORD_PATTERNS.none;
-}
-
-/** A fixed upper gap, rather than a chance of drawing a word. */
-export function wordInterval(levelId) {
-  const number = getLevel(levelId).number;
-  return number >= 13 ? 2 : number >= 8 ? 3 : number >= 4 ? 4 : 0;
-}
-
-/** Respect both the workbook stage and a parent's reduced syllable selection. */
-export function availableWords(levelId, selected = getLevel(levelId).syllables, maximum = 5) {
+/** Count and practice use exactly the same explicitly selected word syllables. */
+export function availableWords(levelId,selected=getLevel(levelId).syllables,maximum=5){
   validateMaxSyllables(maximum);
-  const level = getLevel(levelId);
-  const selectedSet = new Set(selected.map(s => s.toLowerCase()));
-  const activeUnits = new Set([...selectedSet].flatMap(readingUnits));
-  return WORDS.filter(word => word.firstLevel <= (level.number || 4) && word.count <= maximum && !/mm/i.test(word.text) &&
-    hasLearnedUnits(word, activeUnits) &&
-    // Complete selection is not permission to invent codas or other syllables.
-    // Every real, correctly separated word syllable must be explicitly selected.
-    word.syllables.every(syllable => selectedSet.has(syllable.toLowerCase()))
-  );
+  const level=getLevel(levelId);
+  const selectedSet=new Set(selected.map(part=>part.toLowerCase()));
+  const activeUnits=new Set([...selectedSet].flatMap(readingUnits));
+  return WORDS.filter(word=>word.firstLevel<=(level.number||4)&&word.count<=maximum&&!/mm/i.test(word.text)&&
+    hasLearnedUnits(word,activeUnits)&&word.syllables.every(part=>selectedSet.has(part.toLowerCase())));
 }
 
-function drawIndex(size, random) {
-  const value = random();
-  if (!Number.isFinite(value) || value < 0 || value >= 1) {
-    throw new RangeError('Die Zufallsquelle muss einen Wert von 0 bis kleiner als 1 liefern.');
+function randomValue(random){
+  const value=random();
+  if(!Number.isFinite(value)||value<0||value>=1)throw new RangeError('Die Zufallsquelle muss einen Wert von 0 bis kleiner als 1 liefern.');
+  return value;
+}
+
+function wordWeight(word,target){
+  const extra=Math.max(0,word.count-target);
+  const length=extra===0?1:extra===1?0.35:0.12;
+  let clusters=0;
+  for(const part of word.syllables){
+    let consonants=0;
+    for(const unit of readingUnits(part)){
+      consonants=VOWELS.has(unit)?0:consonants+1;
+      if(consonants>1)clusters+=1;
+    }
   }
-  return Math.floor(value * size);
+  // Syllable count is only one part of difficulty; known consonant clusters
+  // and letter length also matter. These are app heuristics, not test norms.
+  return length/(1+0.15*clusters+0.025*Math.max(0,word.text.length-7));
 }
 
-/** One instance per practice session; neither taps nor word spelling alter the quota. */
-export class ReadingGenerator {
-  constructor({levelId = 'previous', syllables = getLevel(levelId).syllables, random = Math.random} = {}) {
-    if (typeof random !== 'function') throw new TypeError('Die Zufallsquelle muss eine Funktion sein.');
-    this.syllables = [...syllables];
+function weightedWord(pool,target,random){
+  const weights=pool.map(word=>wordWeight(word,target));
+  let draw=randomValue(random)*weights.reduce((sum,weight)=>sum+weight,0);
+  for(let index=0;index<pool.length;index++){
+    draw-=weights[index];if(draw<0)return pool[index];
+  }
+  return pool.at(-1);
+}
+
+export class ReadingGenerator{
+  constructor({levelId='previous',syllables=getLevel(levelId).syllables,practiceMode='auto',random=Math.random}={}){
+    if(typeof random!=='function')throw new TypeError('Die Zufallsquelle muss eine Funktion sein.');
     const level=getLevel(levelId);
+    this.levelId=level.id;this.practiceMode=normalizePracticeMode(practiceMode);
+    this.syllables=[...syllables];
     this.learnedUnits=new Set(this.syllables.flatMap(readingUnits));
     if(level.units)this.learnedUnits=new Set([...this.learnedUnits].filter(unit=>level.units.includes(unit)));
     this.focusUnits=new Set(level.focusUnits||[]);
     this.preferredSyllables=this.syllables.filter(part=>readingUnits(part).some(unit=>this.focusUnits.has(unit)));
-    this.words = availableWords(levelId, syllables);
-    this.byText = new Map(this.words.map(word => [word.text.toLowerCase(), word]));
-    this.interval = wordInterval(levelId);
-    this.pattern=wordPattern(levelId);
-    this.taskIndex=0;
-    this.random = random;
-    this.previousText = '';
-    this.sinceWord = 0;
-    this.recentWords = [];
+    this.words=availableWords(levelId,syllables);
+    this.byText=new Map(this.words.map(word=>[word.text.toLowerCase(),word]));
+    this.interval=wordInterval(levelId,this.practiceMode);
+    this.pattern=wordPattern(levelId,this.practiceMode);
+    this.random=random;this.previousText='';this.sinceWord=0;this.taskIndex=0;this.recentWords=[];
   }
 
-  asWord(word) {
-    // Never randomly alter the capitalization of nouns, names, verbs or adjectives.
-    return {text: word.text, syllables: [...word.syllables], count: word.count, isWord: true};
+  asWord(word){return {text:word.text,syllables:[...word.syllables],count:word.count,isWord:true};}
+
+  drawWord(maximum){
+    const plan=practicePlan(this.levelId,maximum,this.practiceMode);
+    const allowed=this.words.filter(word=>word.count<=maximum);
+    if(!allowed.length)throw new RangeError('Für diese Auswahl gibt es noch kein passendes echtes Wort.');
+    const different=allowed.filter(word=>word.text!==this.previousText);
+    const eligible=different.length?different:allowed;
+    const recent=new Set(this.recentWords.slice(-3));
+    const fresh=eligible.filter(word=>!recent.has(word.text));
+    let pool=fresh.length?fresh:eligible;
+    const focused=pool.filter(word=>word.syllables.some(part=>readingUnits(part).some(unit=>this.focusUnits.has(unit))));
+    // Keep the new chapter content prominent even in a session containing only
+    // real words. A short focused word need not compete with five-syllable words.
+    if(focused.length&&randomValue(this.random)<0.65)pool=focused;
+    return this.asWord(weightedWord(pool,plan.wordTarget,this.random));
   }
 
-  drawWord(maximum) {
-    const allowed = this.words.filter(word => word.count <= maximum);
-    if (!allowed.length) throw new RangeError('Für diese Auswahl gibt es noch kein passendes echtes Wort.');
-    const nonRepeating = allowed.filter(word => word.text !== this.previousText);
-    const eligible = nonRepeating.length ? nonRepeating : allowed;
-    const matchingLength = eligible.filter(word => word.count >= getMinSyllables(maximum));
-    const freshLong = matchingLength.filter(word => !this.recentWords.includes(word.text));
-    const fresh = eligible.filter(word => !this.recentWords.includes(word.text));
-    // A lone long word must not monopolize every word task. A shorter selected
-    // word is preferable to repeating it throughout the session.
-    let pool = freshLong.length ? freshLong : fresh.length ? fresh : matchingLength.length ? matchingLength : eligible;
-    const focused=(fresh.length?fresh:eligible).filter(word=>word.syllables.some(part=>readingUnits(part).some(unit=>this.focusUnits.has(unit))));
-    const longFocused=focused.filter(word=>word.count>=getMinSyllables(maximum));
-    if(focused.length&&this.random()<0.65)pool=longFocused.length?longFocused:focused;
-    return this.asWord(pool[drawIndex(pool.length, this.random)]);
-  }
-
-  next(maximum) {
-    validateMaxSyllables(maximum);
-    // Reject impossible custom choices before showing exercises, rather than quietly
-    // dropping the word guarantee or adding unknown syllables.
-    if (this.interval && !this.words.some(word => word.count <= maximum)) {
-      throw new RangeError('Für diese Auswahl gibt es noch kein passendes echtes Wort.');
+  practiceChain(plan,allowed){
+    for(let attempt=0;attempt<8;attempt++){
+      const chain=generateChain(plan.chainMaximum,{random:this.random,previousText:this.previousText,
+        syllables:this.syllables,preferredSyllables:this.preferredSyllables,learnedUnits:this.learnedUnits});
+      const recognized=BY_TEXT.get(chain.text.toLowerCase());
+      if(!recognized&&!(chain.count>1&&isUnreviewedForm(chain.text)))return {...chain,isWord:false};
+      const permitted=this.byText.get(chain.text.toLowerCase());
+      if(permitted&&permitted.count<=plan.maximum&&permitted.text!==this.previousText)return this.asWord(permitted);
+      // A word with unselected actual syllables must not reappear disguised as
+      // a randomly capitalized chain with an incorrect color boundary.
     }
-    let chain;
-    if (this.pattern[this.taskIndex%this.pattern.length] || (this.interval && this.sinceWord >= this.interval - 1)) {
-      chain = this.drawWord(maximum);
-    } else {
-      chain = generateChain(maximum, {random: this.random, previousText: this.previousText, syllables: this.syllables, preferredSyllables:this.preferredSyllables, learnedUnits:this.learnedUnits});
-      const known = this.byText.get(chain.text.toLowerCase());
-      if (known && known.count <= maximum) chain = this.asWord(known);
-      else chain = {...chain, isWord: false};
-      if (chain.isWord && chain.text === this.previousText) {
-        if (this.words.some(word => word.count <= maximum && word.text !== chain.text)) chain = this.drawWord(maximum);
-        else {
-          // For ma alone, a chance hit on Mama must not become mama or repeat Mama.
-          // Choose a different permitted practice chain with bounded work.
-          search: for (let count = getMinSyllables(maximum); count <= maximum; count++) {
-            for (const part of this.syllables) {
-              const text = part.repeat(count);
-              if (!/mm/i.test(text) && !hasUnlearnedCombination(text,this.learnedUnits) && text.toLowerCase() !== this.previousText.toLowerCase() && !this.byText.has(text.toLowerCase())) {
-                chain = {text, syllables: Array(count).fill(part), count, isWord: false};
-                break search;
-              }
-            }
-          }
-        }
-      }
+    // Deterministic, bounded escape for constant random sources and tiny pools.
+    for(let count=getMinSyllables(plan.chainMaximum);count<=plan.chainMaximum;count++)for(const part of this.syllables){
+      const text=part.repeat(count).toLowerCase();
+      if(/mm/i.test(text)||hasUnlearnedCombination(text,this.learnedUnits)||BY_TEXT.has(text)||(count>1&&isUnreviewedForm(text))||text===this.previousText.toLowerCase())continue;
+      return {text,syllables:Array(count).fill(part),count,isWord:false};
     }
-    if (chain.isWord) {
-      this.sinceWord = 0;
-      this.recentWords = [...this.recentWords.filter(text => text !== chain.text), chain.text].slice(-8);
-    } else this.sinceWord += 1;
-    this.previousText = chain.text;
-    this.taskIndex+=1;
+    if(allowed.length)return this.drawWord(plan.maximum);
+    throw new RangeError('Mit diesen Silben lässt sich gerade keine passende Aufgabe bilden.');
+  }
+
+  next(maximum){
+    const plan=practicePlan(this.levelId,maximum,this.practiceMode);
+    const allowed=this.words.filter(word=>word.count<=maximum);
+    if(plan.onlyWords&&!allowed.length)throw new RangeError('Für diese Auswahl gibt es noch kein passendes echtes Wort.');
+    const due=plan.pattern[this.taskIndex%plan.pattern.length]||(plan.interval&&this.sinceWord>=plan.interval-1);
+    const loneRepeat=plan.pattern.length===2&&allowed.length===1&&allowed[0].text===this.previousText&&this.sinceWord===0;
+    const chain=due&&allowed.length&&!loneRepeat?this.drawWord(maximum):this.practiceChain(plan,allowed);
+    if(chain.isWord){
+      this.sinceWord=0;
+      this.recentWords=[...this.recentWords.filter(text=>text!==chain.text),chain.text].slice(-8);
+    }else this.sinceWord+=1;
+    this.previousText=chain.text;this.taskIndex+=1;
     return chain;
   }
 }

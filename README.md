@@ -20,11 +20,11 @@ Eine große Silbenkette lesen, antippen und weiterlesen.
 ## Spielen
 
 **Eigenständige Silbengenerator-App ohne ChatGPT-Anmeldung:**
-[APK direkt über die Spielseite herunterladen](https://silbengenerator-simonbl778.simon-bl778.chatgpt.site/downloads/silbengenerator-1.10.0.apk) ·
-[GitHub-Download](https://github.com/simonbl778/Games/raw/refs/heads/main/docs/downloads/silbengenerator-1.10.0.apk).
+[APK direkt über die Spielseite herunterladen](https://silbengenerator-simonbl778.simon-bl778.chatgpt.site/downloads/silbengenerator-1.11.0.apk) ·
+[GitHub-Download](https://github.com/simonbl778/Games/raw/refs/heads/main/docs/downloads/silbengenerator-1.11.0.apk).
 Diese Datei lässt sich auch auf OneDrive ablegen und per Link weitergeben.
 Die App funktioniert ab Android 8 und von Anfang an vollständig offline.
-Version 1.10.0 lässt sich mit derselben Signatur über bestehende APKs ab 1.1.x installieren. Neu sind die Silbenfarben in der Wortliste, ein höherer Wortanteil ab der T-Stufe 8, eine Gewichtung der jeweils neuen Lerninhalte und eine Prüfung auf noch unbekannte Lautverbindungen über Silbengrenzen hinweg. Ab Kapitel 7 sind passende Wort- und Endsilben sichtbar auswählbar und im vollständigen Standard enthalten. Die Wortübersicht im Startmenü bleibt erhalten: Die Anzahl passender Wörter aus dem Spielwortschatz und eine aufklappbare Liste von A bis Z berücksichtigen Lernstufe, gewählte Silben und Höchstzahl. Namen und Spitznamen zählen mit. Auf der Startseite steht **Version 1.10.0**.
+Version 1.11.0 lässt sich mit derselben Signatur über bestehende APKs ab 1.1.x installieren. Neu sind die Silbenfarben in der Wortliste, ein höherer Wortanteil ab der T-Stufe 8, eine Gewichtung der jeweils neuen Lerninhalte und eine Prüfung auf noch unbekannte Lautverbindungen über Silbengrenzen hinweg. Ab Kapitel 7 sind passende Wort- und Endsilben sichtbar auswählbar und im vollständigen Standard enthalten. Die Wortübersicht im Startmenü bleibt erhalten: Die Anzahl passender Wörter aus dem Spielwortschatz und eine aufklappbare Liste von A bis Z berücksichtigen Lernstufe, gewählte Silben und Höchstzahl. Namen und Spitznamen zählen mit. Auf der Startseite steht **Version 1.11.0**.
 
 Beim Wechsel von einer alten Silbengenerator-APK (1.0.x) muss die alte App einmal deinstalliert werden: Version 1.1.0 hat einen neuen Signierschlüssel, weil der frühere private Schlüssel nach dem Neustart der Build-Umgebung nicht mehr vorlag. Dabei geht nur die letzte Silben-Auswahl verloren; es gibt keine gespeicherten Lernstände. Den neuen privaten Schlüssel für künftige Updates getrennt vom öffentlichen Repository aufbewahren.
 [Installation und Weitergabe](downloads/README.md) · [Android-Quellcode und Build](android/README.md)
@@ -55,7 +55,7 @@ Die Browseransicht in einer anderen App kann Installieren, Vollbild oder Drehen 
 ## Spielregeln
 
 - Verfügbare Bausteine: **Mo, Mi, Mu, i, o, u, a**.
-- Die gewählte Zahl ist eine **Höchstzahl**, keine feste Kettenlänge. Bei `1` erscheint immer eine Silbe, bei `2` zufällig eine oder zwei. Bei `3` entstehen Ketten aus zwei oder drei, bei `4` aus drei oder vier und bei `5` aus vier oder fünf Bausteinen.
+- Die gewählte Zahl ist eine **Höchstzahl**, keine feste Kettenlänge. Auch bei `5` haben kurze echte Wörter Vorrang. Zufallsketten bestehen anfänglich aus höchstens zwei und ab der T-Stufe aus höchstens drei Bausteinen; die gewählte kleinere Obergrenze gilt weiterhin.
 - Jeder einzelne Vokal zählt als eine Silbe. `iou` besteht damit aus drei Bausteinen.
 - Jeder Baustein kann innerhalb derselben Kette mehrfach vorkommen.
 - Vor dem Start lassen sich **Druckschrift**, **Lateinische Ausgangsschrift (LA)** oder **Vereinfachte Ausgangsschrift (VA)** wählen. Druckschrift ist vorausgewählt. Beide Schulschriften sind lokal und offline eingebunden; Anstriche, Großbuchstaben und Anschlüsse folgen dem jeweiligen Modell. Auch Anfangsgroßbuchstaben sind verbunden. Quellen und modellabhängige Besonderheiten stehen in [der Schriftdokumentation](docs/silbengenerator/fonts/README.md).
@@ -74,11 +74,15 @@ Seit Version 1.8.0 zeigt das Startmenü unter der Silben-Höchstzahl die **Anzah
 
 Zahl und Liste aktualisieren sich unmittelbar bei Änderungen an Lernstufe, Silbenauswahl und Höchstzahl. Grundlage ist derselbe feste Wortschatz und dieselbe Freigabeprüfung wie bei den Wortaufgaben des Spiels. Jede Wort- und Endsilbe muss sichtbar ausgewählt sein; die Wortprüfung ergänzt nie heimlich Bausteine. Der Ausschluss von mm bleibt bestehen. Leere Auswahlen zeigen null Wörter und eine verständliche Erklärung. Auf dem Handy ist die komplette Liste in einem begrenzten Bereich scrollbar. Die Übersicht funktioniert auch in der vollständig offline gebauten APK.
 
-Version 1.9.0 behebt die unvollständige Standardauswahl: Geschlossene Silben wie **mit**, **wir** und **Ball** sowie tatsächliche Wortendsilben fehlten bisher. Sie werden ab Kapitel 7 passend zu den gelernten Lautverbindungen ausdrücklich zur Auswahl angeboten. Vollständige historische Standardauswahlen werden einmalig ergänzt; individuelle Abwahlen bleiben erhalten. Der redaktionelle Wortschatz wurde erweitert und die früheste Freigabe anhand der eingeführten Lautverbindungen überprüft. Bei vollständiger Auswahl und höchstens fünf Silben wächst der Bestand in Teil A aktuell auf **1.140 Wörter**, statt bisher 70 erreichbarer Einträge. Wiederholungskapitel können unverändert bleiben. Es handelt sich weiter um Übungswörter mit Namen und Wortformen, keine vollständige Zählung des deutschen Wortschatzes.
+Version 1.9.0 behebt die unvollständige Standardauswahl: Geschlossene Silben wie **mit**, **wir** und **Ball** sowie tatsächliche Wortendsilben fehlten bisher. Sie werden ab Kapitel 7 passend zu den gelernten Lautverbindungen ausdrücklich zur Auswahl angeboten. Vollständige historische Standardauswahlen werden einmalig ergänzt; individuelle Abwahlen bleiben erhalten. Der redaktionelle Wortschatz wurde erweitert und die früheste Freigabe anhand der eingeführten Lautverbindungen überprüft. Bei vollständiger Auswahl und höchstens fünf Silben wächst der Bestand in Teil A aktuell auf **1.145 Wörter**, statt bisher 70 erreichbarer Einträge. Wiederholungskapitel können unverändert bleiben. Es handelt sich weiter um Übungswörter mit Namen und Wortformen, keine vollständige Zählung des deutschen Wortschatzes.
 
 [Prüfbericht mit allen 19 alphabetischen Kapitel-Wortlisten](docs/downloads/Silbengenerator-Wortlisten-Teil-A.html) · [Kapitelzahlen als CSV](docs/downloads/Silbengenerator-Wortpruefung-Teil-A.csv). `npm run audit:words` erzeugt beide Dateien und den maschinenlesbaren Prüfbericht in `reports/` aus derselben Wortfreigabe wie die App.
 
-Didaktische Empfehlung für dieses Spiel: Ab Kapitel 13 überwiegend echte Wörter und kurze Sätze, gegen Ende von Teil A sinnvolle Wörter und Texte als Schwerpunkt. Pseudowörter bleiben eine gezielte Ergänzung bei unsicherem Dekodieren. Dies ist keine verbindliche BW-Kapitelgrenze. Das [ZSL BW](https://zsl-bw.de/,Lde/Startseite/lernen-ueberall/lernbruecke-grundschule) bietet für Klassen 1 und 2 Silben-, Wort- und Textmaterial; [BiSS zum DiLe-D](https://www.biss-sprachbildung.de/btools/differenzierter-lesetest-dekodieren-dile-d/) beschreibt die getrennte Rolle von Worterkennung und Pseudowortdekodierung. Seit Version 1.10.0 steigen die Wortanteile wie unten beschrieben.
+Didaktische Empfehlung für dieses Spiel: Ab Kapitel 13 überwiegend echte Wörter und kurze Sätze, gegen Ende von Teil A sinnvolle Wörter und Texte als Schwerpunkt. Pseudowörter bleiben eine gezielte Ergänzung bei unsicherem Dekodieren. Dies ist keine verbindliche BW-Kapitelgrenze. Das [ZSL BW](https://zsl-bw.de/,Lde/Startseite/lernen-ueberall/lernbruecke-grundschule) bietet für Klassen 1 und 2 Silben-, Wort- und Textmaterial; [BiSS zum DiLe-D](https://www.biss-sprachbildung.de/btools/differenzierter-lesetest-dekodieren-dile-d/) beschreibt die getrennte Rolle von Worterkennung und Pseudowortdekodierung. Seit Version 1.11.0 gelten die unten beschriebenen Wortanteile.
+
+Version 1.11.0 führt die gespeicherte Übungsart **Passend zur Lernstufe**, **Nur echte Wörter** oder **Wörter und Silbenketten** ein. Kurze echte Wörter werden unabhängig von der Höchstzahl bevorzugt. Neue Kapitelinhalte bleiben auch bei reinen Wortübungen häufiger vertreten. Zufallstreffer werden gegen den ganzen redaktionellen Wortschatz geprüft; weitere ungeprüfte wortartige Treffer werden anhand einer lokal enthaltenen Korpusliste neu gezogen. Die tatsächliche Schreibweise und Silbentrennung stammen weiterhin aus dem redaktionellen Wortschatz. Die Korpusdaten (FrequencyWords / Hermit Dave, OPUS OpenSubtitles 2018) stehen separat unter CC BY-SA 4.0; Quelle, Änderungen und Lizenz liegen unter `docs/silbengenerator/lexicon/`. Diese Liste ist kein vollständiges deutsches Wörterbuch und wird nicht zur Wortzahl addiert.
+
+[**Lernkonzept mit Forschung und Kapitel-Steigerung**](docs/downloads/Silbengenerator-Lernkonzept-und-Forschung.html). Die konkreten Kapitelgrenzen und Häufigkeiten sind praktische Voreinstellungen dieser App, keine wissenschaftlichen Normen. Das Spiel prüft die Richtigkeit des Lesens nicht automatisch und leitet aus Klicktempo keinen Lernfortschritt ab. Die recherchierten Originalarbeiten umfassen deutsche Studien von 2024 sowie eine 2025 online / 2026 im Heft erschienene Untersuchung; ergänzend wurden Metaanalyse und Längenstudie von 2024 ausgewertet. Kurze Sätze und Texte aus dem Heft bleiben eine sinnvolle Ergänzung.
 
 Version 1.10.0 färbt auch die alphabetische Wortliste mit denselben echten Silbengrenzen dunkelgrün und rot. Die Farbhilfe wirkt dort wie im Spiel und bleibt abschaltbar. Die jeweils neuen Buchstaben und Lautverbindungen werden innerhalb der gewählten Auswahl häufiger gezogen – sowohl bei Zufallssilben als auch bei echten Wörtern. Auf der T-Stufe gilt das z. B. für **ta, te, ti, to, tu** und passende geschlossene Silben mit t.
 
@@ -88,13 +92,13 @@ Seit Version 1.7.1 ist jede wirkliche Silbe eines Wortes an die ausdrücklich ge
 
 Ab Version 1.6.0 mischt die App einen eigenen, begrenzten Kinderwortschatz mit vertrauten Namen und familiären Bezeichnungen unter die Zufallsketten. Frühere Kapitel sind enthalten; noch nicht eingeführte Lautverbindungen bleiben ausgeschlossen. Der Wortschatz und die echten Silbengrenzen stehen in `docs/silbengenerator/words.js`.
 
-- Stufen **4–7**: spätestens jede **vierte** Aufgabe ist ein echtes Wort.
-- Ab der **T-Stufe 8 bis Stufe 12**: spätestens jede **dritte** Aufgabe.
-- Stufen **13–19**: mindestens **zwei von je drei** Aufgaben sind echte Wörter.
-- Arbeitsheft **B, Stufen 20–40**: mindestens **vier von je fünf** Aufgaben sind echte Wörter.
+- Erste Kapitel und Stufen **4–7**: kurze Silben und, soweit passende Wörter vorhanden sind, mindestens jede **zweite** Aufgabe ein echtes Wort. Stufe 1 bleibt eine Silbenübung.
+- Ab der **T-Stufe 8 bis Stufe 12**: mindestens **zwei von je drei** Aufgaben echte Wörter.
+- Stufen **13–19**: mindestens **vier von je fünf** Aufgaben echte Wörter.
+- Arbeitsheft **B, Stufen 20–40**: in der Automatik **nur echte Wörter**. Der optionale Silbenmix enthält weiter mindestens **vier von je fünf** echte Wörter.
 - Diese Garantie gilt auch bei maximal fünf Silben und in jeder laufenden Vierergruppe. Zufällige Treffer werden ebenfalls erkannt und richtig geschrieben.
 - Echte Wörter haben Vorrang vor der Mindestlänge: Gibt es noch kein Wort mit vier oder fünf Silben, kommt bei dieser Wortaufgabe ein kürzeres Wort aus der Stufe vor. Die gewählte Höchstzahl wird eingehalten. Wiederholte Wörter werden nicht zu erfundenen langen Wörtern zusammengesetzt.
-- Bei eigener Silbenauswahl werden abgewählte Silben und Lautverbindungen berücksichtigt. Gibt es mit dieser Auswahl und Höchstzahl kein echtes Wort, erklärt die Startseite, welche Auswahl erweitert werden muss. Die App hebt die Wortgarantie nicht unbemerkt auf.
+- Bei eigener Silbenauswahl werden abgewählte Silben und Lautverbindungen berücksichtigt. Ohne passendes echtes Wort erklärt das Startmenü den reinen Silbenbetrieb in der Mischung. Die Übungsart „Nur echte Wörter“ benötigt mindestens ein passendes Wort.
 - Die Farbhilfe verwendet bei echten Wörtern deren wirkliche Silben. Nomen und Namen bleiben groß, andere Wortarten behalten die im Wortschatz hinterlegte Kleinschreibung. Wortquote und zuletzt gelesene Aufgaben beginnen bei jeder neuen Übung von vorn.
 
 Der Wortschatz ist ein Übungsangebot, keine Aussage darüber, dass ein Kind bereits alle enthaltenen Wörter flüssig versteht. Kurze Sätze sind in dieser Version noch kein eigener Übungsmodus.
@@ -216,7 +220,7 @@ npm run check
 - [GitHub: Eine Pages-Website erstellen](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
 - [MDN: Grenzen der Orientierungssperre](https://developer.mozilla.org/en-US/docs/Web/API/ScreenOrientation/lock)
 
-Games 1.1.0 · Silbengenerator 1.10.0 · Blitzblickzahlen 1.2.1 · 14. Dezember 2026
+Games 1.1.0 · Silbengenerator 1.11.0 · Blitzblickzahlen 1.2.1 · 14. Dezember 2026
 
 ## Lernstufen und Motivation ab Version 1.5.0
 

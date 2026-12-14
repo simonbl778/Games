@@ -18,9 +18,10 @@ const vocabulary = {
     "am", "Ma|ma", "Ma|mi", "O|ma", "Mi|a",
   ],
   5: [
-    "Me|mo",
+    "Me|mo", "Me|me",
   ],
   7: [
+    "Mo|le", "Mu|li",
     "La|ma", "Li|mo", "li|la", "ma|le", "mal", "Alm", "al|le", "Aal",
     "Aa|le", "Al|lee", "E|mil", "Mi|la", "Mi|lo", "Lil|li", "Le|o", "Lo|la",
     "A|li", "Le|a", "O|le", "U|li", "all", "al|lem", "El|le", "El|la",
@@ -45,6 +46,7 @@ const vocabulary = {
     "Trit|te", "tre|te", "trat",
   ],
   10: [
+    "Mu|se", "O|a|se",
     "ist", "es", "so", "als", "Sa|lat", "Sa|la|mi", "Tas|se", "Tas|te",
     "Tas|ta|tur", "Ras|sel", "Ro|se", "Sa|lat|to|ma|te", "al|les", "al|tes", "al|so", "Ast",
     "As|ter", "erst", "ers|te", "Sal|to", "Saal", "See", "Saat", "Ses|sel",

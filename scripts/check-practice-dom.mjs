@@ -15,7 +15,7 @@ class AudioContext {
 }
 const originals=new Map();
 function global(name,value){if(!originals.has(name))originals.set(name,Object.getOwnPropertyDescriptor(globalThis,name));Object.defineProperty(globalThis,name,{value,writable:true,configurable:true});}
-async function open(saved){
+async function open(saved,mode){
  const dom=new JSDOM(readFileSync(resolve(game,'index.html'),'utf8'),{url:'https://reading.invalid/silbengenerator/',pretendToBeVisual:true});windows.push(dom.window);
  const {window}=dom;const {document}=window;
  const style=document.createElement('style');style.textContent=readFileSync(resolve(game,'styles.css'),'utf8');document.head.append(style);
@@ -25,6 +25,7 @@ async function open(saved){
  Object.defineProperties(window.HTMLElement.prototype,{clientWidth:{get:()=>1000},clientHeight:{get:()=>400}});
  window.HTMLElement.prototype.getBoundingClientRect=()=>({width:200,height:120,left:0,right:200,top:0,bottom:120});
  if(saved)window.localStorage.setItem('silbengenerator.selection',saved);
+ if(mode)window.localStorage.setItem('silbengenerator.practice-mode',mode);
  for(const [name,value] of Object.entries({window,document,navigator:window.navigator,FormData:window.FormData,getComputedStyle:window.getComputedStyle.bind(window),matchMedia:window.matchMedia,requestAnimationFrame:window.requestAnimationFrame,cancelAnimationFrame:window.cancelAnimationFrame,screen:{orientation:{}},localStorage:window.localStorage,performance:{now:()=>now},AudioContext,setInterval:callback=>{intervals.push(callback);return intervals.length;},clearInterval:()=>{}}))global(name,value);
  await import(pathToFileURL(resolve(game,'app.js')).href+'?qa='+windows.length);
  return {window,document,$:id=>document.getElementById(id)};
@@ -35,6 +36,7 @@ try{
  Math.random=()=>0.75;
  const {LEVELS}=await import(pathToFileURL(resolve(game,'curriculum.js')).href);
  const {WORDS}=await import(pathToFileURL(resolve(game,'words.js')).href);
+ const byWord=new Map(WORDS.map(word=>[word.text,word]));
  const {availableWords}=await import(pathToFileURL(resolve(game,'reading-generator.js')).href);
  const oldDefaults=LEVELS.find(level=>level.id==='a04').syllables.filter(s=>!['am','im','um','om'].includes(s));
  const migrated=await open(JSON.stringify({levelId:'a04',syllables:oldDefaults}));
@@ -67,28 +69,31 @@ try{
  $('syllable-options').dispatchEvent(new window.Event('change',{bubbles:true}));
  const saved=window.localStorage.getItem('silbengenerator.selection');assert.deepEqual(JSON.parse(saved),{levelId:'a06',syllables:['ma','me'],version:3});
  $('select-no-syllables').click();assert.equal($('start-button').disabled,true);assert.equal($('selection-error').hidden,false);
- view.document.querySelector('[name="known-syllable"][value="me"]').checked=true;
+ $('practice-mode').value='words';$('practice-mode').dispatchEvent(new window.Event('change',{bubbles:true}));
+ view.document.querySelector('[name="known-syllable"][value="e"]').checked=true;
  $('syllable-options').dispatchEvent(new window.Event('change',{bubbles:true}));
  assert.equal($('start-button').disabled,true);assert.equal($('word-selection-error').hidden,false);
  view.document.querySelector('[name="known-syllable"][value="ma"]').checked=true;
  $('syllable-options').dispatchEvent(new window.Event('change',{bubbles:true}));assert.equal($('start-button').disabled,false);
+ $('practice-mode').value='auto';$('practice-mode').dispatchEvent(new window.Event('change',{bubbles:true}));
  view.document.querySelector('[name="reading-font"][value="va"]').checked=true;
  $('setup-form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));await flush();
  assert.equal($('game-screen').hidden,false);assert.equal($('completed-count').textContent,'0');assert.equal($('elapsed-time').textContent,'00:00');assert.equal(sounds,0);
  assert.equal($('practice-speed').textContent,'— Silben/min');
  assert.ok($('chain-text').querySelectorAll('line').length===3);
- assert.equal($('chain-text').dataset.syllableCount,'3');
- now=1000;$('chain-button').click();assert.equal($('completed-count').textContent,'3');assert.equal(sounds,3);
- assert.equal($('completed-label').textContent,'Silben gelesen');assert.equal($('practice-speed').textContent,'ca. 180 Silben/min');
- $('chain-button').click();assert.equal($('completed-count').textContent,'3');assert.equal(sounds,3);
+ const firstCount=Number($('chain-text').dataset.syllableCount);assert.ok(firstCount>=1&&firstCount<=2);
+ now=1000;$('chain-button').click();assert.equal($('completed-count').textContent,String(firstCount));assert.equal(sounds,3);
+ const secondCount=Number($('chain-text').dataset.syllableCount);
+ assert.equal($('completed-label').textContent,firstCount===1?'Silbe gelesen':'Silben gelesen');assert.equal($('practice-speed').textContent,`ca. ${firstCount*60} Silben/min`);
+ $('chain-button').click();assert.equal($('completed-count').textContent,String(firstCount));assert.equal(sounds,3);
  now=65000;intervals.at(-1)();assert.equal($('elapsed-time').textContent,'01:05');
  hidden=true;view.document.dispatchEvent(new window.Event('visibilitychange'));now+=60000;intervals.at(-1)();assert.equal($('elapsed-time').textContent,'01:05');
  hidden=false;view.document.dispatchEvent(new window.Event('visibilitychange'));now+=2000;intervals.at(-1)();assert.equal($('elapsed-time').textContent,'01:07');
- assert.equal($('practice-speed').textContent,'ca. 180 Silben/min','Only completed tasks enter the rate.');
- $('chain-button').click();assert.equal($('completed-count').textContent,'6');assert.equal($('practice-speed').textContent,'ca. 5 Silben/min');
+ assert.equal($('practice-speed').textContent,`ca. ${firstCount*60} Silben/min`,'Only completed tasks enter the rate.');
+ $('chain-button').click();assert.equal($('completed-count').textContent,String(firstCount+secondCount));assert.equal($('practice-speed').textContent,`ca. ${Math.round((firstCount+secondCount)*60000/67000)} Silben/min`);
  $('settings-button').click();assert.equal($('practice-clock').hidden,true);assert.equal($('setup-screen').hidden,false);
  const persisted=window.localStorage.getItem('silbengenerator.selection');
- view=await open(persisted);assert.equal(view.$('level-select').value,'a06');assert.deepEqual([...view.document.querySelectorAll('[name="known-syllable"]:checked')].map(n=>n.value),['ma','me']);
+ view=await open(persisted);assert.equal(view.$('level-select').value,'a06');assert.deepEqual([...view.document.querySelectorAll('[name="known-syllable"]:checked')].map(n=>n.value),['ma','e']);
  assert.equal(view.$('practice-count').hidden,true);
  let readyFont,query;
  view.document.fonts.load=value=>{query=value;return new Promise(resolve=>{readyFont=resolve;});};
@@ -103,12 +108,15 @@ try{
  for(const input of view.document.querySelectorAll('[name="known-syllable"]'))input.checked=input.value==='mu';
  view.$('syllable-options').dispatchEvent(new view.window.Event('change',{bubbles:true}));
  const one=view.document.querySelector('[name="max-syllables"][value="1"]');one.checked=true;one.dispatchEvent(new view.window.Event('change',{bubbles:true}));
- assert.equal(view.$('start-button').disabled,true);assert.equal(view.$('word-selection-error').hidden,false);
+ assert.equal(view.$('start-button').disabled,false);assert.equal(view.$('word-selection-error').hidden,false);
+ view.$('practice-mode').value='words';view.$('practice-mode').dispatchEvent(new view.window.Event('change',{bubbles:true}));
+ assert.equal(view.$('start-button').disabled,true);
  view.$('setup-form').dispatchEvent(new view.window.Event('submit',{bubbles:true,cancelable:true}));await flush();
  assert.equal(view.$('game-screen').hidden,true);
  view.document.querySelector('[name="known-syllable"][value="um"]').checked=true;
  view.$('syllable-options').dispatchEvent(new view.window.Event('change',{bubbles:true}));
  assert.equal(view.$('start-button').disabled,false);
+ view.$('practice-mode').value='auto';view.$('practice-mode').dispatchEvent(new view.window.Event('change',{bubbles:true}));
  view.$('setup-form').dispatchEvent(new view.window.Event('submit',{bubbles:true,cancelable:true}));await flush();
  for(let i=0;i<16;i++){
   const node=view.$('chain-text');assert.ok(!/mm/i.test(node.textContent));
@@ -128,7 +136,7 @@ try{
   assert.equal(new Set(matching.map(word=>word.toLowerCase())).size,matching.length);
   assert.ok(matching.every(word=>!/mm/i.test(word)));
   for(const item of $('word-list').children){
-   const word=WORDS.find(word=>word.text===item.textContent);
+   const word=byWord.get(item.textContent);
    assert.deepEqual([...item.children].map(span=>span.textContent),word.syllables);
   }
   if(level.id==='b21'&&maximum>=2){
@@ -158,6 +166,21 @@ try{
   assert.equal($('completed-count').textContent,String(total));
   $('settings-button').click();
  }
+ // Practice mode changes the actual session and survives reopening.
+ view.$('level-select').value='a08';view.$('level-select').dispatchEvent(new view.window.Event('change',{bubbles:true}));
+ view.$('practice-mode').value='words';view.$('practice-mode').dispatchEvent(new view.window.Event('change',{bubbles:true}));
+ view.$('setup-form').dispatchEvent(new view.window.Event('submit',{bubbles:true,cancelable:true}));await flush();
+ for(let i=0;i<20;i++){assert.equal(view.$('chain-text').dataset.kind,'word');now+=300;view.$('chain-button').click();}
+ view.$('settings-button').click();
+ const storedMode=view.window.localStorage.getItem('silbengenerator.practice-mode');assert.equal(storedMode,'words');
+ view=await open(view.window.localStorage.getItem('silbengenerator.selection'),storedMode);assert.equal(view.$('practice-mode').value,'words');
+ view.$('practice-mode').value='mixed';view.$('practice-mode').dispatchEvent(new view.window.Event('change',{bubbles:true}));
+ view.$('level-select').value='b01';view.$('level-select').dispatchEvent(new view.window.Event('change',{bubbles:true}));
+ const five=view.document.querySelector('[name="max-syllables"][value="5"]');five.checked=true;five.dispatchEvent(new view.window.Event('change',{bubbles:true}));
+ view.$('setup-form').dispatchEvent(new view.window.Event('submit',{bubbles:true,cancelable:true}));await flush();
+ let mixedChain=false;
+ for(let i=0;i<20;i++){if(view.$('chain-text').dataset.kind==='syllables'){mixedChain=true;assert.ok(Number(view.$('chain-text').dataset.syllableCount)<=3);}now+=300;view.$('chain-button').click();}
+ assert.ok(mixedChain);view.$('settings-button').click();
  console.log('Actual app DOM passed: new default blocks, storage migration, syllable totals and last-five speed at every stage/maximum, real-word quota, fonts, debounce, sound and active timer.');
 }finally{
  Math.random=originalRandom;

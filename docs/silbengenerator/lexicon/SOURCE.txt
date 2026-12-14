@@ -1,0 +1,12 @@
+Wortform-Abgleich, Datenlizenz CC BY-SA 4.0
+
+Urheber: Hermit Dave, FrequencyWords; zugrunde liegendes Korpus: OPUS/OpenSubtitles 2018.
+Quelle: https://github.com/hermitdave/FrequencyWords
+Daten: https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/de/de_50k.txt
+Quell-Pruefsumme (SHA-256): d9e50546fd7e8b6fe6542a2b33c51d1331092b2a3916ec09f80d97856068705b
+Lizenz: https://creativecommons.org/licenses/by-sa/4.0/
+Lizenzhinweis und Verweis auf den vollstaendigen Lizenztext: CC-BY-SA-4.0.txt
+
+Aenderungen: Nur alphabetische Formen mit 3-24 Zeichen, ohne mm, die aus zwei oder drei verfuegbaren Silbenbausteinen entstehen koennen. Bereits redaktionell freigegebene Uebungswoerter wurden ausgenommen. 9894 Formen bleiben im Abgleich.
+
+Diese Korpusliste ist kein deutsches Woerterbuch. Sie enthaelt auch Namen und fremdsprachliche Formen und wird ausschliesslich verwendet, um ungepruefte, wortartige Zufallstreffer neu zu ziehen. Ihr Inhalt wird weder als Wortaufgabe angezeigt noch zur Wortzahl addiert. Die freigegebenen Uebungswoerter und ihre Gross-/Kleinschreibung kommen weiterhin aus words.js. Die Daten sind lokal und offline enthalten.
