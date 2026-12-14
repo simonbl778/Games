@@ -58,7 +58,7 @@ Das neue private Schlüsselbackup ist separat privat gesichert; öffentliche
 Prüfsummen, Paketversion und Zertifikatsabdruck stehen in `release.json`.
 Keine privaten Schlüssel oder Passwörter ins öffentliche Repository übernehmen.
 Das Backup heißt **Silbengenerator-privates-Schluesselbackup-1.1.0.zip** und
-liegt privat im Google Drive des Eigentümers. Bei einer neu angelegten
+liegt privat im Google Drive des Eigentümers. Der genaue Verweis und die Prüfwerte stehen in `signing-backup.json`. Bei einer neu angelegten
 Build-Umgebung zuerst dieses Backup wiederherstellen. Das Build-Skript
 erzeugt bei vorhandener Release-Datei keinen neuen Ersatzschlüssel.
 

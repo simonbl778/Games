@@ -43,6 +43,52 @@ test('Lautverbindungen werden erst auf ihrer eigenen Lernstufe verwendet', () =>
   }
 });
 
+test('ab der T-Stufe mindestens jedes dritte Wort; höhere Stufen erreichen ihre Wortanteile in jedem gleitenden Fenster',()=>{
+  for(const [id,window,minimum] of [['a07',4,1],['a08',3,1],['a12',3,1],['a13',3,2],['a19',3,2],['b01',5,4],['b21',5,4]]){
+    for(let maximum=1;maximum<=5;maximum++){
+      const generator=new ReadingGenerator({levelId:id,random:randomSource(maximum+19)});
+      const tasks=Array.from({length:45},()=>generator.next(maximum));
+      for(let i=0;i<=tasks.length-window;i++)assert.ok(tasks.slice(i,i+window).filter(task=>task.isWord).length>=minimum,`${id}, max ${maximum}: Wortanteil fehlt`);
+    }
+  }
+});
+
+test('aktuelle Buchstaben kommen in Zufallssilben und echten Wörtern deutlich häufiger vor; alte Inhalte bleiben erhalten',()=>{
+  for(const [id,focus] of [['a08',/t/i],['a13',/n/i],['b01',/[gh]/i]]){
+    const level=getLevel(id),generator=new ReadingGenerator({levelId:id,random:randomSource(812)});
+    const tasks=Array.from({length:450},()=>generator.next(3));
+    const words=tasks.filter(task=>task.isWord),parts=tasks.filter(task=>!task.isWord).flatMap(task=>task.syllables);
+    const bank=availableWords(id,level.syllables,3);
+    const baseWords=bank.filter(word=>focus.test(word.text)).length/bank.length;
+    const baseParts=level.syllables.filter(part=>focus.test(part)).length/level.syllables.length;
+    assert.ok(words.filter(word=>focus.test(word.text)).length/words.length>baseWords+0.15,`${id}: neue Wörter zu selten`);
+    assert.ok(parts.filter(part=>focus.test(part)).length/parts.length>baseParts+0.15,`${id}: neue Silben zu selten`);
+    assert.ok(words.some(word=>!focus.test(word.text)));
+    assert.ok(parts.some(part=>!focus.test(part)));
+  }
+  const syllables=['ma','mi','am'];
+  const reduced=new ReadingGenerator({levelId:'a08',syllables,random:randomSource()});
+  for(let i=0;i<30;i++)assert.ok(reduced.next(3).syllables.every(part=>syllables.includes(part.toLowerCase())));
+});
+
+test('Ei und ie entstehen vor ihrem Kapitel auch nicht über Silbengrenzen oder über Ersatzbausteine',()=>{
+  for(const level of LEVELS.filter(level=>level.number&&level.number<16)){
+    for(const random of [randomSource(level.number),()=>0.1,()=>0.75]){
+      const generator=new ReadingGenerator({levelId:level.id,random});
+      for(let i=0;i<24;i++)assert.ok(!/ei|ie/i.test(generator.next(5).text),`${level.id}: zu frühes ei/ie`);
+    }
+  }
+  const noEi=getLevel('a16').syllables.filter(part=>!part.includes('ei'));
+  const without=new ReadingGenerator({levelId:'a16',syllables:noEi,random:randomSource()});
+  for(let i=0;i<60;i++)assert.ok(!/ei/i.test(without.next(5).text));
+  assert.ok(!availableWords('a19').some(word=>word.text==='Ferien'));
+  assert.ok(availableWords('b02').some(word=>word.text==='Ferien'));
+  for(const [id,syllables,text] of [['a16',['ei'],'Ei'],['b02',['bie','ne'],'Biene']]){
+    const generator=new ReadingGenerator({levelId:id,syllables,random:randomSource()});
+    assert.ok(Array.from({length:12},()=>generator.next(2)).some(task=>task.text===text));
+  }
+});
+
 test('in jeder laufenden Vierergruppe steht ab Stufe 4 ein echtes Wort, auch bei maximal fünf Silben', () => {
   for (const level of LEVELS.filter(level => level.number >= 4)) {
     for (let maximum = 1; maximum <= 5; maximum++) {

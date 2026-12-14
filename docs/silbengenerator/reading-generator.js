@@ -1,12 +1,25 @@
 import {getLevel} from './curriculum.js';
 import {generateChain, getMinSyllables, validateMaxSyllables} from './generator.js';
 import {WORDS} from './words.js';
-import {readingUnits, hasLearnedUnits} from './reading-units.js';
+import {readingUnits, hasLearnedUnits, hasUnlearnedCombination} from './reading-units.js';
+
+const WORD_PATTERNS=Object.freeze({
+  early:Object.freeze([false,false,false,true]),
+  t:Object.freeze([false,false,true]),
+  advanced:Object.freeze([true,true,false]),
+  b:Object.freeze([true,true,true,true,false]),
+  none:Object.freeze([false]),
+});
+
+export function wordPattern(levelId) {
+  const number=getLevel(levelId).number;
+  return number>=20 ? WORD_PATTERNS.b : number>=13 ? WORD_PATTERNS.advanced : number>=8 ? WORD_PATTERNS.t : number>=4 ? WORD_PATTERNS.early : WORD_PATTERNS.none;
+}
 
 /** A fixed upper gap, rather than a chance of drawing a word. */
 export function wordInterval(levelId) {
   const number = getLevel(levelId).number;
-  return number >= 20 ? 2 : number >= 10 ? 3 : number >= 4 ? 4 : 0;
+  return number >= 13 ? 2 : number >= 8 ? 3 : number >= 4 ? 4 : 0;
 }
 
 /** Respect both the workbook stage and a parent's reduced syllable selection. */
@@ -36,9 +49,16 @@ export class ReadingGenerator {
   constructor({levelId = 'previous', syllables = getLevel(levelId).syllables, random = Math.random} = {}) {
     if (typeof random !== 'function') throw new TypeError('Die Zufallsquelle muss eine Funktion sein.');
     this.syllables = [...syllables];
+    const level=getLevel(levelId);
+    this.learnedUnits=new Set(this.syllables.flatMap(readingUnits));
+    if(level.units)this.learnedUnits=new Set([...this.learnedUnits].filter(unit=>level.units.includes(unit)));
+    this.focusUnits=new Set(level.focusUnits||[]);
+    this.preferredSyllables=this.syllables.filter(part=>readingUnits(part).some(unit=>this.focusUnits.has(unit)));
     this.words = availableWords(levelId, syllables);
     this.byText = new Map(this.words.map(word => [word.text.toLowerCase(), word]));
     this.interval = wordInterval(levelId);
+    this.pattern=wordPattern(levelId);
+    this.taskIndex=0;
     this.random = random;
     this.previousText = '';
     this.sinceWord = 0;
@@ -60,7 +80,10 @@ export class ReadingGenerator {
     const fresh = eligible.filter(word => !this.recentWords.includes(word.text));
     // A lone long word must not monopolize every word task. A shorter selected
     // word is preferable to repeating it throughout the session.
-    const pool = freshLong.length ? freshLong : fresh.length ? fresh : matchingLength.length ? matchingLength : eligible;
+    let pool = freshLong.length ? freshLong : fresh.length ? fresh : matchingLength.length ? matchingLength : eligible;
+    const focused=(fresh.length?fresh:eligible).filter(word=>word.syllables.some(part=>readingUnits(part).some(unit=>this.focusUnits.has(unit))));
+    const longFocused=focused.filter(word=>word.count>=getMinSyllables(maximum));
+    if(focused.length&&this.random()<0.65)pool=longFocused.length?longFocused:focused;
     return this.asWord(pool[drawIndex(pool.length, this.random)]);
   }
 
@@ -72,10 +95,10 @@ export class ReadingGenerator {
       throw new RangeError('Für diese Auswahl gibt es noch kein passendes echtes Wort.');
     }
     let chain;
-    if (this.interval && this.sinceWord >= this.interval - 1) {
+    if (this.pattern[this.taskIndex%this.pattern.length] || (this.interval && this.sinceWord >= this.interval - 1)) {
       chain = this.drawWord(maximum);
     } else {
-      chain = generateChain(maximum, {random: this.random, previousText: this.previousText, syllables: this.syllables});
+      chain = generateChain(maximum, {random: this.random, previousText: this.previousText, syllables: this.syllables, preferredSyllables:this.preferredSyllables, learnedUnits:this.learnedUnits});
       const known = this.byText.get(chain.text.toLowerCase());
       if (known && known.count <= maximum) chain = this.asWord(known);
       else chain = {...chain, isWord: false};
@@ -87,7 +110,7 @@ export class ReadingGenerator {
           search: for (let count = getMinSyllables(maximum); count <= maximum; count++) {
             for (const part of this.syllables) {
               const text = part.repeat(count);
-              if (!/mm/i.test(text) && text.toLowerCase() !== this.previousText.toLowerCase() && !this.byText.has(text.toLowerCase())) {
+              if (!/mm/i.test(text) && !hasUnlearnedCombination(text,this.learnedUnits) && text.toLowerCase() !== this.previousText.toLowerCase() && !this.byText.has(text.toLowerCase())) {
                 chain = {text, syllables: Array(count).fill(part), count, isWord: false};
                 break search;
               }
@@ -101,6 +124,7 @@ export class ReadingGenerator {
       this.recentWords = [...this.recentWords.filter(text => text !== chain.text), chain.text].slice(-8);
     } else this.sinceWord += 1;
     this.previousText = chain.text;
+    this.taskIndex+=1;
     return chain;
   }
 }

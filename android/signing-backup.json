@@ -1,0 +1,17 @@
+{
+  "applicationId": "de.simonbl.silbengenerator",
+  "certificateSha256": "5bbf9cbed816b44d3a5cfe3a7ccaf74651060647352f0fd9ad885d81acc4cfcd",
+  "compatibleSigningSince": "1.1.0",
+  "backup": {
+    "provider": "google_drive",
+    "fileId": "1dLZxuxqWjuUHjkfov9E0_8AYdYx1t-7T",
+    "fileName": "Silbengenerator-privates-Schluesselbackup-1.1.0.zip",
+    "url": "https://drive.google.com/file/d/1dLZxuxqWjuUHjkfov9E0_8AYdYx1t-7T/view?usp=drivesdk",
+    "sha256": "fbb7c2a1abebb80005a538b96c231927bef55e7413312d1f7d05c1872d41a004",
+    "visibility": "owner-only"
+  },
+  "restoredFiles": [
+    "silbengenerator-release.jks",
+    "signing.json"
+  ]
+}

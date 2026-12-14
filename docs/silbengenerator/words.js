@@ -160,7 +160,7 @@ const vocabulary = {
   ],
   19: [
     "Frau", "Baum", "Au|to", "Au|tos", "Fens|ter", "Fe|der", "Fe|dern", "Fisch",
-    "Fi|sche", "lau|fen", "kau|fen", "Au|to|rei|fen", "Au|to|ma|ten", "Au|to|mat", "Fe|ri|en", "Was|ser|fla|sche",
+    "Fi|sche", "lau|fen", "kau|fen", "Au|to|rei|fen", "Au|to|ma|ten", "Au|to|mat", "Was|ser|fla|sche",
     "auf", "auf|ma|len", "auf|tei|len", "auf|tei|le", "aus", "Aus|ter", "Aus|tern", "aus|ma|len",
     "aus|rei|ten", "Au|la", "Au|e", "Au|en", "Au|to|bus", "Au|to|bus|se", "Au|to|la|den", "Au|to|mo|bil",
     "Au|to|mo|bi|le", "Au|to|ren", "Au|tor", "Au|to|rin", "Au|to|rin|nen", "Au|to|ren|nen", "Au|to|rei|se", "Bau",
@@ -197,6 +197,7 @@ const vocabulary = {
     "Mu|sik|leh|rer", "Kin|der|gar|ten", "Kin|der|gär|ten", "Schu|he",
   ],
   21: [
+    "Fe|ri|en",
     "Bie|ne", "Wie|se", "Tier", "Tie|re", "lie|be", "sie", "wie", "die",
     "hier", "Brief", "Brie|fe", "Lied", "Lie|der", "sie|ben", "Öl", "Ö|le",
     "Löf|fel", "Kö|nig", "Kö|ni|gin", "Möh|re", "Möh|ren", "Bö|den",

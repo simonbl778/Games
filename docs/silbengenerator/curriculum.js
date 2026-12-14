@@ -74,7 +74,8 @@ export const LEVELS=Object.freeze([
       if(word.firstLevel>index+1||/mm/i.test(word.text)||!hasLearnedUnits(word,learnedUnits))continue;
       for(const syllable of word.syllables)pool.add(syllable.toLowerCase());
     }
-    return Object.freeze({id,part,number:index+1,title,introduction,legacySyllables,units:Object.freeze([...learnedUnits]),syllables:Object.freeze([...pool])});
+    const focusUnits=Object.freeze([...(added.onsets||[]),...(added.vowels||[]),...(added.endings||[])]);
+    return Object.freeze({id,part,number:index+1,title,introduction,legacySyllables,units:Object.freeze([...learnedUnits]),focusUnits,syllables:Object.freeze([...pool])});
   }),
 ]);
 export const DEFAULT_LEVEL='previous';

@@ -17,6 +17,12 @@ export function readingUnits(part) {
 
 export function hasLearnedUnits(word, learned) {
   return word.syllables.every(part => readingUnits(part).every(unit => learned.has(unit))) &&
+    !hasUnlearnedCombination(word.text, learned) &&
     // Diese Lautverbindungen können auch über geschriebene Silbengrenzen reichen.
     ['ng', 'nk', 'chs'].every(group => !word.text.toLowerCase().includes(group) || learned.has(group));
+}
+
+/** Includes newly formed combinations across syllable boundaries. */
+export function hasUnlearnedCombination(text, learned) {
+  return readingUnits(text).some(unit => unit.length > 1 && !learned.has(unit));
 }

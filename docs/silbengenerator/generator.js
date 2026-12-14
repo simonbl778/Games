@@ -1,4 +1,5 @@
 import { SYLLABLES } from './config.js';
+import { hasUnlearnedCombination } from './reading-units.js';
 
 const NORMALIZED_SYLLABLES = SYLLABLES.map((syllable) => syllable.toLowerCase());
 const MAX_ATTEMPTS = 8;
@@ -25,28 +26,42 @@ function randomIndex(size, random) {
   return Math.floor(value * size);
 }
 
-function makeChain(maxSyllables, random, pool) {
+function drawSyllable(pool, preferred, random) {
+  const focus=pool.filter(part=>preferred.has(part));
+  const candidates=focus.length&&focus.length<pool.length&&random()<0.6 ? focus : pool;
+  return candidates[randomIndex(candidates.length,random)];
+}
+
+function makeChain(maxSyllables, random, pool, preferred, learned) {
   const minimum = getMinSyllables(maxSyllables);
   const count = minimum + randomIndex(maxSyllables - minimum + 1, random);
   const syllables = [];
   for (let index = 0; index < count; index += 1) {
-    let next = pool[randomIndex(pool.length, random)];
+    const prefix=syllables.join('');
+    const canAppend=part=>!(prefix.endsWith('m')&&part.startsWith('m')) &&
+      (!learned||!hasUnlearnedCombination(prefix+part,learned));
+    let next = drawSyllable(pool,preferred,random);
+    if(!canAppend(next)){
+      const alternatives=pool.filter(canAppend);
+      if(!alternatives.length)throw new RangeError('Diese Silben lassen sich ohne unbekannte Lautverbindung oder doppeltes m nicht verbinden.');
+      next=drawSyllable(alternatives,preferred,random);
+    }
     if(index===0&&next.startsWith('ß')){
-      const alternatives=pool.filter(part=>!part.startsWith('ß'));
-      if(alternatives.length)next=alternatives[randomIndex(alternatives.length,random)];
+      const alternatives=pool.filter(part=>!part.startsWith('ß')&&canAppend(part));
+      if(alternatives.length)next=drawSyllable(alternatives,preferred,random);
     }
     const previousVowel = syllables[syllables.length - 1]?.slice(-1);
     if (previousVowel === 'm' && next.startsWith('m')) {
-      const alternatives = pool.filter(part => !part.startsWith('m'));
+      const alternatives = pool.filter(part => !part.startsWith('m')&&canAppend(part));
       if (!alternatives.length) throw new RangeError('Diese Silben lassen sich ohne doppeltes m nicht verbinden.');
-      next = alternatives[randomIndex(alternatives.length, random)];
+      next = drawSyllable(alternatives,preferred,random);
     }
     if (VOWELS.has(previousVowel) && next.startsWith(previousVowel)) {
       // Accept only one in a hundred proposed doubled vowels. Otherwise choose
       // once from the compatible blocks; constant random sources still finish.
       if (randomIndex(100, random) !== 0) {
-        const alternatives = pool.filter((part) => !part.startsWith(previousVowel));
-        if (alternatives.length) next = alternatives[randomIndex(alternatives.length, random)];
+        const alternatives = pool.filter((part) => !part.startsWith(previousVowel)&&canAppend(part));
+        if (alternatives.length) next = drawSyllable(alternatives,preferred,random);
       }
     }
     syllables.push(next);
@@ -71,7 +86,7 @@ function makeChain(maxSyllables, random, pool) {
  * Versuchen wechseln wir lediglich die Anfangsschreibung. So endet die Funktion
  * auch mit einer konstanten Zufallsquelle sicher und die Anzeige ändert sich.
  */
-export function generateChain(maxSyllables, { random = Math.random, previousText = '', syllables = NORMALIZED_SYLLABLES } = {}) {
+export function generateChain(maxSyllables, { random = Math.random, previousText = '', syllables = NORMALIZED_SYLLABLES, preferredSyllables = [], learnedUnits = null } = {}) {
   validateMaxSyllables(maxSyllables);
   if (typeof random !== 'function') {
     throw new TypeError('Die Zufallsquelle muss eine Funktion sein.');
@@ -81,10 +96,12 @@ export function generateChain(maxSyllables, { random = Math.random, previousText
     throw new RangeError('Mindestens eine verfügbare Silbe auswählen.');
   }
   const pool = [...new Set(syllables.map(s => s.toLowerCase()))];
+  const preferred = new Set(preferredSyllables.map(part=>part.toLowerCase()));
+  const learned = learnedUnits===null ? null : new Set(learnedUnits);
   if (pool.some(part => part.includes('mm'))) throw new RangeError('Eine ausgewählte Silbe enthält ein doppeltes m.');
   let chain;
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-    chain = makeChain(maxSyllables, random, pool);
+    chain = makeChain(maxSyllables, random, pool, preferred, learned);
     if (chain.text !== previousText) return chain;
   }
 

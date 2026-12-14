@@ -98,6 +98,10 @@ process.stdout.write(JSON.stringify(outputs));
                     tag=('{http://www.w3.org/2000/svg}'+child['tag']) if child['tag'] in ('svg','g','path','title','line','defs','clipPath') else child['tag']
                     populate(etree.SubElement(element,tag),child)
             populate(target,case['node'])
+            catalog_list=root.xpath('//*[@id="word-list"]')[0]
+            catalog_row=etree.SubElement(catalog_list,'li',{'class':'alternating-syllables'})
+            for part in ['To','ma','te']:
+                etree.SubElement(catalog_row,'span',{'class':'chain-syllable'}).text=part
             computed={}
             for wrapped in cssselect2.ElementWrapper.from_html_root(root).iter_subtree():
                 element=wrapped.etree_element;parent=computed.get(element.getparent(),{})
@@ -129,6 +133,8 @@ process.stdout.write(JSON.stringify(outputs));
             assert computed[word_count]['font-size']=='1rem', (prefix,'readable word count')
             assert computed[catalog_list]['max-height']=='18rem' and computed[catalog_list]['overflow']=='auto', (prefix,'bounded scrollable complete word list')
             assert computed[catalog_summary]['font-size']=='.875rem', (prefix,'readable word list control')
+            for index,span in enumerate(catalog_row):
+                assert computed[span]['color']==('#9b4b46' if index%2 else '#253e38'),(prefix,'catalog syllable color',index)
             speed=root.xpath('//*[@id="practice-speed"]')[0]
             footer=speed.getparent()
             assert computed[footer]['display']=='grid' and computed[speed]['grid-column']=='2', (prefix,'tempo must occupy the centered footer column')

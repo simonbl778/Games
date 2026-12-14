@@ -43,6 +43,13 @@ try{
  const catalogWords=()=>[...catalogView.$('word-list').children].map(item=>item.textContent);
  assert.equal(catalogView.$('word-count-summary').textContent,'11 passende Wörter');
  assert.deepEqual(catalogWords(),['am','im','Mama','Mami','Mia','Mimi','Mio','Momo','Oma','Omi','um']);
+ const mamaRow=()=>[...catalogView.$('word-list').children].find(item=>item.textContent==='Mama');
+ assert.deepEqual([...mamaRow().children].map(span=>span.textContent),['Ma','ma']);
+ assert.equal(mamaRow().classList.contains('alternating-syllables'),true);
+ catalogView.$('alternate-colors').checked=false;catalogView.$('alternate-colors').dispatchEvent(new catalogView.window.Event('change',{bubbles:true}));
+ assert.equal(mamaRow().children.length,0);assert.equal(mamaRow().textContent,'Mama');
+ catalogView.$('alternate-colors').checked=true;catalogView.$('alternate-colors').dispatchEvent(new catalogView.window.Event('change',{bubbles:true}));
+ assert.deepEqual([...mamaRow().children].map(span=>span.textContent),['Ma','ma']);
  catalogView.$('word-list-details').querySelector('summary').click();
  assert.equal(catalogView.$('word-list-details').open,true);
  const maxOne=catalogView.document.querySelector('[name="max-syllables"][value="1"]');maxOne.checked=true;maxOne.dispatchEvent(new catalogView.window.Event('change',{bubbles:true}));
@@ -120,6 +127,10 @@ try{
   assert.equal($('word-count-summary').textContent,matching.length===1?'1 passendes Wort':`${matching.length.toLocaleString('de-DE')} passende Wörter`);
   assert.equal(new Set(matching.map(word=>word.toLowerCase())).size,matching.length);
   assert.ok(matching.every(word=>!/mm/i.test(word)));
+  for(const item of $('word-list').children){
+   const word=WORDS.find(word=>word.text===item.textContent);
+   assert.deepEqual([...item.children].map(span=>span.textContent),word.syllables);
+  }
   if(level.id==='b21'&&maximum>=2){
    const listed=[...$('word-list').children].map(item=>item.textContent);
    assert.ok(listed.indexOf('Ole')<listed.indexOf('Öle'));assert.ok(listed.indexOf('Öle')<listed.indexOf('Oma'));

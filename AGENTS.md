@@ -1,5 +1,11 @@
 # Games: Hinweise für weitere Änderungen
 
+## Silbengenerator: vorhandenes privates Schlüsselbackup
+
+- Für Silbengenerator-APKs zuerst `android/signing-backup.json` lesen. Es verweist auf das bereits vorhandene private Google-Drive-Backup ab Version 1.1.0; Zertifikatsabdruck und Archiv-Prüfsumme sind öffentlich, der Inhalt ist geheim.
+- Bei einem neuen Arbeitsbereich dieses Backup über den Drive-Connector wiederherstellen und seine Eigentümerfreigabe sowie die Signatur gegen `android/release.json` prüfen. ZIP-Suchtreffer sind in der allgemeinen Drive-Suche möglicherweise ausgefiltert; der gespeicherte Datei-Verweis ist maßgeblich.
+- Die enthaltenen `silbengenerator-release.jks` und `signing.json` außerhalb des Repositorys ablegen und `android/build.py --signing-dir` auf dieses Verzeichnis verweisen lassen. Nie einen Ersatzschlüssel für ein normales Update erzeugen oder Schlüsseldateien veröffentlichen.
+
 ## Blitzblickzahlen: APK-Signatur dauerhaft wiederverwenden
 
 - Die aktuelle Signatur gilt ab APK-Version **1.2.1**. Die bisherigen Dateien unter `docs/downloads/` sind öffentlich; private Schlüssel gehören niemals dorthin.

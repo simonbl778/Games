@@ -1,6 +1,6 @@
 import { DEFAULT_MAX_SYLLABLES } from './config.js';
 import { getMinSyllables, validateMaxSyllables } from './generator.js';
-import { ReadingGenerator, availableWords, wordInterval } from './reading-generator.js';
+import { ReadingGenerator, availableWords, wordInterval, wordPattern } from './reading-generator.js';
 import { renderChain } from './presentation.js';
 import { normalizeReadingFont, readingHeightFactor, ensureReadingFont } from './typography.js';
 
@@ -63,7 +63,7 @@ function renderSyllableChoices() {
     const text = document.createElement('span'); text.textContent = syllable;
     label.append(input, text); return label;
   }));
-  $('level-help').textContent = level.number ? `Neu: ${level.introduction} · Vorherige Stufen sind enthalten.${level.number>=7?' Passende Wort- und Endsilben sind mit ausgewählt.':''}` : 'Deine vertrauten Silben aus der bisherigen Version.';
+  $('level-help').textContent = level.number ? `Neu: ${level.introduction} · Vorherige Stufen sind enthalten.${level.focusUnits?.length?' Die aktuellen Lerninhalte kommen häufiger vor.':''}${level.number>=7?' Passende Wort- und Endsilben sind mit ausgewählt.':''}` : 'Deine vertrauten Silben aus der bisherigen Version.';
   refreshSelectedSyllables();
 }
 function refreshSelectedSyllables() {
@@ -89,23 +89,29 @@ function refreshWordAvailability() {
   $('start-button').disabled = empty || unavailable;
   $('word-help').hidden = !interval;
   const ordinal = {2: 'zweite', 3: 'dritte', 4: 'vierte'};
+  const pattern=wordPattern(selection.levelId);
+  const share=pattern.filter(Boolean).length;
+  const promise=share===4 ? 'Mindestens vier von je fünf Aufgaben sind echte Wörter.'
+    : share===2 ? 'Mindestens zwei von je drei Aufgaben sind echte Wörter.'
+    : `Spätestens jede ${ordinal[interval]} Aufgabe ist ein echtes Wort.`;
   $('word-help').textContent = interval
-    ? `Spätestens jede ${ordinal[interval]} Aufgabe ist ein echtes Wort. Falls nötig, ist es kürzer als die gewählte Silbenlänge.`
+    ? `${promise} Falls nötig, ist ein Wort kürzer als die gewählte Silbenlänge.`
     : '';
 }
 function renderWordCatalog(words) {
-  const texts = words.map(word => word.text).sort(wordCollator.compare);
+  const ordered=[...words].sort((a,b)=>wordCollator.compare(a.text,b.text));
+  const texts = ordered.map(word => word.text);
   const label = texts.length === 1 ? '1 passendes Wort' : `${texts.length.toLocaleString('de-DE')} passende Wörter`;
   if ($('word-count-summary').textContent !== label) $('word-count-summary').textContent = label;
   $('word-count-limit').textContent = maximum === 1 ? 'bis zu 1 Silbe' : `bis zu ${maximum} Silben`;
   $('word-list-empty').hidden = texts.length > 0;
   $('word-list').hidden = texts.length === 0;
-  const signature = texts.join('|');
+  const signature = `${colorOption.checked}:`+texts.join('|');
   if (signature === wordListSignature) return;
   wordListSignature = signature;
-  $('word-list').replaceChildren(...texts.map(text => {
+  $('word-list').replaceChildren(...ordered.map(word => {
     const item = document.createElement('li');
-    item.textContent = text;
+    renderChain(item,word,colorOption.checked);
     return item;
   }));
   $('word-list').scrollTop = 0;

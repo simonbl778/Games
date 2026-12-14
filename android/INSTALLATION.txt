@@ -1,4 +1,4 @@
-Silbengenerator - Gepruefter Wortschatz fuer Teil A 1.9.0
+Silbengenerator - Silbenfarben, Kapitel-Schwerpunkt und mehr echte Woerter 1.10.0
 
 1. APK auf das Android-Handy herunterladen und oeffnen.
 2. Ist bereits eine APK ab Version 1.1.0 installiert: normal darueber installieren.
@@ -16,8 +16,14 @@ Alle Schriften, Lizenzen und Spieldateien sind lokal enthalten.
 Ohne Internet oder ChatGPT-Konto nutzbar.
 Android 8 oder neuer mit aktuellem Android System WebView erforderlich.
 
-Neu: Alle 19 Kapitel von Teil A wurden geprueft. Der Wortschatz waechst
-bei vollstaendiger Auswahl und hoechstens fuenf Silben auf 1.141 Woerter.
+Neu: Die Wortliste im Startmenue faerbt die Silben wie im Spiel.
+Die Farbhilfe laesst sich weiterhin abschalten. Die neuen Lerninhalte der
+aktuellen Stufe kommen bei Silbenketten und Woertern haeufiger vor.
+Unbekannte Lautverbindungen wie ei und ie entstehen auch an
+Silbengrenzen nicht vor ihrer Freigabe.
+
+Weiterhin: Alle 19 Kapitel von Teil A wurden geprueft. Der Wortschatz waechst
+bei vollstaendiger Auswahl und hoechstens fuenf Silben auf 1.140 Woerter.
 Ab Kapitel 7 werden die benoetigten geschlossenen Silben und Wortendsilben
 sichtbar zur Auswahl angeboten. Vollstaendige alte Standardauswahlen
 werden ergaenzt; individuelle Abwahlen bleiben erhalten.
@@ -41,8 +47,10 @@ Unten mittig steht ein geschaetztes Tempo aus den letzten bis zu fuenf Aufgaben.
 Hintergrundzeit zaehlt nicht mit. Es ist keine schulische Normbewertung;
 die App kann Lesefehler nicht automatisch erkennen.
 
-Weiterhin: Ab Stufe 4 ist spaetestens jede vierte Aufgabe ein echtes Wort.
-Ab Stufe 10 jede dritte, in Arbeitsheft B jede zweite Aufgabe.
+Neu: Stufen 4-7: spaetestens jede vierte Aufgabe ein echtes Wort.
+Ab der T-Stufe 8: spaetestens jede dritte Aufgabe ein echtes Wort.
+Stufen 13-19: mindestens zwei von je drei Aufgaben sind echte Woerter.
+Arbeitsheft B: mindestens vier von je fuenf Aufgaben sind echte Woerter.
 Das gilt auch bei maximal fuenf Silben. Fehlen noch lange echte Woerter,
 darf die Wortaufgabe kuerzer sein. Die gewaehlte Hoechstzahl gilt weiter.
 Echte Woerter haben korrekte Gross-/Kleinschreibung und echte Silbengrenzen.
@@ -51,4 +59,4 @@ bittet die Startseite um weitere Silben oder eine hoehere Silbenzahl.
 Die gespeicherten Stufen, Zaehler, Timer, Belohnungsklang und Schriften
 bleiben erhalten. Alle Woerter und Spieldateien funktionieren offline.
 
-Nach der Installation steht unten auf der Startseite: Version 1.9.0.
+Nach der Installation steht unten auf der Startseite: Version 1.10.0.

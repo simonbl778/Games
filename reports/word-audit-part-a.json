@@ -1,6 +1,6 @@
 {
-  "version": "1.9.0",
-  "date": "2026-11-24",
+  "version": "1.10.0",
+  "date": "2026-12-14",
   "scope": "Arbeitsheft Teil A, Kapitel 1–19; vollständige Silbenauswahl; kumulative Anzahl bis zur jeweiligen Höchstzahl",
   "definition": "Eindeutige Schreibungen im redaktionellen Spielwortschatz, einschließlich Namen, Spitznamen, Plural- und Verbformen. Keine vollständige Zählung der deutschen Sprache. Wörter mit mm sind auf Elternwunsch ausgeschlossen.",
   "rows": [
@@ -6139,9 +6139,9 @@
       "counts": [
         234,
         859,
-        1029,
-        1118,
-        1141
+        1028,
+        1117,
+        1140
       ],
       "introduced": [
         "Aue",
@@ -6231,7 +6231,6 @@
         "Felswand",
         "Fenster",
         "Fensterseite",
-        "Ferien",
         "fest",
         "feste",
         "Fett",
@@ -6760,7 +6759,6 @@
         "Felswand",
         "Fenster",
         "Fensterseite",
-        "Ferien",
         "fest",
         "feste",
         "Fett",
