@@ -7,7 +7,7 @@ Der Code wird in diesem Repository gepflegt.
 | Spiel | Übung | Ausrichtung | Spieladresse über ChatGPT Sites |
 | --- | --- | --- | --- |
 | **Silbengenerator** | Silbenketten lesen | Querformat | https://silbengenerator-simonbl778.simon-bl778.chatgpt.site |
-| **Blitzblickzahlen** | Mengen von 1–10 auf einen Blick erkennen | Hochformat | https://blitzblickzahlen-simonbl778.simon-bl778.chatgpt.site/blitzblickzahlen/ |
+| **Blitzblickzahlen** | Mengen erkennen und Rechnen bis 10 üben | Hochformat | https://blitzblickzahlen-simonbl778.simon-bl778.chatgpt.site/blitzblickzahlen/ |
 
 Die gemeinsame Startseite unter https://blitzblickzahlen-simonbl778.simon-bl778.chatgpt.site/ bietet die Auswahl beider Spiele. Der Zugriff erfolgt wie beim bisherigen Silbengenerator über das eigene ChatGPT-Konto. Für diese Spieladressen muss GitHub Pages nicht aktiviert werden.
 
@@ -111,7 +111,7 @@ Ein Blitzblick-Spiel für Erstklässler: schwarze Punkte auf einem weißen Zehne
 
 ![Blitzblickzahlen im Handy-Hochformat](screenshots/blitzblickzahlen-spiel.png)
 
-1. Die Spieladresse in Chrome öffnen und eine der zehn Stufen wählen.
+1. Die Spieladresse in Chrome öffnen, **Blitzblick** und eine der zehn Stufen wählen.
 2. **Los geht’s** antippen und das Handy hoch halten. Die App fordert Vollbild und Hochformat an, soweit der Browser es erlaubt.
 3. Nur vor dem ersten Rätsel einer Partie zählt das Spiel **3–2–1** herunter. Danach erscheint das Zahlbild. Das Feld wird zeilenweise von oben links nach unten rechts gefüllt: erst beide Punkte der obersten Reihe, dann die nächste Reihe. Bei ungeraden Zahlen steht der letzte Punkt links. Die Zahl selbst wird nicht verraten.
 4. Die Anzahl auf den Telefontasten **1–9** oder auf der mittigen Taste **10** wählen: bereits während der Punkteanzeige oder danach. Eine frühe Antwort blendet das Feld sofort aus und beendet die Frage. Ohne Antwort verschwindet es nach der gewählten Zeit; die Tasten bleiben danach frei. Zum Antworten gibt es keine Zeitbegrenzung.
@@ -141,13 +141,17 @@ Beim App-Wechsel wird das Spiel angehalten. Nach **Weiter geht’s** wird ein un
 
 Installation und Offlinebetrieb funktionieren wie beim Silbengenerator über **Aufs Handy**. Jedes Spiel hat ein eigenes Symbol und einen eigenen Service-Worker-Bereich; die Offlinecaches beeinflussen sich nicht. Töne werden direkt im Browser erzeugt und funktionieren ebenfalls offline. Es gibt keine Werbung, Konten oder Übertragung von Lerndaten. Die tatsächliche Installation, Ausrichtungssperre und Tonwiedergabe bitte zusätzlich auf dem Android-Zielgerät prüfen.
 
-Die neuen Dateien stehen in [`docs/blitzblickzahlen/`](docs/blitzblickzahlen/): `game.js` enthält Zeitstufen, Zahlbilder, Fehlergewichtung und Spielende; `app.js` steuert den Ablauf und die Handyfunktionen; `audio.js` erzeugt die Melodien. Die Spielregeln sind in [`tests/blitzblickzahlen.test.mjs`](tests/blitzblickzahlen.test.mjs) geprüft.
+Die Dateien stehen in [`docs/blitzblickzahlen/`](docs/blitzblickzahlen/): `game.js` enthält Zeitstufen, Zahlbilder, Fehlergewichtung und Spielende; `app.js` steuert Auswahl, Blitzblick und Handyfunktionen; `audio.js` erzeugt die Melodien. `maths.js` erzeugt die Rechenaufgaben und wertet die Übungsrunde aus; `maths-ui.js` stellt Aufgaben, Hilfen und Korrekturversuche dar. Die Tests prüfen sämtliche erzeugten Gleichungen, beide Zahlenräume, Pausen, Moduswechsel und die vollständigen Offline-Abhängigkeiten.
 
 ### APK herunterladen und teilen
 
-Web-App und APK **1.2.1** enthalten Zeitgewichtung, 40 Punkte als Ziel und verhindern gleiche Karten direkt hintereinander. Beim Wechsel von APK 1.1.0 auf 1.2.1 die alte APK-App einmal deinstallieren: Diese Version verwendet einen ausdrücklich genehmigten neuen Signaturschlüssel. Nur Schwierigkeit und Toneinstellung gehen dabei verloren; Lernzeiten werden ohnehin nur während der Partie gehalten. Der neue Schlüssel ist privat in Google Drive gesichert und über `android/blitzblickzahlen/signing-backup.json` wiederauffindbar. Damit benötigen spätere APK-Updates keinen erneuten Schlüsselwechsel.
+Web-App und APK **1.3.0** enthalten die neue Startauswahl **Blitzblick / Rechnen üben**. Im Rechenbereich gibt es Zahlenhäuser (wahlweise eine feste Dachzahl), verliebte Zahlen, Plus, Tauschaufgaben, Ergänzen, Rechenmauern, Minus, Umkehraufgaben, Aufgabenfamilien und eine gemischte Runde. Zahlenräume bis 5 und bis 10 sind auswählbar; verliebte Zahlen ergeben immer 10. Die Null gehört dazu. Pro Runde werden zehn Aufgaben ohne Zeitlimit gelöst. Nach Fehlern sieht das Kind die richtige Beziehung und probiert dieselbe Aufgabe mit Punktehilfe erneut; es gibt hier keinen Punktabzug. Am Ende folgen Sterne, Konfetti und die bekannte Melodie. Blitzblick behält seine Regeln mit 40 Punkten und −5 bei Fehlern.
 
-Im Spiel **APK herunterladen** wählen oder die [APK direkt von GitHub](https://github.com/simonbl778/Games/raw/refs/heads/main/docs/downloads/blitzblickzahlen-1.2.1.apk) herunterladen. Wie beim Silbengenerator gibt es auch eine [ZIP-Datei mit APK und Installationsanleitung](https://raw.githubusercontent.com/simonbl778/Games/refs/heads/main/docs/downloads/Blitzblickzahlen-Android-1.2.1.zip). ZIP auf dem Handy entpacken und die enthaltene APK öffnen und installieren. Die Dateien liegen unter [`docs/downloads/`](docs/downloads/). Die App bringt alle Spieldateien mit und braucht weder Internet noch eine ChatGPT-Anmeldung. Über **App teilen** in der installierten App lässt sich genau diese APK an andere Handys weitergeben. Voraussetzung ist Android 8.0 oder neuer mit aktuellem Android System WebView.
+Die Aufgaben orientieren sich an den Themen des vom Benutzer fotografierten Inhaltsverzeichnisses von „Rechnen mit Rico Schnabel 1“ und werden eigenständig erzeugt. Die App übernimmt keine Buchseiten oder Figuren. Rechendreiecke, Rechenräder und Tabellen sind noch nicht umgesetzt; dafür können Beispielseiten die nächste Erweiterung präzisieren. Die Punktehilfen füllen weiterhin je zwei Plätze pro Zeile von oben links nach unten rechts. Fehler und im Vergleich zur gleichen Aufgabenart längere Lösungszeiten erhöhen innerhalb einer Runde die Auswahlhäufigkeit. Eine neue Aufgabe wiederholt nicht unmittelbar die vorige; ein Korrekturversuch gehört noch zur offenen Aufgabe. Pause, Rückmeldung und genutzte Hilfe verfälschen die Zeitgewichtung nicht. Nur die Übungsauswahl wird gespeichert, keine Lernzeiten.
+
+**APK 1.3.0 verwendet denselben Schlüssel wie 1.2.1 und lässt sich darüber installieren.** Nur beim Wechsel von der alten APK 1.1.0 muss diese einmal deinstalliert werden. Der Schlüssel ist privat in Google Drive gesichert und über `android/blitzblickzahlen/signing-backup.json` wiederauffindbar.
+
+Im Spiel **APK herunterladen** wählen oder die [APK direkt von GitHub](https://github.com/simonbl778/Games/raw/refs/heads/main/docs/downloads/blitzblickzahlen-1.3.0.apk) herunterladen. Wie beim Silbengenerator gibt es auch eine [ZIP-Datei mit APK und Installationsanleitung](https://raw.githubusercontent.com/simonbl778/Games/refs/heads/main/docs/downloads/Blitzblickzahlen-Android-1.3.0.zip). ZIP auf dem Handy entpacken und die enthaltene APK öffnen und installieren. Die Dateien liegen unter [`docs/downloads/`](docs/downloads/). Die App bringt alle Spieldateien mit und braucht weder Internet noch eine ChatGPT-Anmeldung. Über **App teilen** in der installierten App lässt sich genau diese APK an andere Handys weitergeben. Voraussetzung ist Android 8.0 oder neuer mit aktuellem Android System WebView.
 
 Quellcode, Build-Befehl und Hinweise für zukünftige signierte Updates stehen in [`android/blitzblickzahlen/README.md`](android/blitzblickzahlen/README.md). Die APK wird zusammen mit einer SHA-256-Prüfsumme unter `docs/downloads/` ausgeliefert und enthält die Spiellogik ihres jeweiligen Versionsstands. Eine installierte APK wird ausschließlich durch eine neue APK aktualisiert.
 
@@ -222,7 +226,7 @@ npm run check
 - [GitHub: Eine Pages-Website erstellen](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
 - [MDN: Grenzen der Orientierungssperre](https://developer.mozilla.org/en-US/docs/Web/API/ScreenOrientation/lock)
 
-Games 1.1.0 · Silbengenerator 1.12.0 · Blitzblickzahlen 1.2.1 · 20. Dezember 2026
+Games 1.1.0 · Silbengenerator 1.12.0 · Blitzblickzahlen 1.3.0 · 20. Dezember 2026
 
 ## Lernstufen und Motivation ab Version 1.5.0
 

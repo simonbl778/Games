@@ -32,7 +32,7 @@ public final class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setBlockNetworkLoads(true);
-        settings.setUserAgentString(settings.getUserAgentString() + " BlitzblickzahlenAndroid/1.2.1");
+        settings.setUserAgentString(settings.getUserAgentString() + " BlitzblickzahlenAndroid/1.3.0");
         game.setWebChromeClient(new WebChromeClient());
         game.setWebViewClient(new BundledFiles());
         game.addJavascriptInterface(new ShareBridge(), "BlitzblickAndroid");
@@ -67,7 +67,7 @@ public final class MainActivity extends Activity {
     }
 
     @SuppressWarnings("deprecation") @Override public void onBackPressed() {
-        game.evaluateJavascript("(function(){var b=document.getElementById('end-game-button');if(b&&!b.hidden){b.click();return true;}return false;})()",
+        game.evaluateJavascript("window.blitzblickBack ? window.blitzblickBack() : false",
             handled -> { if (!"true".equals(handled)) finish(); });
     }
 

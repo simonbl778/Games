@@ -1,9 +1,9 @@
 /* Increase VERSION whenever any shipped game file changes. */
-const VERSION = '1.2.1';
+const VERSION = '1.3.0';
 const CACHE_PREFIX = `blitzblickzahlen:${self.registration.scope}:`;
 const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 const ASSETS = [
-  './', './index.html', './styles.css', './app.js', './game.js', './audio.js',
+  './', './index.html', './styles.css', './maths.css', './app.js', './game.js', './audio.js', './maths.js', './maths-ui.js',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',
   './icons/icon-512.png', './icons/maskable-512.png'
 ];

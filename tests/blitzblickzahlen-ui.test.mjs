@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { Session, DURATIONS, TARGET_SCORE, cellsForNumber, durationForLevel } from '../docs/blitzblickzahlen/game.js';
+import { MathsSession, TOPICS, MATH_ROUND_LENGTH } from '../docs/blitzblickzahlen/maths.js';
 
 // Exercise the real app controller with a monotonic clock and small DOM fixture.
 // This checks what time is passed to Session.answer, including pause/resume paths.
@@ -12,6 +13,7 @@ function fixture(level = 1) {
   const scheduled = new Map();
   const nodes = new Map();
   const sessions = [];
+  const mathSessions = [];
   class Node {
     constructor() {
       this.children = []; this.handlers = new Map(); this.hidden = false;
@@ -41,8 +43,14 @@ function fixture(level = 1) {
   document.getElementById = get; document.querySelectorAll = () => keys; document.createElement = () => new Node();
   document.body = new Node(); document.documentElement = new Node(); document.hidden = false;
   get('game-screen').hidden = true; get('win-screen').hidden = true;
+  get('setup-screen').hidden = true;
+  for (const id of ['math-setup-screen', 'math-game-screen', 'math-win-screen']) get(id).hidden = true;
   class ObservedSession extends Session {
     constructor() { super(); sessions.push(this); }
+    next(random = () => .45) { return super.next(random); }
+  }
+  class ObservedMathsSession extends MathsSession {
+    constructor(options) { super(options); mathSessions.push(this); }
     next(random = () => .45) { return super.next(random); }
   }
   const window = new Node();
@@ -53,9 +61,12 @@ function fixture(level = 1) {
     FormData: class { get() { return String(level); } },
     Session: ObservedSession, DURATIONS, TARGET_SCORE, cellsForNumber, durationForLevel,
     GameAudio: class { enabled = true; unlock() {} stop() {} play() {} },
+    MathsSession: ObservedMathsSession, TOPICS, MATH_ROUND_LENGTH,
     performance: { now: () => now }, setTimeout: schedule, clearTimeout: id => scheduled.delete(id),
     requestAnimationFrame: callback => schedule(callback, 16), cancelAnimationFrame: id => scheduled.delete(id),
   });
+  const mathSource = readFileSync(new URL('../docs/blitzblickzahlen/maths-ui.js', import.meta.url), 'utf8').replace(/^import .*;\n/gm, '').replace('export function ', 'function ');
+  vm.runInContext(mathSource, context);
   const source = readFileSync(new URL('../docs/blitzblickzahlen/app.js', import.meta.url), 'utf8').replace(/^import .*;\n/gm, '');
   vm.runInContext(source, context);
   const advance = duration => {
@@ -70,7 +81,7 @@ function fixture(level = 1) {
     now = end;
   };
   return {
-    get, keys, advance, window, sessions,
+    get, keys, advance, window, document, sessions, mathSessions,
     start() { get('setup-form').dispatch('submit'); advance(3016); },
     answer(correct = true) {
       const current = sessions[sessions.length - 1].current;
@@ -136,4 +147,28 @@ test('eine neue Partie übernimmt keine alten Antwortzeiten', () => {
   ui.get('end-game-button').click(); ui.get('setup-form').dispatch('submit');
   assert.equal(ui.sessions.length, 2);
   assert.deepEqual(ui.sessions[1].averageResponseTimes, Array(10).fill(null));
+});
+
+test('die echte Startauswahl wechselt zwischen Rechnen und Blitzblick, ohne versteckte Runden zu beantworten', () => {
+  const ui = fixture();
+  ui.get('open-math-button').click();
+  assert.equal(ui.get('math-setup-screen').hidden, false); assert.equal(ui.get('setup-screen').hidden, true);
+  ui.get('math-setup-form').dispatch('submit'); ui.advance(16);
+  assert.equal(ui.get('math-game-screen').hidden, false); assert.equal(ui.get('game-screen').hidden, true);
+  ui.document.dispatch('keydown', { key: '0' }); assert.equal(ui.mathSessions[0].attempts, 1);
+  assert.equal(ui.sessions.length, 0);
+  ui.get('end-game-button').click(); ui.advance(5000);
+  assert.equal(ui.get('math-setup-screen').hidden, false); assert.equal(ui.get('math-game-screen').hidden, true);
+  ui.get('math-home-button').click(); assert.equal(ui.get('home-screen').hidden, false);
+  ui.get('open-blitz-button').click(); assert.equal(ui.get('setup-screen').hidden, false);
+  ui.start(); assert.equal(ui.get('game-screen').hidden, false); assert.equal(ui.get('math-game-screen').hidden, true);
+  ui.document.dispatch('keydown', { key: String(ui.sessions[0].current) });
+  assert.equal(ui.sessions[0].attempts, 1); assert.equal(ui.mathSessions[0].attempts, 1);
+});
+
+test('Android-Zurück führt von einer Partie zur Auswahl, dann zum Start und erst dort aus der App', () => {
+  const ui = fixture(); ui.get('open-math-button').click(); ui.get('math-setup-form').dispatch('submit'); ui.advance(16);
+  assert.equal(ui.window.blitzblickBack(), true); assert.equal(ui.get('math-setup-screen').hidden, false);
+  assert.equal(ui.window.blitzblickBack(), true); assert.equal(ui.get('home-screen').hidden, false);
+  assert.equal(ui.window.blitzblickBack(), false);
 });

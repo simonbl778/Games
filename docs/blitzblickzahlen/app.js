@@ -1,5 +1,6 @@
 import { DURATIONS, TARGET_SCORE, Session, cellsForNumber, durationForLevel } from './game.js';
 import { GameAudio } from './audio.js';
+import { createMathsController } from './maths-ui.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('setup-form');
@@ -22,6 +23,7 @@ let waitingWorker = null;
 let updateRequested = false;
 let solveElapsed = 0;
 let solveStartedAt = null;
+let activeMode = 'blitz';
 
 try {
   const saved = Number(localStorage.getItem('blitzblickzahlen.level') || 1);
@@ -127,6 +129,8 @@ function startGame() {
   session = new Session();
   resetSolveClock();
   setup.hidden = true; win.hidden = true; game.hidden = false;
+  $('home-screen').hidden = true;
+  $('end-game-button').setAttribute('aria-label', 'Spiel beenden und Schwierigkeit wählen');
   $('end-game-button').hidden = false; $('setup-spark').hidden = true; $('app-footer').hidden = true;
   $('confetti').replaceChildren();
   document.body.classList.add('game-mode');
@@ -196,7 +200,7 @@ function showSetup() {
   document.body.classList.remove('game-mode');
   form.querySelector('input:checked').focus({ preventScroll: true });
 }
-$('end-game-button').addEventListener('click', showSetup);
+$('end-game-button').addEventListener('click', () => activeMode === 'math' ? maths.showSetup() : showSetup());
 $('choose-level-button').addEventListener('click', showSetup);
 $('replay-button').addEventListener('click', startGame);
 
@@ -232,6 +236,41 @@ $('fullscreen-button').addEventListener('click', () => {
   else void enterPortrait();
 });
 document.addEventListener('fullscreenchange', () => { $('fullscreen-button').textContent = document.fullscreenElement ? '⛶ Vollbild beenden' : '⛶ Vollbild'; });
+
+const maths = createMathsController({
+  audio,
+  onHome: showHome,
+  onToggleSound: () => $('sound-button').click(),
+  onScreen: ({ playing }) => {
+    activeMode = 'math'; phase = 'setup';
+    $('home-screen').hidden = true; setup.hidden = true; game.hidden = true; win.hidden = true;
+    $('end-game-button').hidden = !playing; $('setup-spark').hidden = playing; $('app-footer').hidden = playing;
+    $('end-game-button').setAttribute('aria-label', 'Rechnen beenden und Aufgaben wählen');
+    document.body.classList.toggle('game-mode', playing);
+    document.body.classList.toggle('math-mode', playing);
+    if (playing) void enterPortrait();
+  },
+});
+
+function showHome() {
+  cancelPending(); audio.stop(); phase = 'setup'; session = null; resetSolveClock(); resumeAction = null;
+  maths.hide(); activeMode = 'blitz';
+  setup.hidden = true; game.hidden = true; win.hidden = true; $('home-screen').hidden = false;
+  $('end-game-button').hidden = true; $('setup-spark').hidden = false; $('app-footer').hidden = false;
+  document.body.classList.remove('game-mode'); document.body.classList.remove('math-mode');
+  $('confetti').replaceChildren(); $('home-title').focus({ preventScroll: true });
+}
+$('open-blitz-button').addEventListener('click', () => {
+  maths.hide(); activeMode = 'blitz'; $('home-screen').hidden = true;
+  document.body.classList.remove('math-mode'); showSetup();
+});
+$('open-math-button').addEventListener('click', () => { cancelPending(); audio.stop(); maths.showSetup(); });
+$('blitz-home-button').addEventListener('click', showHome);
+window.blitzblickBack = () => {
+  if (!$('end-game-button').hidden) { $('end-game-button').click(); return true; }
+  if (!$('home-screen').hidden) return false;
+  showHome(); return true;
+};
 
 const standalone = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
 if (standalone() || nativeApp) $('install-button').hidden = true;

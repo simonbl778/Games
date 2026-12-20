@@ -1,0 +1,88 @@
+/* Shared app identity, with larger reading sizes for the new arithmetic area. */
+.brand-subtitle{font-size:.875rem;letter-spacing:0}
+.home-screen{width:100%;margin:auto;text-align:center;padding:40px 0}
+.home-screen .eyebrow,.math-setup-screen .eyebrow{font-size:.875rem;letter-spacing:.5px}
+.home-screen .intro{font-size:1rem}
+.mode-card{display:flex;align-items:center;text-align:left;gap:18px;width:100%;padding:24px 20px;margin-top:16px;border:1px solid #d6ddcf;border-radius:22px;background:var(--white);color:var(--ink);box-shadow:0 4px 0 #e2e4d8}
+.mode-card:active{transform:translateY(2px);box-shadow:none}
+.mode-card strong{display:block;font-size:1.375rem}
+.mode-card small{display:block;font-size:1rem;line-height:1.5;color:var(--muted);margin-top:5px}
+.mode-symbol{flex-shrink:0;display:grid;place-items:center;width:60px;height:68px;background:var(--yellow);border-radius:16px;color:var(--green);font-size:2.5rem;font-weight:bold}
+.math-mode-card{background:var(--sage)}
+.math-mode-card .mode-symbol{font-size:1.75rem;background:#fffefb}
+.home-note{color:var(--muted);font-size:.875rem;margin:28px 0 0}
+.math-setup-screen{width:100%;padding:12px 0 24px}
+#blitz-home-button{grid-column:1/-1;justify-self:start;font-size:.875rem}
+.math-setup-screen h1{text-align:center;font-size:clamp(30px,7vw,38px)}
+.math-setup-screen legend{font-size:1.125rem;margin-bottom:12px;letter-spacing:0}
+.math-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.math-topic-option{min-height:74px;padding:12px 10px;text-align:left;background:var(--white);border:1px solid #d6ddcf;border-radius:14px;color:var(--ink)}
+.math-topic-option strong{display:block;font-size:1rem;line-height:1.25;overflow-wrap:anywhere}
+.math-topic-option small{display:block;font-size:.875rem;color:var(--muted);margin-top:5px}
+.math-topic-option[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white;box-shadow:0 3px 0 #234335}
+.math-topic-option[aria-pressed=true] small{color:#e6ece2}
+.math-options{display:flex;align-items:flex-start;gap:20px;justify-content:space-between;margin-top:24px}
+.math-options legend{margin-bottom:8px}
+.range-options{display:flex;gap:8px}
+.range-options button{min-height:48px;min-width:64px;border:1px solid #d6ddcf;border-radius:12px;font-size:1rem;background:var(--white);color:var(--ink)}
+.range-options button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.range-options button:disabled{opacity:.4;cursor:default}
+#math-target-label{font-size:1rem;display:flex;flex-direction:column;gap:8px;max-width:48%}
+#math-target{min-height:48px;width:100%;appearance:none;padding:8px 36px 8px 12px;border:1px solid #d6ddcf;border-radius:12px;background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23315c4c' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center/16px;color:var(--ink);font:inherit}
+.math-selection-summary{font-size:1rem;line-height:1.5;min-height:48px;margin:20px 0;color:var(--green)}
+.math-rule{font-size:.875rem;line-height:1.6;text-align:center;color:var(--muted);margin:14px 0 22px}
+.math-parent-note{border-top:1px solid var(--line);font-size:.875rem;line-height:1.6;color:var(--muted);padding-top:16px}
+.math-parent-note summary{font-size:1rem;min-height:44px;cursor:pointer;color:var(--green)}
+.math-mode .app-shell{height:auto;min-height:100vh;min-height:100dvh}
+.math-mode main{min-height:calc(100dvh - 74px)}
+.math-game-screen{display:flex;flex-direction:column;width:100%;padding-top:12px}
+.math-game-screen .progress-copy{font-size:.875rem;gap:12px;align-items:center}
+.math-game-screen .progress-copy>span:last-child{white-space:nowrap}
+.math-task-area{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px 0;min-height:265px}
+.math-task-area h2{font-size:1.25rem;text-align:center;margin:0;font-weight:600;line-height:1.35}
+.math-task{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:145px}
+.math-equation{display:flex;justify-content:center;align-items:center;gap:clamp(7px,2.4vw,14px);font-size:clamp(28px,8.5vw,42px);font-weight:600;white-space:nowrap}
+.math-operator{color:var(--muted);font-size:.8em}
+.math-unknown{display:inline-grid;place-items:center;min-width:1.3em;min-height:1.35em;border:2px dashed #8a9b80;border-radius:10px;background:var(--sage);color:var(--green)}
+.small-equation{font-size:1.5rem;color:var(--muted);font-weight:400}
+.given-label{font-size:.875rem;text-align:center;margin:0;color:var(--muted)}
+.given-equation{font-size:1.5rem;color:var(--muted);font-weight:400;padding:10px 18px;background:var(--sage);border-radius:14px}
+.bonds-caption{font-size:1rem;color:var(--green);margin:0}
+.number-house{width:180px}
+.house-roof{clip-path:polygon(50% 0,100% 100%,0 100%);height:90px;padding-top:32px;display:grid;place-items:center;background:var(--yellow);font-size:2rem;font-weight:bold}
+.house-rooms{display:grid;grid-template-columns:1fr 1fr;border:2px solid #8a9b80;border-top:0;background:white;min-height:70px;font-size:2rem}
+.house-rooms>span{display:grid;place-items:center;min-width:0}
+.house-rooms>span+span{border:0;border-left:2px solid #8a9b80;border-radius:0}
+.number-wall{width:240px;font-size:2rem}
+.wall-top{display:flex;justify-content:center;margin-bottom:5px}
+.wall-bottom{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.wall-stone{display:grid;place-items:center;min-height:64px;width:100%;border:2px solid #8a9b80;border-radius:10px;background:var(--white)}
+.wall-top>.wall-stone{width:calc(50% - 2px);background:var(--yellow)}
+.wall-stone.math-unknown{border-style:dashed;background:var(--sage)}
+.task-family{display:grid;gap:7px}
+.task-family .math-equation{font-size:1.625rem}
+.family-given{color:var(--muted);font-weight:400}
+.family-question{background:var(--white);border-radius:12px;padding:8px 14px}
+.math-feedback{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;border-radius:14px;font-size:1rem;line-height:1.5;background:var(--sage);color:var(--green)}
+.math-feedback>span:first-child{font-size:2.5rem;line-height:1}
+.math-task-area.incorrect .math-feedback{background:#f5e6de;color:#744631}
+.math-task-area.correct .math-feedback>span:first-child{animation:pop .4s ease-out}
+#math-help-button{font-size:.875rem}
+.math-help{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 18px;width:100%;max-width:360px;background:var(--white);border:1px solid var(--line);border-radius:16px}
+.math-help p{font-size:1rem;line-height:1.5;margin:0;max-width:235px}
+.math-help-frame{display:grid;grid-template-columns:repeat(2,26px);grid-template-rows:repeat(5,26px);grid-auto-flow:row;border:1px solid #798075;background:white;flex-shrink:0}
+.math-dot-cell{display:grid;place-items:center;position:relative;border:.5px solid #bfc8be}
+.math-dot-cell.filled:before{content:"";width:17px;height:17px;border-radius:50%;background:#111}
+.math-dot-cell.second-part:before{background:#b18124}
+.math-dot-cell.crossed:after{content:"";position:absolute;inset:2px;border-top:2px solid #ad433a;transform:translateY(10px) rotate(-45deg)}
+.math-pause{width:100%;max-width:260px;text-align:center;font-size:1.125rem}
+.math-game-screen .keypad-hint{font-size:.875rem;line-height:1.5}
+.math-game-screen .keypad button{height:clamp(46px,6.6dvh,62px);min-height:46px}
+.math-game-screen .game-footer{align-items:center;gap:12px;padding-top:6px}
+.math-game-screen .game-footer>span{font-size:.875rem;color:var(--muted)}
+.math-game-screen .text-button,.math-setup-screen>.text-button{font-size:.875rem}
+#math-win-screen .win-summary{font-size:1rem}
+#math-win-screen .text-button{font-size:1rem}
+@media(max-width:360px){.brand-subtitle{font-size:.75rem}.mode-card{padding:18px 14px;gap:12px}.mode-symbol{width:48px;height:60px}.mode-card small{font-size:.875rem}.math-options{gap:12px}.range-options button{min-width:60px}.math-game-screen .progress-copy{font-size:.8125rem}}
+@media(max-height:700px) and (orientation:portrait){.home-screen{padding:24px 0}.math-task-area{padding:12px 0;gap:10px;min-height:235px}.math-task{min-height:125px}.number-house{width:150px}.house-roof{height:75px;padding-top:28px}.house-rooms{min-height:60px}.math-game-screen .keypad{gap:7px}.math-game-screen .keypad button{height:46px}.math-game-screen .game-footer{padding-top:0}}
+@media(orientation:landscape) and (max-height:600px){.home-screen{max-width:500px;padding:20px 0}.math-setup-screen{max-width:650px;margin:auto}.math-topics{grid-template-columns:repeat(3,minmax(0,1fr))}.math-mode main{min-height:calc(100dvh - 60px)}.math-game-screen{display:grid;grid-template-columns:1fr 42%;gap:8px 24px;align-items:center}.math-game-screen .progress-area,.math-game-screen .game-footer{grid-column:1/-1}.math-task-area{min-height:220px;padding:8px 0}.math-game-screen .keypad button{height:44px;min-height:44px}.math-help{max-width:100%}.math-help-frame{grid-template-columns:repeat(2,20px);grid-template-rows:repeat(5,20px)}.math-dot-cell.filled:before{width:13px;height:13px}.math-help p{font-size:.875rem}.math-task-area h2{font-size:1.125rem}}

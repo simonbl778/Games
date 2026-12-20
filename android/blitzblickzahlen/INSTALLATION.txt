@@ -1,16 +1,15 @@
-Blitzblickzahlen 1.2.1 für Android
+Blitzblickzahlen 1.3.0 für Android
 
 1. Diese ZIP-Datei auf dem Handy entpacken.
-2. Die Datei blitzblickzahlen-1.2.1.apk öffnen.
+2. Die Datei blitzblickzahlen-1.3.0.apk öffnen.
 3. Falls Android nachfragt, der verwendeten App (z. B. Chrome, Dateien oder
    OneDrive) erlauben, Apps aus dieser Quelle zu installieren.
 4. Installieren antippen und das Symbol Blitzblickzahlen öffnen.
 
-Wichtig beim Wechsel von Version 1.1.0:
-Die alte Blitzblickzahlen-APK-App zuerst deinstallieren. Diese Version hat einen
-neuen Signaturschlüssel. Spätere Updates ab 1.2.1 verwenden denselben neuen
-Schlüssel und können darüber installiert werden. Die zuletzt gewählte Stufe
-und Toneinstellung gehen bei dieser einmaligen Deinstallation verloren.
+Update: Version 1.3.0 kann über Version 1.2.1 installiert werden. Der Schlüssel
+ist derselbe; eine Deinstallation ist nicht nötig.
+Nur beim Wechsel von der alten Version 1.1.0 diese zuerst deinstallieren. Dabei
+gehen die zuletzt gewählte Stufe und Toneinstellung verloren.
 
 Voraussetzung: Android 8.0 oder neuer mit aktuellem Android System WebView.
 Alle Spieldateien sind eingebaut. Die App läuft ohne Internet und ohne
@@ -19,11 +18,22 @@ ChatGPT-Anmeldung. Neben dem Silbengenerator kann sie separat installiert werden
 Zum Weitergeben die APK oder dieses ZIP teilen, beispielsweise über OneDrive,
 WhatsApp oder Bluetooth. In der installierten App gibt es auch "App teilen".
 
-Spielregeln: Einmaliger Countdown 3-2-1 beim Start. Danach folgen die Rätsel
+Start: Wähle zwischen Blitzblick und Rechnen üben.
+
+Blitzblick: Einmaliger Countdown 3-2-1 beim Start. Danach folgen die Rätsel
 direkt auf die Rückmeldungen. Richtig gibt +1 Punkt, ein Fehler zieht 5 Punkte
 ab (mindestens 0). Bei 40 Punkten gibt es eine Belohnung. Verwechselte Zahlen
 und langsamer gelöste Karten kommen innerhalb derselben Partie häufiger vor.
 Zwischen gleichen Karten liegt immer mindestens eine andere Karte.
+
+Rechnen üben: Zahlenhäuser, verliebte Zahlen, Plus, Tauschaufgaben, Ergänzen,
+Rechenmauern, Minus, Umkehraufgaben, Aufgabenfamilien oder bunt gemischt.
+Wähle Zahlen bis 5 oder 10. Verliebte Zahlen ergänzen immer bis 10.
+Eine Runde hat zehn Aufgaben ohne Zeitlimit und ohne Punktabzug. Nutze bei
+Bedarf die Punktehilfe. Nach Fehlern erscheint die richtige Beziehung, dann
+darfst du dieselbe Aufgabe noch einmal lösen. Am Ende gibt es eine Belohnung.
+Fehler und längere Lösungszeiten beeinflussen nur die aktuelle Übungsrunde.
+Mit Spiel beenden kommst du jederzeit zurück zur Auswahl.
 
 Die Datei mit der Endung .sha256 enthält die Prüfsumme der APK.
 Die APK ist signiert, ihr Inhalt und die Spiellogik wurden geprüft.
