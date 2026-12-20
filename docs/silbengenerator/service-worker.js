@@ -1,11 +1,11 @@
 /* Increase VERSION whenever any shipped game file changes. */
-const VERSION = '1.13.1';
+const VERSION = '1.14.0';
 const CACHE_PREFIX = `silbengenerator:${self.registration.scope}:`;
 const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 const ASSETS = [
   './', './index.html', './styles.css', './app.js', './config.js', './curriculum.js', './practice.js', './audio.js', './native-script.js', './generator.js', './reading-generator.js', './reading-plan.js', './lexicon/word-guard.js', './lexicon/SOURCE.txt', './lexicon/CC-BY-SA-4.0.txt', './reading-units.js', './words.js', './presentation.js', './school-script.js', './typography.js',
   './fonts/FibelNord.ttf', './fonts/FibelNord-OFL.txt', './fonts/school-outlines.js', './fonts/SilbenLA.ttf', './fonts/SilbenVA.ttf', './fonts/LPPL.txt',
-  './video-reward.js', './media/six-seven.mp4', './media/six-seven-preview.jpg', './media/SOURCE.txt',
+  './auto-reading.js', './speech-assessment.js', './speech-feedback.js', './video-reward.js', './media/six-seven.mp4', './media/six-seven-preview.jpg', './media/SOURCE.txt',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',
   './icons/icon-512.png', './icons/maskable-512.png'
 ];

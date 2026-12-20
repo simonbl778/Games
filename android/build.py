@@ -21,6 +21,18 @@ ROOT = Path(__file__).resolve().parent.parent
 ANDROID = ROOT / "android"
 
 
+def validate_permissions(manifest: ET.Element) -> None:
+    ns = "{http://schemas.android.com/apk/res/android}"
+    allowed_permissions = {"android.permission.RECORD_AUDIO"}
+    requested_permissions = {
+        item.attrib.get(ns + "name")
+        for item in manifest
+        if item.tag in ("uses-permission", "uses-permission-sdk-23", "uses-permission-sdk-m")
+    }
+    if not requested_permissions <= allowed_permissions:
+        raise ValueError("The offline app may request only the optional microphone permission.")
+
+
 def run(*command: str | Path, env: dict[str, str] | None = None) -> None:
     subprocess.run([str(arg) for arg in command], check=True, env=env)
 
@@ -42,8 +54,7 @@ def main() -> None:
     ns = "{http://schemas.android.com/apk/res/android}"
     manifest = ET.parse(ANDROID / "AndroidManifest.xml").getroot()
     version = manifest.attrib[ns + "versionName"]
-    if manifest.findall("uses-permission"):
-        raise ValueError("The offline app must not request Android permissions.")
+    validate_permissions(manifest)
 
     build = ANDROID / "build"
     if build.exists():

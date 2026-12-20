@@ -155,8 +155,11 @@ process.stdout.write(JSON.stringify(outputs));
             assert computed[speed]['justify-self']=='center' and computed[speed]['font-size']=='.8125rem', (prefix,'quiet readable tempo estimate')
             fullscreen=root.xpath('//*[@id="fullscreen-button"]')[0]
             assert computed[fullscreen]['grid-column']=='3' and fullscreen.get('aria-label'), (prefix,'accessible fullscreen control')
+            auto=root.xpath('//*[@id="auto-reading"]')[0]
+            assert auto.getparent() is footer[0] and computed[footer[0]]['grid-column']=='1', (prefix,'optional reading checkbox must stay separate from the task button')
+            assert computed[footer[0]]['min-height']=='36px', (prefix,'accessible automatic reading toggle')
             if width<=520:
-                assert computed[footer[0]]['display']=='none' and computed[fullscreen[-1]]['display']=='none', (prefix,'narrow footer must not overlap its centered tempo')
+                assert computed[footer[0]]['display']=='flex' and computed[fullscreen[-1]]['display']=='none', (prefix,'narrow footer must keep the automatic reading toggle visible')
             if case['model']!='print':
                 svg=target[0];assert computed[svg].get('stroke','none')=='none',(prefix,'icon outline leaked into word SVG',computed[svg].get('stroke'))
                 assert computed[svg]['width'].endswith('em') and computed[svg]['height']=='1.2em',prefix

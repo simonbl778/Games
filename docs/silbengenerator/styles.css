@@ -170,10 +170,24 @@ dialog .eyebrow{font-size:9px;padding-right:18px}
 
 /* Equal outer columns keep the quiet tempo estimate centered in the whole footer. */
 .game-footer{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
-.game-footer>p{grid-column:1;justify-self:start;min-width:0}
+.auto-reading-option{grid-column:1;justify-self:start;display:flex;align-items:center;gap:6px;min-height:36px;min-width:0;white-space:nowrap;color:var(--green);font-size:.875rem;cursor:pointer}
+.auto-reading-option input{width:17px;height:17px;margin:0;accent-color:var(--green)}
+.auto-reading-option input:disabled+span{color:var(--muted)}
+.auto-reading-option:focus-within{outline:2px solid #b18124;outline-offset:3px;border-radius:4px}
+.speech-indicator{width:6px;height:6px;flex-shrink:0;border-radius:50%;background:var(--green);opacity:0}
+.speech-indicator.is-listening{opacity:1}
+.speech-status-line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 12px;min-height:22px;flex-shrink:0}
+.speech-status{font-size:.8125rem;line-height:1.35;color:var(--muted);margin:0;text-align:center}
+.speech-status-line .text-button{font-size:.8125rem;padding:3px 4px;min-height:30px}
+.chain-syllable.speech-retry{display:inline-block;animation:speech-retry-print .42s ease-in-out}
+.speech-retry-svg{animation:speech-retry-script .42s ease-in-out}
+@keyframes speech-retry-print{0%,100%{transform:translateY(0)}25%{transform:translateY(-.035em)}50%{transform:translateY(.025em)}75%{transform:translateY(-.02em)}}
+@keyframes speech-retry-script{0%,100%{transform:translateY(0)}25%{transform:translateY(-32px)}50%{transform:translateY(24px)}75%{transform:translateY(-16px)}}
 .practice-speed{grid-column:2;justify-self:center;white-space:nowrap;color:#647266;font-size:.8125rem;font-variant-numeric:tabular-nums}
 .game-footer>#fullscreen-button{grid-column:3;justify-self:end}
-@media(max-width:520px){.game-footer>p{display:none}.game-footer>#fullscreen-button>span{display:none}}
+@media(max-width:520px){.auto-reading-option{font-size:.8125rem;gap:5px}.game-footer>#fullscreen-button>span{display:none}}
+@media(max-width:380px){.game-footer{grid-template-columns:1fr auto}.auto-reading-option{grid-column:1;grid-row:1}.practice-speed{grid-column:1/-1;grid-row:2}.game-footer>#fullscreen-button{grid-column:2;grid-row:1}}
+@media(prefers-reduced-motion:reduce){.speech-retry,.speech-retry-svg{animation:none!important}}
 
 /* The overview uses the same eligible words as the practice generator. */
 .word-catalog{margin:14px 0 24px;padding:13px 14px;background:var(--paper);border:1px solid var(--line);border-radius:12px}

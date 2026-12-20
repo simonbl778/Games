@@ -1,4 +1,4 @@
-Silbengenerator - Videobelohnung nach gelesenen Silben 1.13.1
+Silbengenerator - Videobelohnung nach gelesenen Silben 1.14.0
 
 1. APK auf das Android-Handy herunterladen und oeffnen.
 2. Ist bereits eine APK ab Version 1.1.0 installiert: normal darueber installieren.
@@ -62,7 +62,7 @@ Mit dem e in Stufe 5 kommt em dazu. Eigene Silbenauswahlen bleiben erhalten.
 Der Zaehler oben links zaehlt gelesene Silben statt Aufgaben.
 Unten mittig steht ein geschaetztes Tempo aus den letzten bis zu fuenf Aufgaben.
 Hintergrundzeit zaehlt nicht mit. Es ist keine schulische Normbewertung;
-die App kann Lesefehler nicht automatisch erkennen.
+die Spracherkennung ist eine optionale Lesehilfe und kann sich irren.
 
 Neu: Uebungsart "Passend zur Lernstufe", "Nur echte Woerter" oder
 "Woerter und Silbenketten" auswaehlen; die Wahl wird gespeichert.
@@ -74,11 +74,29 @@ Woerter haben Vorrang. Zufallsketten bleiben bei zwei bzw. drei Bausteinen.
 Neue Kapitelinhalte kommen weiterhin haeufiger dran. Worttreffer erhalten
 die richtige Gross-/Kleinschreibung und ihre wirklichen Silbengrenzen.
 Eine zusaetzliche lokale Wortformliste faengt weitere ungepruefte Treffer
-ab. Die App prueft keine Lesefehler und steigert nicht nach Klicktempo.
+ab. Die App steigert nicht nach Klicktempo; die Auto-Bewertung ist keine Lautdiagnostik.
 Echte Woerter haben korrekte Gross-/Kleinschreibung und echte Silbengrenzen.
 Eigene Silbenauswahlen bleiben beruecksichtigt. Ohne passendes echtes Wort
 ist der Silbenmix moeglich; der reine Wortmodus braucht weitere Bausteine.
 Die gespeicherten Stufen, Zaehler, Timer, Belohnungsklang und Schriften
 bleiben erhalten. Alle Woerter und Spieldateien funktionieren offline.
 
-Nach der Installation steht unten auf der Startseite: Version 1.13.1.
+Nach der Installation steht unten auf der Startseite: Version 1.14.0.
+
+
+NEU: Auto-Bewertung im Spiel
+1. Im Startmenue die Uebungsart "Nur echte Woerter" waehlen.
+2. Lesen starten und unten "Auto-Bewertung" einschalten.
+3. Erst jetzt wird bei Bedarf die Mikrofonfreigabe angefragt.
+4. Sobald der gruene Punkt leuchtet, das ganze Wort zusammenhaengend lesen.
+5. Ein ausreichend sicher erkanntes ganzes Wort schaltet automatisch weiter.
+   Bei Unklarheit darf beliebig oft wiederholt oder von Hand weitergetippt werden.
+
+Die Automatik ist im Silbenmix und in der stufenabhaengigen Automatik gesperrt.
+Sie benoetigt Android 12 oder neuer, einen geraeteeigenen Offline-Erkenner
+und deutsche Offline-Sprachdaten. Fehlen diese, bleibt manuelles Lesen moeglich.
+Es gibt keinen Online-Ersatz. Aufnahmen werden nicht gespeichert; die App
+benoetigt keine Internet- oder Speicherberechtigung. Ausschalten ist jederzeit
+moeglich. Bei Belohnungen, Zurueck und Hintergrundwechsel stoppt das Mikrofon.
+Die Bewertung ist eine vorsichtige Lesehilfe, keine verlaessliche Diagnose von
+Aussprache oder Lesefaehigkeit. Ein Handytest mit Kinderstimmen bleibt wichtig.

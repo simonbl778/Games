@@ -4,7 +4,7 @@ let drawingId = 0;
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
 /** Keep the exact text, case, connected forms and ownership of every colored stroke. */
-export function renderChain(element, chain, alternateColors = false, readingFont = 'print') {
+export function renderChain(element, chain, alternateColors = false, readingFont = 'print', feedback = false) {
   const handwriting = readingFont === 'la' || readingFont === 'va';
   element.classList.toggle('school-script-run', handwriting);
   element.classList.toggle('alternating-syllables', alternateColors && !handwriting);
@@ -73,14 +73,15 @@ export function renderChain(element, chain, alternateColors = false, readingFont
     element.replaceChildren(svg);
     return;
   }
-  if (!alternateColors) {
+  if (!alternateColors && !feedback) {
     element.textContent = chain.text;
     return;
   }
   let offset = 0;
-  const parts = chain.syllables.map((syllable) => {
+  const parts = chain.syllables.map((syllable, index) => {
     const span = element.ownerDocument.createElement('span');
     span.className = 'chain-syllable';
+    span.setAttribute('data-syllable', String(index));
     span.textContent = chain.text.slice(offset, offset + syllable.length);
     offset += syllable.length;
     return span;
