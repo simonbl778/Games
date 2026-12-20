@@ -6,8 +6,11 @@
 - Bei einem neuen Arbeitsbereich dieses Backup über den Drive-Connector wiederherstellen und seine Eigentümerfreigabe sowie die Signatur gegen `android/release.json` prüfen. ZIP-Suchtreffer sind in der allgemeinen Drive-Suche möglicherweise ausgefiltert; der gespeicherte Datei-Verweis ist maßgeblich.
 - Die enthaltenen `silbengenerator-release.jks` und `signing.json` außerhalb des Repositorys ablegen und `android/build.py --signing-dir` auf dieses Verzeichnis verweisen lassen. Nie einen Ersatzschlüssel für ein normales Update erzeugen oder Schlüsseldateien veröffentlichen.
 
-## Blitzblickzahlen: APK-Signatur dauerhaft wiederverwenden
+## Rechnen Rico 1 (früher Blitzblickzahlen): APK-Signatur dauerhaft wiederverwenden
 
+- Die App heißt ab Version **1.4.0 Rechnen Rico 1**. Ihr dauerhafter Paketname ist `de.simonbl778.rechnenrico1`; der frühere Paketname `de.simonbl778.blitzblickzahlen` gehört zur alten, getrennt installierbaren App. Ab 1.4.0 nicht erneut wechseln.
+- Für den einmaligen Wechsel auf den separaten Paketnamen wurde `--allow-new-application-id` verwendet. Bei normalen Updates nicht verwenden.
+- Der Quellpfad `android/blitzblickzahlen/`, die Webroute und der Schlüsselalias `blitzblickzahlen` bleiben aus Kompatibilitätsgründen bestehen.
 - Die aktuelle Signatur gilt ab APK-Version **1.2.1**. Die bisherigen Dateien unter `docs/downloads/` sind öffentlich; private Schlüssel gehören niemals dorthin.
 - **Vor jedem APK-Build** `android/blitzblickzahlen/signing-backup.json` lesen. Die Datei enthält den privaten Google-Drive-Speicherort und den öffentlichen Zertifikat-Fingerabdruck, keine Schlüssel oder Passwörter.
 - Fehlen die lokalen Signierdateien nach einem neuen Arbeitsbereich, das vorhandene private Drive-Backup wiederherstellen. Metadaten und Eigentümerfreigabe lesen, die ZIP über den Google-Drive-Connector als Datei herunterladen und mit `scripts/restore-apk-signing.py` nach außerhalb des Repositorys entpacken. Das Skript prüft Backup-Prüfsumme und Signaturidentität.

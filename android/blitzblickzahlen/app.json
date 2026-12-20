@@ -1,7 +1,11 @@
 {
-  "applicationId": "de.simonbl778.blitzblickzahlen",
-  "versionName": "1.3.1",
-  "versionCode": 131,
+  "applicationId": "de.simonbl778.rechnenrico1",
+  "versionName": "1.4.0",
+  "versionCode": 140,
   "minSdk": 26,
-  "targetSdk": 35
+  "targetSdk": 35,
+  "displayName": "Rechnen Rico 1",
+  "artifactName": "rechnen-rico-1",
+  "archiveName": "Rechnen-Rico-1-Android",
+  "previousApplicationId": "de.simonbl778.blitzblickzahlen"
 }

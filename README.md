@@ -7,7 +7,7 @@ Der Code wird in diesem Repository gepflegt.
 | Spiel | Übung | Ausrichtung | Spieladresse über ChatGPT Sites |
 | --- | --- | --- | --- |
 | **Silbengenerator** | Silbenketten lesen | Querformat | https://silbengenerator-simonbl778.simon-bl778.chatgpt.site |
-| **Blitzblickzahlen** | Mengen erkennen und Rechnen bis 10 üben | Hochformat | https://blitzblickzahlen-simonbl778.simon-bl778.chatgpt.site/blitzblickzahlen/ |
+| **Rechnen Rico 1** | Mengen erkennen und Rechnen bis 10 üben | Hochformat | https://blitzblickzahlen-simonbl778.simon-bl778.chatgpt.site/blitzblickzahlen/ |
 
 Die gemeinsame Startseite unter https://blitzblickzahlen-simonbl778.simon-bl778.chatgpt.site/ bietet die Auswahl beider Spiele. Der Zugriff erfolgt wie beim bisherigen Silbengenerator über das eigene ChatGPT-Konto. Für diese Spieladressen muss GitHub Pages nicht aktiviert werden.
 
@@ -33,7 +33,7 @@ Beim Wechsel von einer alten Silbengenerator-APK (1.0.x) muss die alte App einma
 
 **Silbengenerator öffnen:** https://silbengenerator-simonbl778.simon-bl778.chatgpt.site
 
-**Blitzblickzahlen öffnen:** https://blitzblickzahlen-simonbl778.simon-bl778.chatgpt.site/blitzblickzahlen/
+**Rechnen Rico 1 öffnen:** https://blitzblickzahlen-simonbl778.simon-bl778.chatgpt.site/blitzblickzahlen/
 
 Beide Spiele bieten auf ihrer Auswahlseite **Aufs Handy** zum Installieren. Nach dem vollständigen Laden zeigt **Offline bereit** an, dass das jeweilige Spiel ohne Internet genutzt werden kann. GitHub Pages bleibt eine optionale weitere Bereitstellung.
 
@@ -44,7 +44,7 @@ Beide Spiele bieten auf ihrer Auswahlseite **Aufs Handy** zum Installieren. Nach
 3. Das Handy quer halten. Die App fordert beim Start Vollbild und Querformat an, soweit der Browser es erlaubt.
 4. Die große Silbenkette antippen: Die nächste Kette erscheint. **Ändern** führt zur Auswahl zurück.
 
-Für diese Browser-Installation werden keine APK, kein Android Studio, keine Entwickleroptionen und kein Play-Store-Eintrag benötigt. Blitzblickzahlen gibt es zusätzlich als eigenständige APK zum Herunterladen und Teilen.
+Für diese Browser-Installation werden keine APK, kein Android Studio, keine Entwickleroptionen und kein Play-Store-Eintrag benötigt. Rechnen Rico 1 gibt es zusätzlich als eigenständige APK zum Herunterladen und Teilen.
 
 ### Wie eine App installieren
 
@@ -105,11 +105,11 @@ Ab Version 1.6.0 mischt die App einen eigenen, begrenzten Kinderwortschatz mit v
 
 Der Wortschatz ist ein Übungsangebot, keine Aussage darüber, dass ein Kind bereits alle enthaltenen Wörter flüssig versteht. Kurze Sätze sind in dieser Version noch kein eigener Übungsmodus.
 
-## Blitzblickzahlen
+## Rechnen Rico 1
 
-Ein Blitzblick-Spiel für Erstklässler: schwarze Punkte auf einem weißen Zehnerfeld kurz anschauen und die Anzahl wählen, sobald sie erkannt wurde.
+Zwei Modi für Erstklässler: Mengen im Blitzblick erkennen und Zahlenzerlegung, Plus und Minus bis 10 üben.
 
-![Blitzblickzahlen im Handy-Hochformat](screenshots/blitzblickzahlen-spiel.png)
+![Blitzblick-Modus im Handy-Hochformat](screenshots/blitzblickzahlen-spiel.png)
 
 1. Die Spieladresse in Chrome öffnen, **Blitzblick** und eine der zehn Stufen wählen.
 2. **Los geht’s** antippen und das Handy hoch halten. Die App fordert Vollbild und Hochformat an, soweit der Browser es erlaubt.
@@ -145,13 +145,13 @@ Die Dateien stehen in [`docs/blitzblickzahlen/`](docs/blitzblickzahlen/): `game.
 
 ### APK herunterladen und teilen
 
-Web-App und APK **1.3.1** enthalten die neue Startauswahl **Blitzblick / Rechnen üben**. Im Rechenbereich gibt es Zahlenhäuser (wahlweise eine feste Dachzahl), verliebte Zahlen, Plus, Tauschaufgaben, Ergänzen, Rechenmauern, Minus, Umkehraufgaben, Aufgabenfamilien und eine gemischte Runde. Die Auswahl nutzt bebilderte Kacheln mit kurzen Namen; alle Modi nutzen direkt den Zahlenraum bis 10. Auch eine gespeicherte Auswahl bis 5 wird auf 10 migriert. Verliebte Zahlen ergeben immer 10. Aufgabe, Punktehilfe und Rückmeldung nutzen einen festen Bereich; die Zahlentasten behalten ihre Position. Gewöhnliche Ansichten passen in den sichtbaren Viewport; nur Hinweisdialoge sind bei Bedarf scrollbar. Die Null gehört dazu. Pro Runde werden zehn Aufgaben ohne Zeitlimit gelöst. Nach Fehlern sieht das Kind die richtige Beziehung und probiert dieselbe Aufgabe mit Punktehilfe erneut; es gibt hier keinen Punktabzug. Am Ende folgen Sterne, Konfetti und die bekannte Melodie. Blitzblick behält seine Regeln mit 40 Punkten und −5 bei Fehlern.
+Web-App und APK **1.4.0 „Rechnen Rico 1“** enthalten die neue Startauswahl **Blitzblick / Rechnen üben**. Im Rechenbereich gibt es Zahlenhäuser (wahlweise eine feste Dachzahl), verliebte Zahlen, Plus, Tauschaufgaben, Ergänzen, Rechenmauern, Minus, Umkehraufgaben, Aufgabenfamilien und eine gemischte Runde. Die Auswahl nutzt bebilderte Kacheln mit kurzen Namen; alle Modi nutzen direkt den Zahlenraum bis 10. Auch eine gespeicherte Auswahl bis 5 wird auf 10 migriert. Verliebte Zahlen ergeben immer 10. Aufgabe, Punktehilfe und Rückmeldung nutzen einen festen Bereich; die Zahlentasten behalten ihre Position. Gewöhnliche Ansichten passen in den sichtbaren Viewport; nur Hinweisdialoge sind bei Bedarf scrollbar. Die Null gehört dazu. Pro Runde werden zehn Aufgaben ohne Zeitlimit gelöst. Nach Fehlern sieht das Kind die richtige Beziehung und probiert dieselbe Aufgabe mit Punktehilfe erneut; es gibt hier keinen Punktabzug. Am Ende folgen Sterne, Konfetti und die bekannte Melodie. Blitzblick behält seine Regeln mit 40 Punkten und −5 bei Fehlern.
 
 Die Aufgaben orientieren sich an den Themen des vom Benutzer fotografierten Inhaltsverzeichnisses von „Rechnen mit Rico Schnabel 1“ und werden eigenständig erzeugt. Die App übernimmt keine Buchseiten oder Figuren. Rechendreiecke, Rechenräder und Tabellen sind noch nicht umgesetzt; dafür können Beispielseiten die nächste Erweiterung präzisieren. Die Punktehilfen füllen weiterhin je zwei Plätze pro Zeile von oben links nach unten rechts. Fehler und im Vergleich zur gleichen Aufgabenart längere Lösungszeiten erhöhen innerhalb einer Runde die Auswahlhäufigkeit. Eine neue Aufgabe wiederholt nicht unmittelbar die vorige; ein Korrekturversuch gehört noch zur offenen Aufgabe. Pause, Rückmeldung und genutzte Hilfe verfälschen die Zeitgewichtung nicht. Nur die Übungsauswahl wird gespeichert, keine Lernzeiten.
 
-**APK 1.3.1 verwendet denselben Schlüssel wie 1.2.1 und lässt sich darüber installieren.** Nur beim Wechsel von der alten APK 1.1.0 muss diese einmal deinstalliert werden. Der Schlüssel ist privat in Google Drive gesichert und über `android/blitzblickzahlen/signing-backup.json` wiederauffindbar.
+**Rechnen Rico 1 1.4.0 wird separat neben der alten Blitzblickzahlen-App installiert.** Der neue Paketname `de.simonbl778.rechnenrico1` und die eigene Teilen-Authority verhindern einen Konflikt mit einer alten Blitzblick-Installation. Die alte App muss nicht deinstalliert werden. Einstellungen aus der alten Android-App werden nicht übernommen. Das ist kein darüber installierbares Blitzblick-Update; folgende Rechnen-Rico-1-Versionen verwenden wieder denselben Paketnamen und Schlüssel. Der unveränderte private Signaturschlüssel ist in Google Drive gesichert und über `android/blitzblickzahlen/signing-backup.json` wiederauffindbar. Die allgemeine Fehlermeldung auf dem Benutzergerät bestätigt keine konkrete Ursache; ein Handytest der neuen Installation steht noch aus.
 
-Im Spiel **APK herunterladen** wählen oder die [APK direkt von GitHub](https://github.com/simonbl778/Games/raw/refs/heads/main/docs/downloads/blitzblickzahlen-1.3.1.apk) herunterladen. Wie beim Silbengenerator gibt es auch eine [ZIP-Datei mit APK und Installationsanleitung](https://raw.githubusercontent.com/simonbl778/Games/refs/heads/main/docs/downloads/Blitzblickzahlen-Android-1.3.1.zip). ZIP auf dem Handy entpacken und die enthaltene APK öffnen und installieren. Die Dateien liegen unter [`docs/downloads/`](docs/downloads/). Die App bringt alle Spieldateien mit und braucht weder Internet noch eine ChatGPT-Anmeldung. Über **App teilen** in der installierten App lässt sich genau diese APK an andere Handys weitergeben. Voraussetzung ist Android 8.0 oder neuer mit aktuellem Android System WebView.
+Im Spiel **APK herunterladen** wählen oder die [APK direkt von GitHub](https://github.com/simonbl778/Games/raw/refs/heads/main/docs/downloads/rechnen-rico-1-1.4.0.apk) herunterladen. Wie beim Silbengenerator gibt es auch eine [ZIP-Datei mit APK und Installationsanleitung](https://raw.githubusercontent.com/simonbl778/Games/refs/heads/main/docs/downloads/Rechnen-Rico-1-Android-1.4.0.zip). ZIP auf dem Handy entpacken und die enthaltene APK öffnen und installieren. Die Dateien liegen unter [`docs/downloads/`](docs/downloads/). Die App bringt alle Spieldateien mit und braucht weder Internet noch eine ChatGPT-Anmeldung. Über **App teilen** in der installierten App lässt sich genau diese APK an andere Handys weitergeben. Voraussetzung ist Android 8.0 oder neuer mit aktuellem Android System WebView.
 
 Quellcode, Build-Befehl und Hinweise für zukünftige signierte Updates stehen in [`android/blitzblickzahlen/README.md`](android/blitzblickzahlen/README.md). Die APK wird zusammen mit einer SHA-256-Prüfsumme unter `docs/downloads/` ausgeliefert und enthält die Spiellogik ihres jeweiligen Versionsstands. Eine installierte APK wird ausschließlich durch eine neue APK aktualisiert.
 
@@ -226,7 +226,7 @@ npm run check
 - [GitHub: Eine Pages-Website erstellen](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
 - [MDN: Grenzen der Orientierungssperre](https://developer.mozilla.org/en-US/docs/Web/API/ScreenOrientation/lock)
 
-Games 1.1.0 · Silbengenerator 1.13.1 · Blitzblickzahlen 1.3.1 · 20. Dezember 2026
+Games 1.1.0 · Silbengenerator 1.13.1 · Rechnen Rico 1 (1.4.0) · 20. Dezember 2026
 
 ## Lernstufen und Motivation ab Version 1.5.0
 

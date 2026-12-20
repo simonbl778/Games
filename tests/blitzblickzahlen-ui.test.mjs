@@ -7,7 +7,7 @@ import { MathsSession, TOPICS, MATH_ROUND_LENGTH } from '../docs/blitzblickzahle
 
 // Exercise the real app controller with a monotonic clock and small DOM fixture.
 // This checks what time is passed to Session.answer, including pause/resume paths.
-function fixture(level = 1) {
+function fixture(level = 1, userAgent = 'Controller tests') {
   let now = 0;
   let nextId = 1;
   const scheduled = new Map();
@@ -56,7 +56,7 @@ function fixture(level = 1) {
   const window = new Node();
   const schedule = (callback, delay) => { const id = nextId++; scheduled.set(id, { at: now + delay, callback }); return id; };
   const context = vm.createContext({
-    document, window, navigator: { userAgent: 'Controller tests' }, screen: {},
+    document, window, navigator: { userAgent }, screen: {},
     matchMedia: () => ({ matches: false }), localStorage: { getItem: () => null, setItem() {} },
     FormData: class { get() { return String(level); } },
     Session: ObservedSession, DURATIONS, TARGET_SCORE, cellsForNumber, durationForLevel,
@@ -171,4 +171,17 @@ test('Android-Zurück führt von einer Partie zur Auswahl, dann zum Start und er
   assert.equal(ui.window.blitzblickBack(), true); assert.equal(ui.get('math-setup-screen').hidden, false);
   assert.equal(ui.window.blitzblickBack(), true); assert.equal(ui.get('home-screen').hidden, false);
   assert.equal(ui.window.blitzblickBack(), false);
+});
+
+test('Rechnen Rico und ältere native Versionen erkennen die Offline-App und teilen die installierte APK', () => {
+  for (const agent of ['RechnenRicoAndroid/1.4.0', 'BlitzblickzahlenAndroid/1.3.1']) {
+    const ui = fixture(1, agent);
+    assert.equal(ui.get('install-button').hidden, true);
+    assert.equal(ui.get('apk-download').hidden, true);
+    assert.equal(ui.get('share-app-button').hidden, false);
+    assert.equal(ui.get('offline-status').textContent, 'Offline bereit');
+    let shares = 0;
+    ui.window.BlitzblickAndroid = { shareApk() { shares += 1; } };
+    ui.get('share-app-button').click(); assert.equal(shares, 1);
+  }
 });

@@ -10,7 +10,7 @@ const win = $('win-screen');
 const frame = $('ten-frame');
 const keys = [...document.querySelectorAll('[data-answer]')];
 const audio = new GameAudio();
-const nativeApp = navigator.userAgent.includes('BlitzblickzahlenAndroid/');
+const nativeApp = /(?:RechnenRico|Blitzblickzahlen)Android\//.test(navigator.userAgent);
 const seconds = (ms) => `${(ms / 1000).toLocaleString('de-DE')} s`;
 let level = 1;
 let session = null;

@@ -1,4 +1,4 @@
-package de.simonbl778.blitzblickzahlen;
+package de.simonbl778.rechnenrico1;
 
 import android.app.Activity;
 import android.content.ClipData;
@@ -32,7 +32,7 @@ public final class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setBlockNetworkLoads(true);
-        settings.setUserAgentString(settings.getUserAgentString() + " BlitzblickzahlenAndroid/1.3.1");
+        settings.setUserAgentString(settings.getUserAgentString() + " RechnenRicoAndroid/1.4.0");
         game.setWebChromeClient(new WebChromeClient());
         game.setWebViewClient(new BundledFiles());
         game.addJavascriptInterface(new ShareBridge(), "BlitzblickAndroid");
@@ -82,13 +82,13 @@ public final class MainActivity extends Activity {
     public final class ShareBridge {
         @JavascriptInterface public void shareApk() {
             runOnUiThread(() -> {
-                Uri apk = Uri.parse("content://de.simonbl778.blitzblickzahlen.apk/blitzblickzahlen.apk");
+                Uri apk = Uri.parse("content://de.simonbl778.rechnenrico1.apk/rechnen-rico-1.apk");
                 Intent share = new Intent(Intent.ACTION_SEND);
                 share.setType("application/vnd.android.package-archive");
                 share.putExtra(Intent.EXTRA_STREAM, apk);
-                share.setClipData(ClipData.newRawUri("Blitzblickzahlen.apk", apk));
+                share.setClipData(ClipData.newRawUri("Rechnen-Rico-1.apk", apk));
                 share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                startActivity(Intent.createChooser(share, "Blitzblickzahlen teilen"));
+                startActivity(Intent.createChooser(share, "Rechnen Rico 1 teilen"));
             });
         }
     }

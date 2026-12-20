@@ -1,16 +1,23 @@
-Blitzblickzahlen 1.3.1 für Android
+Rechnen Rico 1 1.4.0 für Android
 
 1. Diese ZIP-Datei auf dem Handy entpacken.
-2. Die Datei blitzblickzahlen-1.3.1.apk öffnen.
+2. Die Datei rechnen-rico-1-1.4.0.apk öffnen.
 3. Falls Android nachfragt, der verwendeten App (z. B. Chrome, Dateien oder
    OneDrive) erlauben, Apps aus dieser Quelle zu installieren.
-4. Installieren antippen und das Symbol Blitzblickzahlen öffnen.
+4. Installieren antippen und das Symbol Rechnen Rico 1 öffnen.
 
-Update: Version 1.3.1 kann über Version 1.2.1 installiert werden. Der Schlüssel
-ist derselbe; eine Deinstallation ist nicht nötig.
-Nur beim Wechsel von der alten Version 1.1.0 diese zuerst deinstallieren. Dabei
-gehen die zuletzt gewählte Stufe und Toneinstellung verloren.
+Diese Version wird als eigene App Rechnen Rico 1 installiert. Sie ersetzt die
+alte Blitzblickzahlen-App nicht und kann daneben bestehen bleiben. Eine
+Deinstallation der alten App ist nicht erforderlich. Die Auswahl der alten
+Android-App wird nicht übernommen; Übungsdaten waren ohnehin nur sitzungsbezogen.
 
+Ab Version 1.4.0 bleiben Paketname und gesicherter Signaturschlüssel gleich,
+damit weitere Rechnen-Rico-1-Updates über diese App installiert werden können.
+
+Falls die Installation erneut fehlschlägt: Die Meldung allein nennt keinen
+Android-Fehlercode. Bitte Handymodell, Android-Version und die genaue Meldung
+nennen. Die Dateigröße von rund 135 kB ist normal: Die App enthält keine großen
+Bilder, Schriften oder Videos.
 Voraussetzung: Android 8.0 oder neuer mit aktuellem Android System WebView.
 Alle Spieldateien sind eingebaut. Die App läuft ohne Internet und ohne
 ChatGPT-Anmeldung. Neben dem Silbengenerator kann sie separat installiert werden.
