@@ -112,7 +112,7 @@
               <span><span class="color-option-title">Silben dezent einfärben</span><span class="color-option-detail">Dunkelgrün und dezentes Rot im Wechsel</span></span>
             </label>
             <label class="color-option reward-option"><input id="reward-sound" type="checkbox" checked><span><span class="color-option-title">Belohnungen mit Ton</span><span class="color-option-detail">Ein fröhlicher Ton nach jeder Kette und Ton beim Video</span></span></label>
-            <label class="color-option reward-option"><input id="reward-video-enabled" type="checkbox" checked><span><span class="color-option-title">Kleine Videobelohnung</span><span class="color-option-detail">Der 6–7-Clip nach jeweils 100 gelesenen Ketten in einer Übung</span></span></label>
+            <label class="color-option reward-option"><input id="reward-video-enabled" type="checkbox" checked><span><span class="color-option-title">Kleine Videobelohnung</span><span class="color-option-detail">Der 6–7-Clip bei 67, 100, 167, 200 … gelesenen Silben in einer Übung</span></span></label>
             <button class="start-button" id="start-button" type="submit"><span>Lesen starten</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
             <p class="landscape-note"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M17 10v4"/></svg> Am schönsten im Querformat</p>
           </form>
@@ -129,9 +129,9 @@
         </section>
       </main>
 
-      <footer class="app-footer" id="app-footer"><span>Neugierig bleiben. Weiterlesen.</span><div class="install-area"><span id="app-version">Version 1.12.0</span><span id="offline-status" role="status" aria-live="polite"></span><button id="install-button" type="button" class="text-button">Aufs Handy</button></div></footer>
+      <footer class="app-footer" id="app-footer"><span>Neugierig bleiben. Weiterlesen.</span><div class="install-area"><span id="app-version">Version 1.12.1</span><span id="offline-status" role="status" aria-live="polite"></span><button id="install-button" type="button" class="text-button">Aufs Handy</button></div></footer>
       <dialog id="reward-dialog" class="reward-dialog" aria-labelledby="reward-title" aria-describedby="reward-status">
-        <h2 id="reward-title">100 Ketten geschafft!</h2>
+        <h2 id="reward-title">67 Silben geschafft!</h2>
         <video id="reward-video" preload="metadata" playsinline disablepictureinpicture disableremoteplayback aria-label="Kurzer 6–7-Belohnungsclip beim Basketball" src="./media/six-seven.mp4"></video>
         <div class="reward-actions"><p id="reward-status" role="status">Gut gemacht! Gleich geht es weiter.</p><button id="play-reward" type="button" class="soft-button" hidden>Video starten</button><button id="close-reward" type="button" class="soft-button">Weiterlesen</button></div>
       </dialog>

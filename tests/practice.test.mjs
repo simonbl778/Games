@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PracticeSession,formatPracticeTime,formatReadingSpeed} from '../docs/silbengenerator/practice.js';
+import {PracticeSession,formatPracticeTime,formatReadingSpeed,rewardMilestone} from '../docs/silbengenerator/practice.js';
 import {LEVELS,getLevel,normalizeSelection,readSelection,saveSelection} from '../docs/silbengenerator/curriculum.js';
 
 test('erst Weiter zählt tatsächliche Silben: drei und zwei ergeben fünf',()=>{
@@ -15,17 +15,26 @@ test('erst Weiter zählt tatsächliche Silben: drei und zwei ergeben fünf',()=>
 test('Minuten und Sekunden ohne Rundungsfehler oder Stundenbegrenzung',()=>{
  for(const [ms,text] of [[0,'00:00'],[999,'00:00'],[59000,'00:59'],[60000,'01:00'],[3600000,'60:00']])assert.equal(formatPracticeTime(ms),text);
 });
-test('Videobelohnungen zaehlen Ketten statt Silben; Video- und Hintergrundzeit sind ausgeschlossen',()=>{
+test('Videobelohnungen folgen dem Silbenzaehler; Video- und Hintergrundzeit sind ausgeschlossen',()=>{
  let time=0;const session=new PracticeSession(()=>time);session.start();
- for(let i=0;i<99;i++){session.beginTask();time+=2000;session.complete(3);}
- assert.equal(session.count,297);assert.equal(session.completedChains,99);
- time+=2000;session.complete(2);assert.equal(session.completedChains,100);assert.equal(session.count,299);
+ let previous=0;const rewards=[];
+ for(let i=0;i<23;i++){session.beginTask();time+=2000;session.complete(3);const milestone=rewardMilestone(previous,session.count);if(milestone!==null)rewards.push(milestone);previous=session.count;}
+ assert.equal(session.count,69);assert.deepEqual(rewards,[67]);
  const before=session.snapshot();session.pause();time+=5000;session.complete(4);
- assert.equal(session.completedChains,100);assert.deepEqual(session.snapshot(),before);
+ assert.equal(rewardMilestone(previous,session.count),null);assert.deepEqual(session.snapshot(),before);
  session.resume();session.pause();time+=60000;session.resume();session.beginTask();time+=2000;session.complete(1);
- assert.equal(session.completedChains,101);assert.equal(session.count,300);assert.equal(session.snapshot().elapsedMs,202000);
- assert.equal(session.snapshot().syllablesPerMinute,12*60000/10000);
- session.start();assert.equal(session.completedChains,0);
+ assert.equal(session.count,70);assert.equal(session.snapshot().elapsedMs,48000);
+ assert.equal(session.snapshot().syllablesPerMinute,13*60000/10000);
+ session.start();assert.equal(session.count,0);assert.equal(rewardMilestone(0,session.count),null);
+});
+test('67 und volle Hunderter werden bei jeder Kettenlaenge genau einmal erkannt, auch beim Ueberspringen',()=>{
+ const targets=[67,100,167,200,267,300,367,400,467,500,567,600,667,700,767,800,867,900,967,1000];
+ for(let size=1;size<=5;size++){
+  const actual=[];let previous=0;
+  while(previous<1000){const total=previous+size,milestone=rewardMilestone(previous,total);if(milestone!==null)actual.push(milestone);previous=total;}
+  assert.deepEqual(actual,targets,`${size} Silben pro Aufgabe`);
+ }
+ for(const [previous,total,expected] of [[66,68,67],[65,70,67],[99,101,100],[166,169,167],[199,204,200],[67,68,null],[100,103,null],[200,200,null],[0,0,null]])assert.equal(rewardMilestone(previous,total),expected);
 });
 test('Kapitel folgen der Tabelle und enthalten nur bereits eingeführte Bausteine',()=>{
  assert.equal(LEVELS.length,41);assert.deepEqual(getLevel('a01').syllables,['mu','u']);

@@ -1,7 +1,7 @@
 /** Active practice time: no wall-clock changes, settings time or background time. */
 export class PracticeSession {
   constructor(now=()=>performance.now()){this.now=now;this.reset();}
-  reset(){this.count=0;this.completedChains=0;this.elapsed=0;this.since=null;this.active=false;this.taskStarted=0;this.recent=[];}
+  reset(){this.count=0;this.elapsed=0;this.since=null;this.active=false;this.taskStarted=0;this.recent=[];}
   start(){this.reset();this.active=true;this.resume();}
   resume(){if(this.active&&this.since===null)this.since=this.now();}
   pause(){if(this.since!==null){this.elapsed+=Math.max(0,this.now()-this.since);this.since=null;}}
@@ -13,7 +13,6 @@ export class PracticeSession {
     if(this.active&&this.since!==null){
       const elapsed=this.activeMilliseconds();
       this.count+=syllables;
-      this.completedChains++;
       this.recent.push({syllables,elapsedMs:Math.max(0,elapsed-this.taskStarted)});
       this.recent=this.recent.slice(-5);
       this.taskStarted=elapsed;
@@ -25,6 +24,13 @@ export class PracticeSession {
     const syllables=this.recent.reduce((sum,task)=>sum+task.syllables,0);
     return {count:this.count,elapsedMs:this.activeMilliseconds(),syllablesPerMinute:elapsed>0?syllables*60000/elapsed:null};
   }
+}
+/** Reward at 67 and 100 syllables in each hundred, also when a task crosses it. */
+export function rewardMilestone(previous,total){
+  if(!Number.isSafeInteger(previous)||!Number.isSafeInteger(total)||previous<0||total<previous)return null;
+  const hundred=Math.floor(total/100)*100;
+  const milestone=total-hundred>=67?hundred+67:hundred;
+  return milestone>previous?milestone:null;
 }
 export function formatPracticeTime(milliseconds){
   const seconds=Math.floor(Math.max(0,milliseconds)/1000);

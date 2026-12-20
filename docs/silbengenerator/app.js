@@ -6,7 +6,7 @@ import { renderChain } from './presentation.js';
 import { normalizeReadingFont, readingHeightFactor, ensureReadingFont } from './typography.js';
 
 import { LEVELS, getLevel, readSelection, saveSelection } from './curriculum.js';
-import { PracticeSession, formatPracticeTime, formatReadingSpeed } from './practice.js';
+import { PracticeSession, formatPracticeTime, formatReadingSpeed, rewardMilestone } from './practice.js';
 import { RewardAudio } from './audio.js';
 import { VideoReward } from './video-reward.js';
 
@@ -272,10 +272,12 @@ function updatePracticeHud() {
 chainButton.addEventListener('click', () => {
   if (game.hidden || document.hidden || videoReward.active || performance.now() - lastAdvance < 220) return;
   lastAdvance = performance.now();
+  const previous=session.count;
   session.complete(currentChain.count);
-  if(videoRewardEnabled&&session.completedChains%100===0){
+  const milestone=rewardMilestone(previous,session.count);
+  if(videoRewardEnabled&&milestone!==null){
     session.pause();reward.stop();
-    if(!videoReward.show(session.completedChains,{muted:!reward.enabled}))continueReading();
+    if(!videoReward.show(milestone,{muted:!reward.enabled}))continueReading();
   }else{reward.play();showNextChain();}
   updatePracticeHud();
 });

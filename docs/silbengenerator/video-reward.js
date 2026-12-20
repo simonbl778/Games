@@ -17,9 +17,9 @@ export class VideoReward {
     dialog.addEventListener('close',()=>{if(this.active&&!dialog.open)this.finish();});
   }
   clearTimer(){this.scope.clearTimeout(this.timer);this.timer=null;}
-  show(chains,{muted=false}={}) {
+  show(syllables,{muted=false}={}) {
     this.cancel();this.active=true;this.suspended=false;
-    this.title.textContent=`${chains.toLocaleString('de-DE')} Ketten geschafft!`;
+    this.title.textContent=`${syllables.toLocaleString('de-DE')} Silben geschafft!`;
     this.video.muted=muted;this.playButton.hidden=true;
     this.status.textContent='Eine kleine Belohnung für dich.';
     try {

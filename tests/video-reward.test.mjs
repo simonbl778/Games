@@ -15,11 +15,11 @@ function fixture(){
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 test('ein Clip pro Meilenstein, mit Originalton, danach einmal weiterlesen',()=>{
  const f=fixture();assert.equal(f.reward.show(100),true);assert.equal(f.video.currentTime,0);assert.equal(f.video.muted,false);
- assert.equal(f.dialog.open,true);assert.equal(f.title.textContent,'100 Ketten geschafft!');assert.equal(f.plays,1);
+ assert.equal(f.dialog.open,true);assert.equal(f.title.textContent,'100 Silben geschafft!');assert.equal(f.plays,1);
  f.video.dispatchEvent(new Event('playing'));assert.equal(f.playButton.hidden,true);
  f.video.dispatchEvent(new Event('ended'));f.video.dispatchEvent(new Event('ended'));f.closeButton.dispatchEvent(new Event('click'));
  assert.equal(f.finishes,1);assert.equal(f.dialog.open,false);assert.equal(f.paused,true);assert.equal(f.timers.size,0);
- f.reward.show(200,{muted:true});assert.equal(f.video.muted,true);assert.equal(f.title.textContent,'200 Ketten geschafft!');
+ f.reward.show(200,{muted:true});assert.equal(f.video.muted,true);assert.equal(f.title.textContent,'200 Silben geschafft!');
  f.closeButton.dispatchEvent(new Event('click'));assert.equal(f.finishes,2);
 });
 test('Hintergrund stoppt Video und Wartefrist, Rueckkehr setzt nur den Clip fort',()=>{

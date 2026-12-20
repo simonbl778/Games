@@ -185,46 +185,59 @@ try{
  let mixedChain=false;
  for(let i=0;i<20;i++){if(view.$('chain-text').dataset.kind==='syllables'){mixedChain=true;assert.ok(Number(view.$('chain-text').dataset.syllableCount)<=3);}now+=300;view.$('chain-button').click();}
  assert.ok(mixedChain);view.$('settings-button').click();
- // The milestone is based on accepted chains, never on the visible syllable total.
+ // The reward follows the visible syllable total, even if a chain crosses 67 or 100.
  view.$('level-select').value='a01';view.$('level-select').dispatchEvent(new view.window.Event('change',{bubbles:true}));
  for(const input of view.document.querySelectorAll('[name="known-syllable"]'))input.checked=input.value==='mu';
  view.$('syllable-options').dispatchEvent(new view.window.Event('change',{bubbles:true}));
- const playsBefore=videoPlays;
+ const playsBefore=videoPlays,targets=[67,100,167,200,267,300],shown=[];
  view.$('setup-form').dispatchEvent(new view.window.Event('submit',{bubbles:true,cancelable:true}));await flush();
  let total=0;
- for(let i=0;i<99;i++){
-  total+=Number(view.$('chain-text').dataset.syllableCount);now+=1000;view.$('chain-button').click();
-  assert.equal(view.$('reward-dialog').open,false);assert.equal(view.$('completed-count').textContent,String(total));
+ for(let task=0;task<150;task++){
+  const previous=total;total+=Number(view.$('chain-text').dataset.syllableCount);now+=1000;view.$('chain-button').click();
+  const target=targets.find(value=>value>previous&&value<=total);
+  assert.equal(view.$('completed-count').textContent,String(total));
+  assert.equal(view.$('reward-dialog').open,target!==undefined);
+  if(target===undefined)continue;
+  shown.push(target);assert.equal(view.$('reward-title').textContent,`${target} Silben geschafft!`);
+  if(target===67){
+   assert.equal(total,68,'67 is crossed by a two-syllable task');assert.equal(task+1,34);
+   const pausedTime=view.$('elapsed-time').textContent,pausedSpeed=view.$('practice-speed').textContent;
+   now+=5000;intervals.at(-1)();view.$('chain-button').click();
+   assert.equal(view.$('completed-count').textContent,String(total));assert.equal(view.$('elapsed-time').textContent,pausedTime);assert.equal(view.$('practice-speed').textContent,pausedSpeed);
+   hidden=true;view.document.dispatchEvent(new view.window.Event('visibilitychange'));now+=60000;
+   hidden=false;view.document.dispatchEvent(new view.window.Event('visibilitychange'));view.window.dispatchEvent(new view.window.Event('pageshow'));
+   now+=5000;intervals.at(-1)();assert.equal(view.$('elapsed-time').textContent,pausedTime);
+  }
+  if(target===100)view.$('close-reward').click();
+  else view.$('reward-video').dispatchEvent(new view.window.Event(target===167?'error':'ended'));
+  assert.equal(view.$('reward-dialog').open,false);
+  view.$('reward-video').dispatchEvent(new view.window.Event('ended'));
+  assert.equal(view.$('completed-count').textContent,String(total),'video events never confirm another reading task');
  }
- assert.ok(total>100,'more than 100 syllables have not triggered a chain reward');assert.equal(videoPlays,playsBefore);
- total+=Number(view.$('chain-text').dataset.syllableCount);now+=1000;view.$('chain-button').click();
- assert.equal(view.$('reward-dialog').open,true);assert.equal(view.$('reward-title').textContent,'100 Ketten geschafft!');assert.equal(videoPlays,playsBefore+1);
- const pausedTime=view.$('elapsed-time').textContent,pausedSpeed=view.$('practice-speed').textContent;
- now+=5000;intervals.at(-1)();view.$('chain-button').click();
- assert.equal(view.$('completed-count').textContent,String(total));assert.equal(view.$('elapsed-time').textContent,pausedTime);assert.equal(view.$('practice-speed').textContent,pausedSpeed);
- hidden=true;view.document.dispatchEvent(new view.window.Event('visibilitychange'));now+=60000;
- hidden=false;view.document.dispatchEvent(new view.window.Event('visibilitychange'));view.window.dispatchEvent(new view.window.Event('pageshow'));
- now+=5000;intervals.at(-1)();assert.equal(view.$('elapsed-time').textContent,pausedTime);
- view.$('reward-video').dispatchEvent(new view.window.Event('ended'));assert.equal(view.$('reward-dialog').open,false);
- // Ending the clip, including a duplicate ended event, never confirms another task.
- view.$('reward-video').dispatchEvent(new view.window.Event('ended'));assert.equal(view.$('completed-count').textContent,String(total));
- for(let i=100;i<200;i++){total+=Number(view.$('chain-text').dataset.syllableCount);now+=1000;view.$('chain-button').click();}
- assert.equal(view.$('reward-dialog').open,true);assert.equal(view.$('reward-title').textContent,'200 Ketten geschafft!');
- assert.equal(view.$('elapsed-time').textContent,'03:20');assert.equal(view.$('practice-speed').textContent,'ca. 120 Silben/min');
- view.$('close-reward').click();assert.equal(view.$('reward-dialog').open,false);assert.equal(view.$('completed-count').textContent,String(total));
+ assert.deepEqual(shown,targets);assert.equal(videoPlays,playsBefore+targets.length+1);
+ assert.equal(view.$('elapsed-time').textContent,'02:30');assert.equal(view.$('practice-speed').textContent,'ca. 120 Silben/min');
  view.$('settings-button').click();view.$('reward-sound').checked=false;
  view.$('setup-form').dispatchEvent(new view.window.Event('submit',{bubbles:true,cancelable:true}));await flush();
  assert.equal(view.$('completed-count').textContent,'0');
- for(let i=0;i<100;i++){now+=1000;view.$('chain-button').click();}
- assert.equal(view.$('reward-dialog').open,true);assert.equal(view.$('reward-title').textContent,'100 Ketten geschafft!');assert.equal(view.$('reward-video').muted,true);
+ for(let i=0;i<34;i++){now+=1000;view.$('chain-button').click();}
+ assert.equal(view.$('reward-dialog').open,true);assert.equal(view.$('reward-title').textContent,'67 Silben geschafft!');assert.equal(view.$('reward-video').muted,true);
  view.$('reward-video').dispatchEvent(new view.window.Event('error'));assert.equal(view.$('reward-dialog').open,false);
  view.$('settings-button').click();view.$('reward-video-enabled').checked=false;
  const withoutVideo=videoPlays;
  view.$('setup-form').dispatchEvent(new view.window.Event('submit',{bubbles:true,cancelable:true}));await flush();
  for(let i=0;i<101;i++){now+=1000;view.$('chain-button').click();}
  assert.equal(videoPlays,withoutVideo);assert.equal(view.$('reward-dialog').open,false);assert.equal(view.$('completed-count').textContent,'202');
- view.$('settings-button').click();
- console.log('Actual app DOM passed: chapter/word/font behavior, syllable totals, active timer and last-five speed, 100/200-chain video milestones, background pause, auto-continue, skip, error, mute and optional video. Media playback itself is mocked.');
+ view.$('settings-button').click();view.$('reward-video-enabled').checked=true;
+ // Exact hits behave the same as crossings, and restarting resets all rewards.
+ const single=view.document.querySelector('[name="max-syllables"][value="1"]');single.checked=true;single.dispatchEvent(new view.window.Event('change',{bubbles:true}));
+ view.$('setup-form').dispatchEvent(new view.window.Event('submit',{bubbles:true,cancelable:true}));await flush();
+ for(let i=0;i<67;i++){now+=1000;view.$('chain-button').click();}
+ assert.equal(view.$('reward-dialog').open,true);assert.equal(view.$('completed-count').textContent,'67');
+ assert.equal(view.$('reward-title').textContent,'67 Silben geschafft!');view.$('close-reward').click();
+ for(let i=67;i<100;i++){now+=1000;view.$('chain-button').click();}
+ assert.equal(view.$('reward-dialog').open,true);assert.equal(view.$('completed-count').textContent,'100');
+ assert.equal(view.$('reward-title').textContent,'100 Silben geschafft!');view.$('close-reward').click();view.$('settings-button').click();
+ console.log('Actual app DOM passed: chapter/word/font behavior, syllable totals, active timer and last-five speed, 67/100/167/200/267/300-syllable video milestones, exact hits and crossings, background pause, auto-continue, skip, error, mute and optional video. Media playback itself is mocked.');
 }finally{
  Math.random=originalRandom;
  for(const window of windows)window.close();
