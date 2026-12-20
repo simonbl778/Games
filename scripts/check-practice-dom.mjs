@@ -213,7 +213,7 @@ try{
   const target=targets.find(value=>value>previous&&value<=total);
   assert.equal(view.$('reward-preview').hidden,target===undefined,'The photo appears on precisely the task before the video.');
   assert.equal(view.$('reading-area').classList.contains('has-reward-preview'),target!==undefined);
-  if(target!==undefined)assert.equal(view.window.getComputedStyle(view.$('chain-button')).paddingTop,'64px','The photo has its own space above the reading text.');
+  if(target!==undefined)assert.equal(view.window.getComputedStyle(view.$('chain-button')).paddingTop,'88px','The photo has its own space above the reading text.');
   now+=1000;view.$('chain-button').click();
   assert.equal(view.$('completed-count').textContent,String(total));
   assert.equal(rewardVisible(view),target!==undefined);

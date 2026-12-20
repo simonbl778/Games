@@ -20,11 +20,11 @@ Eine große Silbenkette lesen, antippen und weiterlesen.
 ## Spielen
 
 **Eigenständige Silbengenerator-App ohne ChatGPT-Anmeldung:**
-[APK direkt über die Spielseite herunterladen](https://silbengenerator-simonbl778.simon-bl778.chatgpt.site/downloads/silbengenerator-1.13.0.apk) ·
-[GitHub-Download](https://github.com/simonbl778/Games/raw/refs/heads/main/docs/downloads/silbengenerator-1.13.0.apk).
+[APK direkt über die Spielseite herunterladen](https://silbengenerator-simonbl778.simon-bl778.chatgpt.site/downloads/silbengenerator-1.13.1.apk) ·
+[GitHub-Download](https://github.com/simonbl778/Games/raw/refs/heads/main/docs/downloads/silbengenerator-1.13.1.apk).
 Diese Datei lässt sich auch auf OneDrive ablegen und per Link weitergeben.
 Die App funktioniert ab Android 8 und von Anfang an vollständig offline.
-Version 1.13.0 lässt sich mit derselben Signatur über bestehende APKs ab 1.1.x installieren. Neu sind die Silbenfarben in der Wortliste, ein höherer Wortanteil ab der T-Stufe 8, eine Gewichtung der jeweils neuen Lerninhalte und eine Prüfung auf noch unbekannte Lautverbindungen über Silbengrenzen hinweg. Ab Kapitel 7 sind passende Wort- und Endsilben sichtbar auswählbar und im vollständigen Standard enthalten. Die Wortübersicht im Startmenü bleibt erhalten: Die Anzahl passender Wörter aus dem Spielwortschatz und eine aufklappbare Liste von A bis Z berücksichtigen Lernstufe, gewählte Silben und Höchstzahl. Namen und Spitznamen zählen mit. Auf der Startseite steht **Version 1.13.0**.
+Version 1.13.1 lässt sich mit derselben Signatur über bestehende APKs ab 1.1.x installieren. Neu sind die Silbenfarben in der Wortliste, ein höherer Wortanteil ab der T-Stufe 8, eine Gewichtung der jeweils neuen Lerninhalte und eine Prüfung auf noch unbekannte Lautverbindungen über Silbengrenzen hinweg. Ab Kapitel 7 sind passende Wort- und Endsilben sichtbar auswählbar und im vollständigen Standard enthalten. Die Wortübersicht im Startmenü bleibt erhalten: Die Anzahl passender Wörter aus dem Spielwortschatz und eine aufklappbare Liste von A bis Z berücksichtigen Lernstufe, gewählte Silben und Höchstzahl. Namen und Spitznamen zählen mit. Auf der Startseite steht **Version 1.13.1**.
 
 Neu in 1.12.1: Bei 67, 100, 167, 200, 267, 300 … bestätigten Silben in einer Übung erscheint der bereitgestellte 6–7-Videoclip (rund fünf Sekunden). Anschließend geht die Übung automatisch weiter. Während des Videos und beim Wechsel in den Hintergrund pausieren Übungszeit und Tempomessung. Der sichtbare Zähler zählt weiterhin Silben. Das Video ist standardmäßig eingeschaltet und im Startmenü abwählbar. Die Tonoption gilt auch für das Video; ohne Ton bleibt es stumm. Clip und Wiedergabe funktionieren in der APK und nach vollständiger Offline-Speicherung der Web-App ohne Internet. Bei einem Wiedergabefehler geht die Übung weiter; „Weiterlesen“ überspringt den Clip jederzeit. Wird eine Schwelle innerhalb einer Aufgabe überschritten, erscheint der Clip nach dem Bestätigen dieser Aufgabe. Pro Schwelle erscheint er genau einmal. Der Silbenzähler beginnt mit jeder neuen Übung bei null.
 
@@ -226,7 +226,7 @@ npm run check
 - [GitHub: Eine Pages-Website erstellen](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
 - [MDN: Grenzen der Orientierungssperre](https://developer.mozilla.org/en-US/docs/Web/API/ScreenOrientation/lock)
 
-Games 1.1.0 · Silbengenerator 1.13.0 · Blitzblickzahlen 1.3.0 · 20. Dezember 2026
+Games 1.1.0 · Silbengenerator 1.13.1 · Blitzblickzahlen 1.3.0 · 20. Dezember 2026
 
 ## Lernstufen und Motivation ab Version 1.5.0
 
@@ -285,6 +285,6 @@ dass das echte Druckschrift-Lesefeld Fibel Nord ohne künstliche Fettung verwend
 
 Die Android-APK spielt den mitgelieferten Clip automatisch mit dem nativen Android-Videoplayer aus einer privaten lokalen Cachedatei. Dadurch hängt die Belohnung nicht vom WebView-Videostart ab. Die App benötigt weiterhin keine Android-Berechtigungen oder Internetverbindung. Im Browser wird der lokale Clip während der Startauswahl vorbereitet; abgebrochene Play-Aufrufe werden begrenzt automatisch wiederholt. Native Fehler versuchen den lokalen Web-Player als Rückfall.
 
-Bei der Aufgabe unmittelbar vor der nächsten Belohnung erscheint rechts oben ein kleines Standbild des Jungen. Die Textfläche reserviert dafür Platz. Es bleibt bei 67, 100, 167, 200 … bestätigten Silben, auch wenn eine mehrsilbige Aufgabe die Schwelle überschreitet.
+Bei der Aufgabe unmittelbar vor der nächsten Belohnung erscheint rechts oben ein Standbild des Jungen. Seit Version 1.13.1 ist es mit 72 statt 48 Pixeln deutlich größer. Die Textfläche reserviert dafür Platz. Es bleibt bei 67, 100, 167, 200 … bestätigten Silben, auch wenn eine mehrsilbige Aufgabe die Schwelle überschreitet.
 
 Ein kleiner Pfeil ganz links nimmt die letzte Bestätigung zurück, zeigt genau die vorherige Aufgabe und zieht deren Silben vom Zähler ab. Erneutes Weiterlesen zeigt anschließend wieder dieselbe Folgeaufgabe. Das Tempo wird aus den verbliebenen bestätigten Aufgaben neu berechnet; die Übungszeit läuft weiter. Bereits gezeigte Belohnungen wiederholen sich durch Zurück und Weiterlesen nicht. Jede neue Übung setzt Verlauf und Belohnungen zurück.
