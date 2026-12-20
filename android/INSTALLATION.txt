@@ -1,4 +1,4 @@
-Silbengenerator - Videobelohnung nach 100 Ketten 1.12.0
+Silbengenerator - Videobelohnung nach gelesenen Silben 1.12.1
 
 1. APK auf das Android-Handy herunterladen und oeffnen.
 2. Ist bereits eine APK ab Version 1.1.0 installiert: normal darueber installieren.
@@ -7,8 +7,10 @@ Silbengenerator - Videobelohnung nach 100 Ketten 1.12.0
 4. Falls Android fragt: der verwendeten App die Installation aus dieser Quelle erlauben.
 5. Schrift und Silbenlaenge waehlen, dann Lesen starten.
 
-Neu: Nach jeweils 100 gelesenen Ketten in einer Uebung erscheint der
+Neu: Bei 67, 100, 167, 200, 267, 300 ... gelesenen Silben erscheint der
 mitgelieferte 6-7-Clip (rund fuenf Sekunden) und danach die naechste Aufgabe.
+Ueberschreitet eine Aufgabe die Schwelle, folgt der Clip nach dem Bestaetigen.
+Pro Schwelle gibt es eine Belohnung. Es zaehlen die Silben, nicht die Ketten.
 Video und Hintergrundzeit zaehlen nicht zur Uebungszeit oder zum Lesetempo.
 Der sichtbare Zaehler bleibt ein Silbenzaehler. Jede neue Uebung startet bei null.
 Das Video ist im Startmenue abwaehlbar; die Tonoption gilt auch fuer den Clip.
@@ -71,4 +73,4 @@ ist der Silbenmix moeglich; der reine Wortmodus braucht weitere Bausteine.
 Die gespeicherten Stufen, Zaehler, Timer, Belohnungsklang und Schriften
 bleiben erhalten. Alle Woerter und Spieldateien funktionieren offline.
 
-Nach der Installation steht unten auf der Startseite: Version 1.12.0.
+Nach der Installation steht unten auf der Startseite: Version 1.12.1.
