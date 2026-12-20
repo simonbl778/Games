@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -28,6 +29,7 @@ public final class MainActivity extends Activity {
     private static final String START_URL = "https://" + HOST + "/silbengenerator/index.html";
     private FrameLayout container;
     private WebView webView;
+    private RewardVideoPlayer rewardPlayer;
     private View fullscreenView;
     private WebChromeClient.CustomViewCallback fullscreenCallback;
 
@@ -97,7 +99,22 @@ public final class MainActivity extends Activity {
         });
         container.addView(webView, new FrameLayout.LayoutParams(-1, -1));
         setContentView(container);
+        rewardPlayer = new RewardVideoPlayer(this, container, (token, stateName) -> {
+            // Both arguments are generated locally: integer request and fixed event names.
+            webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('silben-video',{detail:{token:" + token + ",state:'" + stateName + "'}}))", null);
+        });
+        webView.addJavascriptInterface(new RewardBridge(), "SilbenReward");
         webView.loadUrl(START_URL);
+    }
+
+    /** No URL/file access is exposed; only the one bundled reward can be played. */
+    public final class RewardBridge {
+        @JavascriptInterface public void play(int token, boolean muted, int syllables) {
+            runOnUiThread(() -> { String url = webView.getUrl(); if (url != null && isLocal(Uri.parse(url))) rewardPlayer.play(token, muted, syllables); });
+        }
+        @JavascriptInterface public void pause(int token) { runOnUiThread(() -> rewardPlayer.pause(token)); }
+        @JavascriptInterface public void resume(int token) { runOnUiThread(() -> rewardPlayer.resume(token)); }
+        @JavascriptInterface public void stop(int token) { runOnUiThread(() -> rewardPlayer.stop(token)); }
     }
 
     private static boolean isLocal(Uri uri) {
@@ -155,6 +172,7 @@ public final class MainActivity extends Activity {
         if (path.endsWith(".css")) return "text/css";
         if (path.endsWith(".svg")) return "image/svg+xml";
         if (path.endsWith(".png")) return "image/png";
+        if (path.endsWith(".jpg")) return "image/jpeg";
         if (path.endsWith(".mp4")) return "video/mp4";
         if (path.endsWith(".ttf")) return "font/ttf";
         if (path.endsWith(".webmanifest")) return "application/manifest+json";
@@ -189,12 +207,14 @@ public final class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (rewardPlayer != null && rewardPlayer.back()) return;
         if (fullscreenView != null) leaveFullscreen();
         else super.onBackPressed();
     }
 
     @Override
     protected void onPause() {
+        if (rewardPlayer != null) rewardPlayer.setForeground(false);
         webView.onPause();
         super.onPause();
     }
@@ -203,10 +223,12 @@ public final class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (webView != null) webView.onResume();
+        if (rewardPlayer != null) rewardPlayer.setForeground(true);
     }
 
     @Override
     protected void onDestroy() {
+        if (rewardPlayer != null) rewardPlayer.stop();
         container.removeAllViews();
         webView.destroy();
         super.onDestroy();

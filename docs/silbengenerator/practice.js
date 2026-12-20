@@ -1,7 +1,7 @@
 /** Active practice time: no wall-clock changes, settings time or background time. */
 export class PracticeSession {
   constructor(now=()=>performance.now()){this.now=now;this.reset();}
-  reset(){this.count=0;this.elapsed=0;this.since=null;this.active=false;this.taskStarted=0;this.recent=[];}
+  reset(){this.count=0;this.elapsed=0;this.since=null;this.active=false;this.taskStarted=0;this.recent=[];this.tasks=[];}
   start(){this.reset();this.active=true;this.resume();}
   resume(){if(this.active&&this.since===null)this.since=this.now();}
   pause(){if(this.since!==null){this.elapsed+=Math.max(0,this.now()-this.since);this.since=null;}}
@@ -13,11 +13,17 @@ export class PracticeSession {
     if(this.active&&this.since!==null){
       const elapsed=this.activeMilliseconds();
       this.count+=syllables;
-      this.recent.push({syllables,elapsedMs:Math.max(0,elapsed-this.taskStarted)});
-      this.recent=this.recent.slice(-5);
+      this.tasks.push({syllables,elapsedMs:Math.max(0,elapsed-this.taskStarted)});
+      this.recent=this.tasks.slice(-5);
       this.taskStarted=elapsed;
     }
     return this.count;
+  }
+  undo(){
+    if(!this.active||this.since===null||!this.tasks.length)return false;
+    const task=this.tasks.pop();this.count-=task.syllables;
+    this.recent=this.tasks.slice(-5);this.beginTask();
+    return true;
   }
   snapshot(){
     const elapsed=this.recent.reduce((sum,task)=>sum+task.elapsedMs,0);

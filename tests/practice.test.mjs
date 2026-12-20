@@ -15,6 +15,19 @@ test('erst Weiter zählt tatsächliche Silben: drei und zwei ergeben fünf',()=>
 test('Minuten und Sekunden ohne Rundungsfehler oder Stundenbegrenzung',()=>{
  for(const [ms,text] of [[0,'00:00'],[999,'00:00'],[59000,'00:59'],[60000,'01:00'],[3600000,'60:00']])assert.equal(formatPracticeTime(ms),text);
 });
+test('Zurueck nimmt nur die letzte Bestaetigung zurueck und stellt die letzten fuenf Tempo-Aufgaben wieder her',()=>{
+ let time=0;const session=new PracticeSession(()=>time);assert.equal(session.undo(),false);session.start();
+ for(const [syllables,duration] of [[1,1000],[2,2000],[3,3000],[1,1000],[2,2000],[5,10000]]){session.beginTask();time+=duration;session.complete(syllables);}
+ assert.equal(session.count,14);assert.equal(session.snapshot().syllablesPerMinute,13*60000/18000);
+ time+=1000;assert.equal(session.undo(),true);assert.equal(session.count,9);
+ assert.equal(session.snapshot().elapsedMs,20000,'Die Uebungszeit wird nicht zurueckgedreht.');
+ assert.equal(session.snapshot().syllablesPerMinute,60,'Die zuvor sechstletzte Aufgabe ist wieder in den letzten fuenf.');
+ time+=5000;session.complete(5);assert.equal(session.count,14);assert.equal(session.snapshot().syllablesPerMinute,13*60000/13000);
+ for(let i=0;i<6;i++)assert.equal(session.undo(),true);
+ assert.equal(session.undo(),false);assert.equal(session.count,0);assert.equal(session.snapshot().syllablesPerMinute,null);
+ session.complete(3);session.pause();assert.equal(session.undo(),false);session.resume();assert.equal(session.undo(),true);
+ session.start();assert.equal(session.undo(),false);
+});
 test('Videobelohnungen folgen dem Silbenzaehler; Video- und Hintergrundzeit sind ausgeschlossen',()=>{
  let time=0;const session=new PracticeSession(()=>time);session.start();
  let previous=0;const rewards=[];

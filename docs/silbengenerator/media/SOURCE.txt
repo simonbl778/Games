@@ -11,3 +11,7 @@ MP4 mit vorangestellten Metadaten fuer unmittelbaren Wiedergabestart.
 Kein weiterer inhaltlicher Schnitt; keine externen Player, Tracker oder
 Netzwerkzugriffe. Der Clip ist in der Offline-App enthalten.
 Diese Herkunftsangabe erteilt keine zusaetzlichen Nutzungsrechte.
+
+Vorschaubild six-seven-preview.jpg: unveraendertes Standbild bei 1,5 s
+des bereitgestellten Ausschnitts, als kleines JPEG exportiert. Die Anzeige
+im Spiel verwendet einen quadratischen Bildausschnitt per CSS.

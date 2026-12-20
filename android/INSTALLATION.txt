@@ -1,4 +1,4 @@
-Silbengenerator - Videobelohnung nach gelesenen Silben 1.12.1
+Silbengenerator - Videobelohnung nach gelesenen Silben 1.13.0
 
 1. APK auf das Android-Handy herunterladen und oeffnen.
 2. Ist bereits eine APK ab Version 1.1.0 installiert: normal darueber installieren.
@@ -15,6 +15,13 @@ Video und Hintergrundzeit zaehlen nicht zur Uebungszeit oder zum Lesetempo.
 Der sichtbare Zaehler bleibt ein Silbenzaehler. Jede neue Uebung startet bei null.
 Das Video ist im Startmenue abwaehlbar; die Tonoption gilt auch fuer den Clip.
 Mit "Weiterlesen" kann man ihn jederzeit ueberspringen. Alles geht offline.
+
+Neu: Automatischer Videostart ueber den nativen Android-Player aus einer
+lokalen privaten Cachedatei, unabhaengig vom WebView-Videostart.
+Die Aufgabe vor der Belohnung zeigt ein kleines Foto rechts oben.
+Ganz links nimmt ein kleiner Zurueck-Pfeil die letzte Bestaetigung zurueck,
+stellt die vorherige Aufgabe wieder her und korrigiert Silbenzaehler und Tempo.
+Bereits gezeigte Clips wiederholen sich beim Zurueckgehen nicht.
 
 Standard: Druckschrift und eingeschaltete Farbhilfe.
 Optional: Lateinische Ausgangsschrift (LA) oder Vereinfachte Ausgangsschrift (VA).
@@ -73,4 +80,4 @@ ist der Silbenmix moeglich; der reine Wortmodus braucht weitere Bausteine.
 Die gespeicherten Stufen, Zaehler, Timer, Belohnungsklang und Schriften
 bleiben erhalten. Alle Woerter und Spieldateien funktionieren offline.
 
-Nach der Installation steht unten auf der Startseite: Version 1.12.1.
+Nach der Installation steht unten auf der Startseite: Version 1.13.0.

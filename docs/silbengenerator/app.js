@@ -25,6 +25,7 @@ let practiceMode = 'auto';
 let starting = false;
 let readingGenerator;
 let currentChain;
+const completedTasks=[],upcomingTasks=[],rewardedMilestones=new Set();
 let deferredInstall = null;
 let waitingWorker = null;
 let updateRequested = false;
@@ -39,6 +40,7 @@ const videoReward=new VideoReward({dialog:$('reward-dialog'),video:$('reward-vid
 const levelSelect = $('level-select');
 let clockInterval = null;
 let lastAdvance = -Infinity;
+let lastBack = -Infinity;
 
 
 try {
@@ -194,12 +196,19 @@ function scheduleFit() {
 }
 
 function showNextChain() {
-  const chain = readingGenerator.next(maximum);
+  showChain(upcomingTasks.pop()||readingGenerator.next(maximum));
+}
+function showChain(chain){
   currentChain = chain;
   chainText.dataset.kind = chain.isWord ? 'word' : 'syllables';
   chainText.dataset.syllableCount = String(chain.count);
   renderChain(chainText, chain, colorOption.checked, readingFont);
   chainButton.setAttribute('aria-label', `${chain.text}. Antippen für die nächste Aufgabe.`);
+  $('back-button').disabled=completedTasks.length===0;
+  const milestone=rewardMilestone(session.count,session.count+chain.count);
+  const preview=videoRewardEnabled&&milestone!==null&&!rewardedMilestones.has(milestone);
+  $('reward-preview').hidden=!preview;
+  $('reading-area').classList.toggle('has-reward-preview',preview);
   fitChain();
   session.beginTask();
 }
@@ -225,6 +234,7 @@ form.addEventListener('submit', async (event) => {
   reward.enabled = $('reward-sound').checked;
   videoRewardEnabled=$('reward-video-enabled').checked;
   videoReward.cancel();
+  videoReward.prepare();
   reward.unlock();
   starting = true;
   const inputs = [...form.querySelectorAll('input, select, button')];
@@ -247,9 +257,11 @@ form.addEventListener('submit', async (event) => {
   try { localStorage.setItem('silbengenerator.maximum', String(maximum)); } catch { /* Optional. */ }
   saveSelection(storage, selection);
   session.start();
+  completedTasks.length=0;upcomingTasks.length=0;rewardedMilestones.clear();
   if (document.hidden) session.pause();
   readingGenerator = new ReadingGenerator({levelId: selection.levelId, syllables: selection.syllables,practiceMode});
   lastAdvance = -Infinity;
+  lastBack = -Infinity;
   clockInterval = setInterval(updatePracticeHud, 250);
   $('practice-count').hidden = false; $('practice-clock').hidden = false;
   updatePracticeHud();
@@ -270,16 +282,26 @@ function updatePracticeHud() {
   for (const [id, value] of Object.entries(values)) if ($(id).textContent !== value) $(id).textContent = value;
 }
 chainButton.addEventListener('click', () => {
-  if (game.hidden || document.hidden || videoReward.active || performance.now() - lastAdvance < 220) return;
+  if (game.hidden || document.hidden || !session.active || session.since===null || videoReward.active || performance.now() - lastAdvance < 220) return;
   lastAdvance = performance.now();
   const previous=session.count;
   session.complete(currentChain.count);
+  completedTasks.push(currentChain);
   const milestone=rewardMilestone(previous,session.count);
-  if(videoRewardEnabled&&milestone!==null){
+  if(videoRewardEnabled&&milestone!==null&&!rewardedMilestones.has(milestone)){
+    rewardedMilestones.add(milestone);
+    $('reward-preview').hidden=true;
     session.pause();reward.stop();
     if(!videoReward.show(milestone,{muted:!reward.enabled}))continueReading();
   }else{reward.play();showNextChain();}
   updatePracticeHud();
+});
+$('back-button').addEventListener('click',()=>{
+  if(game.hidden||document.hidden||videoReward.active||!completedTasks.length||performance.now()-lastBack<220)return;
+  if(!session.undo())return;
+  lastBack=performance.now();lastAdvance=lastBack;reward.stop();
+  upcomingTasks.push(currentChain);showChain(completedTasks.pop());
+  updatePracticeHud();chainButton.focus({preventScroll:true});
 });
 function continueReading(){
   if(game.hidden||!session.active)return;
