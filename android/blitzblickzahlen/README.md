@@ -2,11 +2,11 @@
 
 Die App enthält dieselben Spieldateien wie `docs/blitzblickzahlen/`. Sie startet ab Android 8.0 (API 26) mit aktuellem Android System WebView im Hochformat und funktioniert ab der Installation vollständig offline, ohne Browserinstallation oder ChatGPT-Anmeldung.
 
-Die signierte Datei liegt unter [`docs/downloads/blitzblickzahlen-1.2.1.apk`](../../docs/downloads/blitzblickzahlen-1.2.1.apk). Sie enthält Zeitgewichtung, 40 Punkte als Ziel und verhindert gleiche Karten direkt hintereinander. Auf dem Handy öffnen und bei der Android-Nachfrage die Installation aus der verwendeten Download- oder Dateien-App zulassen. Danach über das eigene App-Symbol starten. In der Auswahl und am Spielende lässt sich die installierte APK mit **App teilen** an andere Handys weitergeben. Das Android-Menü öffnet sich dafür mit der APK-Datei als Anhang.
+Die signierte Datei liegt unter [`docs/downloads/blitzblickzahlen-1.3.0.apk`](../../docs/downloads/blitzblickzahlen-1.3.0.apk). Sie enthält die Startauswahl Blitzblick / Rechnen üben. Blitzblick hat 40 Punkte als Ziel; der neue Rechenbereich bietet neun Aufgabenarten bis 5 oder 10 sowie gemischte Runden, Punktehilfen und jeweils zehn gelöste Aufgaben ohne Zeitdruck. Auf dem Handy öffnen und bei der Android-Nachfrage die Installation aus der verwendeten Download- oder Dateien-App zulassen. Danach über das eigene App-Symbol starten. In der Auswahl und am Spielende lässt sich die installierte APK mit **App teilen** an andere Handys weitergeben. Das Android-Menü öffnet sich dafür mit der APK-Datei als Anhang.
 
-Als Download-Alternative gibt es `Blitzblickzahlen-Android-1.2.1.zip` mit APK, Prüfsumme und `INSTALLATION.txt`. Dieses ZIP lässt sich wie beim Silbengenerator auf OneDrive ablegen und teilen. Auf dem Empfängerhandy entpacken und die enthaltene APK öffnen.
+Als Download-Alternative gibt es `Blitzblickzahlen-Android-1.3.0.zip` mit APK, Prüfsumme und `INSTALLATION.txt`. Dieses ZIP lässt sich wie beim Silbengenerator auf OneDrive ablegen und teilen. Auf dem Empfängerhandy entpacken und die enthaltene APK öffnen.
 
-**Beim Wechsel von 1.1.0 auf 1.2.1 die alte APK-App einmal deinstallieren.** Der Benutzer hat einen neuen Signaturschlüssel genehmigt, weil der frühere nicht mehr vorhanden war. Dabei gehen die letzte Schwierigkeit und Toneinstellung verloren. Spätere Updates ab 1.2.1 verwenden denselben neuen Schlüssel.
+**Version 1.3.0 ist ein Update mit demselben Schlüssel wie 1.2.1. Nur beim Wechsel von 1.1.0 muss die alte APK-App einmal deinstalliert werden.** Der Benutzer hat einen neuen Signaturschlüssel genehmigt, weil der frühere nicht mehr vorhanden war. Dabei gehen die letzte Schwierigkeit und Toneinstellung verloren. Spätere Updates ab 1.2.1 verwenden denselben neuen Schlüssel.
 
 ## Bauen
 
@@ -45,7 +45,7 @@ Der erste genehmigte Build erzeugt `release.p12`, `password.txt` und ein separat
 
 - `MainActivity.java` lädt ausschließlich die eingebauten Dateien über einen lokalen HTTPS-Ursprung und stellt die native Teilen-Schaltfläche bereit. Die App fordert keine Android-Berechtigungen an; auch eine Internetberechtigung ist nicht enthalten.
 - `ApkProvider.java` gibt empfangenden Apps über eine temporäre Leseberechtigung ausschließlich die eigene installierte APK frei.
-- Androids Zurück-Taste führt aus einer Partie zur Schwierigkeitsauswahl und beendet die App von dort aus. Beim Wechsel in eine andere App wird die Partie pausiert.
+- Androids Zurück-Taste führt aus einer Partie zur Aufgaben- bzw. Schwierigkeitsauswahl, danach zur Startauswahl und beendet die App von dort aus. Beim Wechsel in eine andere App wird die Partie pausiert.
 - Die Website und ihre PWA bleiben separat nutzbar. Ein Website-Update ändert eine bereits installierte APK nicht; dafür eine neue APK-Version installieren.
 
-`npm run check:apk` prüft Prüfsumme und Inhalt der fertigen APK gegen die aktuellen Spieldateien. Der Build prüft Signatur und Ausrichtung zusätzlich mit `apksigner` und `zipalign`; die enthaltene Spiellogik wird mit Node und im Chromium-Browser getestet. Eine Installation und die native Teilen-Funktion sollten zusätzlich auf einem Android-Handy geprüft werden.
+`npm run check:apk` prüft Prüfsumme und Inhalt der fertigen APK gegen die aktuellen Spieldateien. Der Build prüft Signatur und Ausrichtung zusätzlich mit `apksigner` und `zipalign`; die enthaltene Spiellogik und der echte UI-Controller werden mit Node getestet. In dieser Umgebung wurde kein Browser- oder Android-Gerätetest durchgeführt. Eine Installation und die native Teilen-Funktion sollten zusätzlich auf einem Android-Handy geprüft werden.
