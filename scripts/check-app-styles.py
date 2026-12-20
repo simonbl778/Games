@@ -128,6 +128,12 @@ process.stdout.write(JSON.stringify(outputs));
                 computed[element]=style
             prefix=(case['model'],case['colors'],width,height)
             reward_video=root.xpath('//*[@id="reward-video"]')[0]
+            back=root.xpath('//*[@id="back-button"]')[0]
+            assert back.getparent() is target.getparent().getparent() and back.tag=='button',(prefix,'back must be a separate button, never nested in the reading button')
+            assert computed[back]['width']=='44px' and computed[back]['height']=='44px' and computed[back[0]]['width']=='16px',(prefix,'small arrow with accessible touch target')
+            preview=root.xpath('//*[@id="reward-preview"]')[0]
+            assert computed[preview]['position']=='absolute' and computed[preview]['right']=='12px' and computed[preview]['pointer-events']=='none',(prefix,'preview in the free upper corner')
+            assert preview[0].get('src')=='./media/six-seven-preview.jpg',(prefix,'offline preview image')
             assert computed[reward_video]['width']=='100%' and computed[reward_video]['object-fit']=='contain',(prefix,'reward clip must fit without stretching')
             assert reward_video.get('playsinline') is not None and reward_video.get('src')=='./media/six-seven.mp4',(prefix,'local inline video')
             reward_dialog=root.xpath('//*[@id="reward-dialog"]')[0]

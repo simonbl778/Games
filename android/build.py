@@ -35,7 +35,7 @@ def main() -> None:
     android_jar = args.android_jar.resolve()
     tools = args.build_tools.resolve()
     compiler = args.compiler.resolve()
-    for item in (android_jar, compiler, tools / "aapt2", tools / "d8", tools / "zipalign", tools / "apksigner"):
+    for item in (android_jar, compiler, tools / "core-lambda-stubs.jar", tools / "aapt2", tools / "d8", tools / "zipalign", tools / "apksigner"):
         if not item.is_file():
             parser.error(f"Missing build dependency: {item}")
 
@@ -75,7 +75,7 @@ def main() -> None:
     run(tools / "aapt2", "link", "-o", build / "unsigned.apk", "-I", android_jar,
         "--manifest", ANDROID / "AndroidManifest.xml", "-A", build / "assets", build / "resources.zip")
     sources = sorted((ANDROID / "src").rglob("*.java"))
-    run("java", "-jar", compiler, "-1.8", "-nowarn", "-proc:none", "-bootclasspath", android_jar,
+    run("java", "-jar", compiler, "-1.8", "-nowarn", "-proc:none", "-bootclasspath", str(android_jar) + os.pathsep + str(tools / "core-lambda-stubs.jar"),
         "-d", build / "classes", *sources)
     run(tools / "d8", "--release", "--min-api", "26", "--lib", android_jar,
         "--output", build / "dex", *sorted((build / "classes").rglob("*.class")))
