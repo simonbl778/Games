@@ -16,6 +16,7 @@ parser.add_argument('--sdk', default=os.environ.get('ANDROID_SDK_ROOT'))
 parser.add_argument('--ecj', default=os.environ.get('ECJ_JAR'), help='Optional Eclipse compiler jar when javac is not installed')
 parser.add_argument('--signing-dir', default=str(Path.home() / '.local/share/blitzblickzahlen-signing'))
 parser.add_argument('--allow-new-signing-key', action='store_true', help='Explicitly allow a new signing identity; old installations must then be removed')
+parser.add_argument('--allow-new-application-id', action='store_true', help='Explicitly start a separate Android app; this is not an update to the old package')
 args = parser.parse_args()
 if not args.sdk:
     parser.error('Set ANDROID_SDK_ROOT or pass --sdk (platforms/android-35 and build-tools/35.0.0).')
@@ -37,6 +38,9 @@ if previous_release and not keystore.exists() and not args.allow_new_signing_key
     raise RuntimeError('Existing release: restore the Google Drive backup described in android/blitzblickzahlen/signing-backup.json. Do not create a replacement key for an ordinary update.')
 if previous_release and config['versionCode'] < previous_release['versionCode']:
     raise RuntimeError('Android versionCode must not decrease.')
+changed_package = bool(previous_release and config['applicationId'] != previous_release['applicationId'])
+if changed_package and not args.allow_new_application_id:
+    raise RuntimeError('Application ID differs from the published app. A separate app requires --allow-new-application-id.')
 build = ROOT / '.android-build/blitzblickzahlen'
 if build.exists():
     shutil.rmtree(build)
@@ -87,7 +91,7 @@ if not keystore.exists():
          '-alias', 'blitzblickzahlen', '-keyalg', 'RSA', '-keysize', '3072', '-validity', '10000',
          '-dname', 'CN=Blitzblickzahlen, O=Games, C=DE'], env=env)
     keystore.chmod(0o600)
-output = ROOT / 'docs/downloads' / f'blitzblickzahlen-{version}.apk'
+output = ROOT / 'docs/downloads' / f'{config.get("artifactName", "blitzblickzahlen")}-{version}.apk'
 signed_apk = build / 'signed.apk'
 run([tools / 'apksigner', 'sign', '--ks', keystore, '--ks-key-alias', 'blitzblickzahlen',
      '--ks-pass', 'env:BLITZ_KEYSTORE_PASSWORD', '--key-pass', 'env:BLITZ_KEYSTORE_PASSWORD',
@@ -118,12 +122,14 @@ output.parent.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(signed_apk, output)
 digest = hashlib.sha256(output.read_bytes()).hexdigest()
 output.with_suffix('.apk.sha256').write_text(f'{digest}  {output.name}\n')
-zip_output = output.parent / f'Blitzblickzahlen-Android-{version}.zip'
+zip_output = output.parent / f'{config.get("archiveName", "Blitzblickzahlen-Android")}-{version}.zip'
 with zipfile.ZipFile(zip_output, 'w', zipfile.ZIP_DEFLATED) as archive:
     archive.write(output, output.name)
     archive.write(output.with_suffix('.apk.sha256'), output.name + '.sha256')
     archive.write(ROOT / 'android/blitzblickzahlen/INSTALLATION.txt', 'INSTALLATION.txt')
 record = {**config, 'apk': output.relative_to(ROOT).as_posix(), 'sha256': digest,
+          'applicationIdChanged': changed_package or bool(previous_release and previous_release.get('versionName') == version and previous_release.get('applicationIdChanged')),
+          'compatiblePackageSince': version if changed_package else (previous_release or {}).get('compatiblePackageSince', version),
           'signingKeyChanged': changed_key or bool(previous_release and previous_release.get('versionName') == version and previous_release.get('signingKeyChanged')),
           'compatibleSigningSince': version if changed_key else (previous_release or {}).get('compatibleSigningSince', version),
           'zip': zip_output.relative_to(ROOT).as_posix(), 'zipSha256': hashlib.sha256(zip_output.read_bytes()).hexdigest(),

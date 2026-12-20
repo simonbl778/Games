@@ -1,4 +1,4 @@
-package de.simonbl778.blitzblickzahlen;
+package de.simonbl778.rechnenrico1;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
@@ -14,13 +14,13 @@ import java.io.FileNotFoundException;
 public final class ApkProvider extends ContentProvider {
     @Override public boolean onCreate() { return true; }
     private void check(Uri uri) {
-        if (!"/blitzblickzahlen.apk".equals(uri.getPath())) throw new IllegalArgumentException("Unknown file");
+        if (!"/rechnen-rico-1.apk".equals(uri.getPath())) throw new IllegalArgumentException("Unknown file");
     }
     @Override public String getType(Uri uri) { check(uri); return "application/vnd.android.package-archive"; }
     @Override public Cursor query(Uri uri, String[] projection, String selection, String[] args, String order) {
         check(uri);
         MatrixCursor cursor = new MatrixCursor(new String[]{OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE});
-        cursor.addRow(new Object[]{"Blitzblickzahlen.apk", new File(getContext().getApplicationInfo().sourceDir).length()});
+        cursor.addRow(new Object[]{"Rechnen-Rico-1.apk", new File(getContext().getApplicationInfo().sourceDir).length()});
         return cursor;
     }
     @Override public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {

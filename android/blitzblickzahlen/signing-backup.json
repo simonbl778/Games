@@ -1,5 +1,5 @@
 {
-  "applicationId": "de.simonbl778.blitzblickzahlen",
+  "applicationId": "de.simonbl778.rechnenrico1",
   "keyAlias": "blitzblickzahlen",
   "certificateSha256": "abba97b67832daf60701850878ec22521c817ab14fdcd72f80be5a701f9bef5c",
   "compatibleSigningSince": "1.2.1",
@@ -14,6 +14,12 @@
     "verifiedAt": "2026-11-11"
   },
   "restoreScript": "scripts/restore-apk-signing.py",
-  "restoredFiles": ["release.p12", "password.txt"],
-  "note": "This file contains only non-secret backup references and public certificate metadata. Never store the private archive, key or password in Git or the public app ZIP."
+  "restoredFiles": [
+    "release.p12",
+    "password.txt"
+  ],
+  "note": "This file contains only non-secret backup references and public certificate metadata. Never store the private archive, key or password in Git or the public app ZIP.",
+  "previousApplicationIds": [
+    "de.simonbl778.blitzblickzahlen"
+  ]
 }

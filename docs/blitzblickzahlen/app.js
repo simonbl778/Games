@@ -10,7 +10,7 @@ const win = $('win-screen');
 const frame = $('ten-frame');
 const keys = [...document.querySelectorAll('[data-answer]')];
 const audio = new GameAudio();
-const nativeApp = navigator.userAgent.includes('BlitzblickzahlenAndroid/');
+const nativeApp = /(?:RechnenRico|Blitzblickzahlen)Android\//.test(navigator.userAgent);
 const seconds = (ms) => `${(ms / 1000).toLocaleString('de-DE')} s`;
 let level = 1;
 let session = null;
@@ -267,6 +267,9 @@ $('open-blitz-button').addEventListener('click', () => {
 $('open-math-button').addEventListener('click', () => { cancelPending(); audio.stop(); maths.showSetup(); });
 $('blitz-home-button').addEventListener('click', showHome);
 window.blitzblickBack = () => {
+  for (const id of ['math-info-dialog', 'install-dialog']) {
+    if ($(id).open) { $(id).close(); return true; }
+  }
   if (!$('end-game-button').hidden) { $('end-game-button').click(); return true; }
   if (!$('home-screen').hidden) return false;
   showHome(); return true;
