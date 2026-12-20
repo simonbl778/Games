@@ -1,12 +1,12 @@
-Blitzblickzahlen 1.3.0 für Android
+Blitzblickzahlen 1.3.1 für Android
 
 1. Diese ZIP-Datei auf dem Handy entpacken.
-2. Die Datei blitzblickzahlen-1.3.0.apk öffnen.
+2. Die Datei blitzblickzahlen-1.3.1.apk öffnen.
 3. Falls Android nachfragt, der verwendeten App (z. B. Chrome, Dateien oder
    OneDrive) erlauben, Apps aus dieser Quelle zu installieren.
 4. Installieren antippen und das Symbol Blitzblickzahlen öffnen.
 
-Update: Version 1.3.0 kann über Version 1.2.1 installiert werden. Der Schlüssel
+Update: Version 1.3.1 kann über Version 1.2.1 installiert werden. Der Schlüssel
 ist derselbe; eine Deinstallation ist nicht nötig.
 Nur beim Wechsel von der alten Version 1.1.0 diese zuerst deinstallieren. Dabei
 gehen die zuletzt gewählte Stufe und Toneinstellung verloren.
@@ -28,7 +28,9 @@ Zwischen gleichen Karten liegt immer mindestens eine andere Karte.
 
 Rechnen üben: Zahlenhäuser, verliebte Zahlen, Plus, Tauschaufgaben, Ergänzen,
 Rechenmauern, Minus, Umkehraufgaben, Aufgabenfamilien oder bunt gemischt.
-Wähle Zahlen bis 5 oder 10. Verliebte Zahlen ergänzen immer bis 10.
+Alle Übungen nutzen Zahlen bis 10. Verliebte Zahlen ergänzen immer bis 10.
+Die Auswahl zeigt Aufgabenbilder. Die Ansicht bleibt innerhalb des Displays;
+auch die Punktehilfe und Rückmeldung verschieben die Tasten nicht.
 Eine Runde hat zehn Aufgaben ohne Zeitlimit und ohne Punktabzug. Nutze bei
 Bedarf die Punktehilfe. Nach Fehlern erscheint die richtige Beziehung, dann
 darfst du dieselbe Aufgabe noch einmal lösen. Am Ende gibt es eine Belohnung.

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { MathsSession, TOPICS, MATH_ROUND_LENGTH } from '../docs/blitzblickzahlen/maths.js';
 
-function fixture() {
+function fixture(saved = null) {
   let now = 0, nextId = 1;
   const scheduled = new Map(), nodes = new Map(), sounds = [], screens = [];
   class Node {
@@ -25,6 +25,8 @@ function fixture() {
     }
     dispatch(name, extra = {}) { for (const callback of this.handlers.get(name) || []) callback({ target: this, preventDefault() {}, ...extra }); }
     click() { if (!this.disabled) this.dispatch('click'); }
+    showModal() { this.open = true; }
+    close() { this.open = false; }
   }
   const html = readFileSync(new URL('../docs/blitzblickzahlen/index.html', import.meta.url), 'utf8');
   for (const [, id] of html.matchAll(/\bid="([^"]+)"/g)) nodes.set(id, new Node());
@@ -33,7 +35,7 @@ function fixture() {
   const window = new Node();
   class ObservedSession extends MathsSession { next(random = () => 0) { return super.next(random); } }
   const schedule = (callback, delay) => { const id = nextId++; scheduled.set(id, { at: now + delay, callback }); return id; };
-  const context = vm.createContext({ document, window, localStorage: { getItem: () => null, setItem() {} },
+  const context = vm.createContext({ document, window, localStorage: { getItem: () => saved === null ? null : JSON.stringify(saved), setItem() {} },
     performance: { now: () => now }, setTimeout: schedule, clearTimeout: id => scheduled.delete(id),
     requestAnimationFrame: callback => schedule(callback, 16), cancelAnimationFrame: id => scheduled.delete(id),
     TOPICS, MathsSession: ObservedSession, MATH_ROUND_LENGTH,
@@ -60,15 +62,35 @@ function fixture() {
   };
 }
 
-test('die neue Rechenauswahl begrenzt bis 5, zeigt die Null und setzt verliebte Zahlen auf 10', () => {
-  const ui = fixture(); ui.start();
-  assert.ok(ui.key(0)); assert.equal(ui.key(0).disabled, false);
-  assert.equal(ui.key(6).hidden, true); assert.equal(ui.key(10).disabled, true);
+test('alle Rechenmodi nutzen direkt bis 10; auch eine alte Auswahl bis 5 wird migriert', () => {
+  const ui = fixture({ topic: 'split', max: 5, target: 4 }); ui.start();
+  for (let value = 0; value <= 10; value += 1) { assert.equal(ui.key(value).hidden, false); assert.equal(ui.key(value).disabled, false); }
+  assert.ok(ui.controller.session.tasks.every(task => task.total === 4)); // Keep the selected roof number.
   ui.controller.showSetup(); ui.topic('bonds');
-  assert.equal(ui.get('math-range-5').disabled, true);
-  assert.equal(ui.get('math-range-10').attributes.get('aria-pressed'), 'true');
+  assert.equal(ui.get('math-options').hidden, true);
   ui.get('math-setup-form').dispatch('submit'); ui.advance(16);
   assert.equal(ui.key(10).hidden, false); assert.equal(ui.controller.session.current.total, 10);
+  ui.controller.showSetup(); ui.topic('plus'); ui.get('math-setup-form').dispatch('submit');
+  assert.ok(ui.controller.session.tasks.some(task => task.total === 10));
+  const html = readFileSync(new URL('../docs/blitzblickzahlen/index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /math-range-|range-options/);
+});
+
+test('jede Aufgabenart hat ein eigenes lokales Bild und eine vollständige zugängliche Bezeichnung', () => {
+  const ui = fixture();
+  for (const button of ui.get('math-topics').children) {
+    assert.equal(button.attributes.get('aria-label'), TOPICS.find(topic => topic.id === button.dataset.topic).title);
+    assert.equal(button.children[0].src, `./icons/activities/${button.dataset.topic}.svg`);
+    const svg = readFileSync(new URL('../docs/blitzblickzahlen/' + button.children[0].src, import.meta.url), 'utf8');
+    assert.match(svg, /<svg/); assert.doesNotMatch(svg, /https?:\/\/(?!www.w3.org)/);
+  }
+});
+
+test('Hinweise öffnen getrennt von der Auswahl und werden beim Verlassen geschlossen', () => {
+  const ui = fixture(); ui.controller.showSetup(); ui.get('math-info-button').click();
+  assert.equal(ui.get('math-info-dialog').open, true);
+  ui.get('math-info-close').click(); assert.equal(ui.get('math-info-dialog').open, false);
+  ui.get('math-info-button').click(); ui.controller.hide(); assert.equal(ui.get('math-info-dialog').open, false);
 });
 
 test('eine falsche Antwort zeigt die Korrektur und Hilfe, dann bleibt dieselbe Aufgabe zum erneuten Lösen', () => {
@@ -78,11 +100,14 @@ test('eine falsche Antwort zeigt die Korrektur und Hilfe, dann bleibt dieselbe A
   assert.equal(session.errors, 1); assert.equal(session.solved, 0);
   assert.ok(ui.get('math-feedback-copy').textContent.includes(task.solution));
   assert.equal(ui.get('math-feedback-icon').textContent, '👎'); assert.deepEqual(ui.sounds, ['wrong']);
+  assert.equal(ui.get('math-task').hidden, true); assert.equal(ui.get('math-help').hidden, true);
   ui.advance(2000);
   assert.equal(session.current.id, task.id); assert.equal(ui.get('math-help').hidden, false);
+  assert.equal(ui.get('math-task').hidden, false); assert.equal(ui.get('math-board').classList.contains('has-help'), true);
   ui.correct(); assert.equal(session.solved, 1); assert.equal(session.firstTry, 0);
   ui.advance(766); assert.notEqual(session.current.id, task.id);
   assert.equal(ui.get('math-help').hidden, true); assert.equal(ui.get('math-feedback').hidden, true);
+  assert.equal(ui.get('math-board').classList.contains('has-help'), false);
 });
 
 test('zehn gelöste Aufgaben führen genau einmal zur Belohnung und eine neue Runde verwirft die alten Lerndaten', () => {

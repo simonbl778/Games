@@ -33,4 +33,10 @@ test('die vollständige Rechen-App samt Modulabhängigkeiten wird für den Offli
   }
   const html = readFileSync(new URL('../docs/blitzblickzahlen/index.html', import.meta.url), 'utf8');
   for (const [, path] of html.matchAll(/(?:src|href)="(\.\/(?:[^"/]+\.(?:css|js|webmanifest)|icons\/[^" ]+))"/g)) assert.ok(saved.has(new URL(path, scope).href), path);
+  for (const topic of ['split','bonds','plus','swap','fill','wall','minus','inverse','family','mix']) {
+    const path = `icons/activities/${topic}.svg`;
+    let response;
+    handlers.get('fetch')({request:new Request(scope + path),respondWith(promise){response=promise;}});
+    assert.deepEqual(await response,{offline:path});
+  }
 });

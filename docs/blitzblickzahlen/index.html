@@ -33,63 +33,55 @@
           <h1 id="home-title" tabindex="-1">Mit Zahlen<br><span>wachsen.</span></h1>
           <p class="intro">Was möchtest du heute üben?</p>
           <button id="open-blitz-button" type="button" class="mode-card">
-            <span class="mode-symbol" aria-hidden="true">ϟ</span><span><strong>Blitzblick</strong><small>Punkte auf einen Blick erkennen</small></span>
+            <img class="mode-picture" src="./icons/activities/blitz.svg" alt="" aria-hidden="true"><span><strong>Blitzblick</strong><small>Punkte auf einen Blick erkennen</small></span>
           </button>
           <button id="open-math-button" type="button" class="mode-card math-mode-card">
-            <span class="mode-symbol" aria-hidden="true">+ −</span><span><strong>Rechnen üben</strong><small>Zerlegen, Plus und Minus bis 10</small></span>
+            <img class="mode-picture" src="./icons/activities/mix.svg" alt="" aria-hidden="true"><span><strong>Rechnen üben</strong><small>Zerlegen, Plus und Minus bis 10</small></span>
           </button>
           <p class="home-note">Für die erste Klasse · Auch ohne Internet</p>
         </section>
 
         <section id="setup-screen" class="setup-screen" aria-labelledby="welcome-title" hidden>
-          <button id="blitz-home-button" class="text-button" type="button">Zur Spielauswahl</button>
-          <div class="welcome-copy">
-            <p class="eyebrow"><span></span> Kleine Punkte. Großer Blick.</p>
-            <h1 id="welcome-title">Ein Blick.<br><span>Wie viele sind’s?</span></h1>
-            <p class="intro">Schau dir die Punkte kurz an.<br>Tippe auf die Zahl, sobald du sie erkennst.</p>
-            <div class="preview" aria-hidden="true"><span class="mini-frame"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="preview-arrow">→</span><span class="preview-number">7</span><span class="preview-smile">☺</span></div>
-          </div>
+          <div class="screen-heading"><button id="blitz-home-button" class="icon-button" type="button" aria-label="Zur Spielauswahl"><img src="./icons/activities/home.svg" alt=""></button><h1 id="welcome-title">Blitzblick</h1></div>
+          <p class="intro">Kurz schauen. Wie viele Punkte siehst du?</p>
           <form id="setup-form" class="setup-card">
             <fieldset>
               <legend>Wie schnell schaust du?</legend>
-              <p class="field-help" id="level-help">Stufe 1: ganz leicht · Stufe 10: ganz schwer</p>
+              <p class="field-help" id="level-help">1: ganz leicht · 10: ganz schnell</p>
               <div id="level-options" class="number-options" aria-describedby="level-help"></div>
               <p class="selection-summary" id="selection-summary" aria-live="polite"></p>
             </fieldset>
             <button class="start-button" type="submit">Los geht’s</button>
-            <p class="goal-note"><span aria-hidden="true">✦</span> Dein Ziel: 40 Punkte. Richtig +1 · Fehler −5.</p>
+            <p class="goal-note">40 Punkte · Richtig +1 · Fehler −5</p>
           </form>
-          <p class="learning-note">Was noch knifflig ist, übst du etwas öfter.<br>Am schönsten im Hochformat.<br><a id="apk-zip-download" href="https://raw.githubusercontent.com/simonbl778/Games/refs/heads/main/docs/downloads/Blitzblickzahlen-Android-1.3.0.zip" download="Blitzblickzahlen-Android-1.3.0.zip">APK als ZIP zum Weitergeben</a></p>
+          <p class="learning-note"><a id="apk-zip-download" href="https://raw.githubusercontent.com/simonbl778/Games/refs/heads/main/docs/downloads/Blitzblickzahlen-Android-1.3.1.zip" download="Blitzblickzahlen-Android-1.3.1.zip">APK als ZIP zum Weitergeben</a></p>
         </section>
 
         <section id="math-setup-screen" class="math-setup-screen" aria-labelledby="math-welcome-title" hidden>
-          <button id="math-home-button" class="text-button" type="button">Zur Spielauswahl</button>
-          <p class="eyebrow">Schritt für Schritt bis 10</p>
-          <h1 id="math-welcome-title" tabindex="-1">Heute wird<br><span>gerechnet.</span></h1>
+          <div class="screen-heading"><button id="math-home-button" class="icon-button" type="button" aria-label="Zur Spielauswahl"><img src="./icons/activities/home.svg" alt=""></button><h1 id="math-welcome-title" tabindex="-1">Rechnen bis 10</h1><button id="math-info-button" class="icon-button" type="button" aria-label="Hinweise für die Begleitung">ⓘ</button></div>
           <form id="math-setup-form">
-            <fieldset><legend>Was möchtest du üben?</legend><div id="math-topics" class="math-topics"></div></fieldset>
-            <div class="math-options">
-              <fieldset><legend>Zahlenraum</legend><div class="range-options">
-                <button id="math-range-5" type="button" aria-pressed="true">Bis 5</button><button id="math-range-10" type="button" aria-pressed="false">Bis 10</button>
-              </div></fieldset>
-              <label id="math-target-label" for="math-target">Zahl im Dach<select id="math-target"><option value="">Gemischt</option></select></label>
+            <fieldset class="math-topics-field"><legend>Wähle deine Übung</legend><div id="math-topics" class="math-topics"></div></fieldset>
+            <div id="math-options" class="math-options">
+              <label id="math-target-label" for="math-target">Zahl im Dach</label><select id="math-target"><option value="">Gemischt</option></select>
             </div>
-            <p id="math-selection-summary" class="math-selection-summary" aria-live="polite"></p>
+            <p id="math-selection-summary" class="sr-only" aria-live="polite"></p>
             <button class="start-button" type="submit">Rechnen starten</button>
-            <p class="math-rule">10 Aufgaben, ganz ohne Zeitdruck.<br>Du darfst die Punktehilfe nutzen und noch einmal probieren.</p>
+            <p class="math-rule">10 Aufgaben · Ohne Zeitdruck</p>
           </form>
-          <details class="math-parent-note"><summary>Für die Begleitung</summary><p>Die Themen orientieren sich an eurem fotografierten Inhaltsverzeichnis von „Rechnen mit Rico Schnabel 1“. Die Aufgaben werden neu erzeugt. Starte mit Zahlenhäusern bis 5, dann bis 10. Übt die 10er-Paare und danach Plus, Ergänzen und Minus.</p><p>Knifflige und langsam gelöste Aufgaben werden in dieser Runde etwas häufiger angeboten. Pausen zählen nicht mit. Die Zeiten bleiben im Hintergrund und werden nicht gespeichert.</p><p>Rechendreiecke, Rechenräder und Tabellen sind für eine spätere Erweiterung vorgesehen.</p></details>
+          <dialog id="math-info-dialog" aria-labelledby="math-info-title"><button id="math-info-close" class="dialog-close" type="button" aria-label="Hinweise schließen">×</button><h2 id="math-info-title">Für die Begleitung</h2><p>Die Themen orientieren sich am fotografierten Inhaltsverzeichnis von „Rechnen mit Rico Schnabel 1“. Die Aufgaben werden neu erzeugt und nutzen Zahlen bis 10.</p><p>Die Bilder zeigen die Aufgabenart. Beim Zahlenhaus kann eine feste Dachzahl ausgewählt werden. Die Punktehilfe lässt sich während jeder Aufgabe einblenden. Nach einem Fehler darf das Kind noch einmal probieren.</p><p>Knifflige und langsam gelöste Aufgaben erscheinen in dieser Runde etwas häufiger. Pausen zählen nicht mit. Die Zeiten bleiben im Hintergrund und werden nicht gespeichert.</p><p>Rechendreiecke, Rechenräder und Tabellen sind für eine spätere Erweiterung vorgesehen.</p></dialog>
         </section>
 
         <section id="math-game-screen" class="math-game-screen" aria-labelledby="math-question-title" hidden>
           <div class="progress-area"><div class="progress-copy"><span id="math-topic-badge"></span><span><strong id="math-solved-count">0</strong> / 10 Aufgaben</span></div><div id="math-progress" class="progress-track" role="progressbar" aria-label="Gelöste Aufgaben" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span id="math-progress-fill"></span></div></div>
           <div class="math-task-area" id="math-task-area">
             <h2 id="math-question-title" tabindex="-1">Welche Zahl fehlt?</h2>
-            <div id="math-task" class="math-task"></div>
-            <div id="math-feedback" class="math-feedback" role="status" aria-live="polite" hidden><span id="math-feedback-icon" aria-hidden="true"></span><span id="math-feedback-copy"></span></div>
-            <button id="math-help-button" class="soft-button" type="button" aria-expanded="false" aria-controls="math-help">Punktehilfe zeigen</button>
-            <div id="math-help" class="math-help" hidden><p id="math-help-copy"></p><div id="math-help-frame" class="math-help-frame"></div></div>
-            <div id="math-pause" class="math-pause" hidden><p>Kleine Pause</p><button id="math-resume-button" class="start-button" type="button">Weiter geht’s</button></div>
+            <div id="math-board" class="math-board">
+              <div id="math-task" class="math-task"></div>
+              <div id="math-feedback" class="math-feedback" role="status" aria-live="polite" hidden><span id="math-feedback-icon" aria-hidden="true"></span><span id="math-feedback-copy"></span></div>
+              <div id="math-help" class="math-help" hidden><p id="math-help-copy" class="sr-only"></p><div id="math-help-frame" class="math-help-frame" aria-describedby="math-help-copy"></div></div>
+              <div id="math-pause" class="math-pause" hidden><p>Kleine Pause</p><button id="math-resume-button" class="start-button" type="button">Weiter geht’s</button></div>
+            </div>
+            <button id="math-help-button" class="soft-button" type="button" aria-expanded="false" aria-controls="math-help"><img src="./icons/activities/blitz.svg" alt="" aria-hidden="true"><span id="math-help-label">Punktehilfe</span></button>
           </div>
           <div class="math-answer-area"><p id="math-keypad-hint" class="keypad-hint">Tippe auf die fehlende Zahl.</p><div id="math-keypad" class="keypad" role="group" aria-label="Fehlende Zahl von 0 bis 10"></div></div>
           <div class="game-footer"><button id="math-sound-button" class="text-button" type="button" aria-pressed="true">♪ Ton an</button><span>In deinem Tempo</span></div>
@@ -97,7 +89,7 @@
 
         <section id="math-win-screen" class="win-screen" aria-labelledby="math-win-title" hidden>
           <div id="math-confetti" class="confetti" aria-hidden="true"></div><div class="trophy" aria-hidden="true">🌟</div>
-          <p class="eyebrow">Prima geübt!</p><h1 id="math-win-title" tabindex="-1">Das hast du<br><span>toll gemacht!</span></h1>
+          <p class="eyebrow">Prima geübt!</p><h1 id="math-win-title" tabindex="-1">Toll <span>gemacht!</span></h1>
           <p class="win-achievement">10 Aufgaben geschafft!</p><p id="math-win-summary" class="win-summary"></p>
           <button id="math-replay-button" class="start-button" type="button">Noch eine Runde</button><button id="math-choose-button" class="text-button" type="button">Andere Aufgaben wählen</button><button id="math-win-home-button" class="text-button" type="button">Zur Spielauswahl</button>
         </section>
@@ -141,7 +133,7 @@
           <button id="choose-level-button" class="text-button" type="button">Andere Stufe wählen</button>
         </section>
       </main>
-      <footer class="app-footer" id="app-footer"><span id="offline-status" role="status" aria-live="polite"></span><div class="install-actions"><button id="install-button" type="button" class="text-button">Aufs Handy</button><a id="apk-download" class="text-button" href="https://github.com/simonbl778/Games/raw/refs/heads/main/docs/downloads/blitzblickzahlen-1.3.0.apk" download="Blitzblickzahlen-1.3.0.apk">APK herunterladen</a><button id="share-app-button" type="button" class="text-button" hidden>App teilen</button></div></footer>
+      <footer class="app-footer" id="app-footer"><span id="offline-status" role="status" aria-live="polite"></span><div class="install-actions"><button id="install-button" type="button" class="text-button">Aufs Handy</button><a id="apk-download" class="text-button" href="https://github.com/simonbl778/Games/raw/refs/heads/main/docs/downloads/blitzblickzahlen-1.3.1.apk" download="Blitzblickzahlen-1.3.1.apk">APK herunterladen</a><button id="share-app-button" type="button" class="text-button" hidden>App teilen</button></div></footer>
       <div id="update-notice" class="update-notice" role="status" hidden><span>Eine neue Version ist bereit.</span><button id="update-button" type="button">Jetzt laden</button></div>
       <dialog id="install-dialog" aria-labelledby="install-title">
         <button class="dialog-close" id="close-install" aria-label="Schließen" type="button">×</button>

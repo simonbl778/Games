@@ -7,12 +7,13 @@ export function createMathsController({ audio, onScreen, onHome, onToggleSound }
     if (text !== undefined) element.textContent = String(text);
     return element;
   };
-  let settings = { topic: 'split', max: 5, target: null };
+  let settings = { topic: 'split', target: null };
   try {
     const saved = JSON.parse(localStorage.getItem('blitzblickzahlen.mathSettings'));
-    if (saved && TOPICS.some(topic => topic.id === saved.topic) && [5, 10].includes(saved.max)) {
-      settings = { topic: saved.topic, max: saved.topic === 'bonds' ? 10 : saved.max, target: saved.target };
-      if (settings.topic !== 'split' || !Number.isInteger(settings.target) || settings.target < 3 || settings.target > settings.max) settings.target = null;
+    if (saved && TOPICS.some(topic => topic.id === saved.topic)) {
+      // Older versions saved max=5. The visible game now always uses 0–10.
+      settings = { topic: saved.topic, target: saved.target };
+      if (settings.topic !== 'split' || !Number.isInteger(settings.target) || settings.target < 3 || settings.target > 10) settings.target = null;
     }
   } catch { /* Settings are optional; session data is never persisted. */ }
   let session = null, phase = 'setup', timer, animation, startedAt = null, elapsed = 0, resumeAction;
@@ -21,16 +22,18 @@ export function createMathsController({ audio, onScreen, onHome, onToggleSound }
   const stopClock = () => { if (startedAt !== null) { elapsed += Math.max(0, performance.now() - startedAt); startedAt = null; } };
   const startClock = () => { if (startedAt === null) startedAt = performance.now(); };
   const enableKeys = enabled => {
-    for (const key of keys) { key.disabled = !enabled || Number(key.dataset.mathAnswer) > settings.max; key.hidden = Number(key.dataset.mathAnswer) > settings.max; }
+    for (const key of keys) key.disabled = !enabled;
   };
   const topicTitle = id => TOPICS.find(topic => topic.id === id).title;
 
   for (const topic of TOPICS) {
     const button = node('button', 'math-topic-option'); button.type = 'button'; button.dataset.topic = topic.id;
-    button.append(node('strong', '', topic.title), node('small', '', topic.example));
+    button.setAttribute('aria-label', topic.title);
+    const picture = node('img', 'topic-picture'); picture.src = `./icons/activities/${topic.id}.svg`; picture.alt = ''; picture.setAttribute('aria-hidden', 'true');
+    const shortNames = { split: 'Häuser', bonds: '10er-Paare', plus: 'Plus', swap: 'Tauschen', fill: 'Ergänzen', wall: 'Mauern', minus: 'Minus', inverse: 'Umkehren', family: 'Familien', mix: 'Gemischt' };
+    button.append(picture, node('strong', '', shortNames[topic.id]));
     button.addEventListener('click', () => {
       settings.topic = topic.id; settings.target = null;
-      if (topic.id === 'bonds') settings.max = 10;
       updateSelection();
     });
     $('math-topics').append(button);
@@ -45,28 +48,18 @@ export function createMathsController({ audio, onScreen, onHome, onToggleSound }
   function updateSelection() {
     for (const button of $('math-topics').children) {
       button.setAttribute('aria-pressed', String(button.dataset.topic === settings.topic));
-      const smallerExamples = { fill: '2 + ? = 5', minus: '5 − 2 = ?' };
-      button.children[1].textContent = settings.max === 5 && smallerExamples[button.dataset.topic] || TOPICS.find(topic => topic.id === button.dataset.topic).example;
     }
-    for (const max of [5, 10]) $('math-range-' + max).setAttribute('aria-pressed', String(settings.max === max));
-    $('math-range-5').disabled = settings.topic === 'bonds';
-    $('math-target-label').hidden = settings.topic !== 'split';
+    $('math-options').hidden = settings.topic !== 'split';
     const select = $('math-target'); select.replaceChildren();
     const all = node('option', '', 'Gemischt'); all.value = ''; select.append(all);
-    for (let value = 3; value <= settings.max; value += 1) {
+    for (let value = 3; value <= 10; value += 1) {
       const option = node('option', '', value); option.value = String(value); select.append(option);
     }
     select.value = settings.target === null ? '' : String(settings.target);
     const topic = TOPICS.find(item => item.id === settings.topic);
-    $('math-selection-summary').textContent = settings.topic === 'bonds' ? topic.description : `${topic.description} Zahlen bis ${settings.max}.`;
+    $('math-selection-summary').textContent = topic.description;
   }
   updateSelection();
-  for (const max of [5, 10]) $('math-range-' + max).addEventListener('click', () => {
-    if (settings.topic === 'bonds' && max === 5) return;
-    settings.max = max;
-    if (settings.target > max) settings.target = null;
-    updateSelection();
-  });
   $('math-target').addEventListener('change', () => { settings.target = $('math-target').value === '' ? null : Number($('math-target').value); });
 
   function expression(parts, className = '') {
@@ -82,7 +75,7 @@ export function createMathsController({ audio, onScreen, onHome, onToggleSound }
   function renderTask() {
     const task = session.current;
     const container = $('math-task'); container.replaceChildren();
-    $('math-topic-badge').textContent = `${topicTitle(task.topic)} · bis ${settings.max}`;
+    $('math-topic-badge').textContent = topicTitle(task.topic);
     $('math-question-title').textContent = task.topic === 'wall' ? 'Welche Zahl fehlt im Stein?' : task.topic === 'split' ? 'Welche Zahl fehlt im Haus?' : 'Welche Zahl fehlt?';
     if (task.topic === 'split') {
       const house = node('div', 'number-house');
@@ -126,10 +119,11 @@ export function createMathsController({ audio, onScreen, onHome, onToggleSound }
     dots.setAttribute('role', 'img');
     dots.setAttribute('aria-label', subtract ? `${task.total} Punkte, davon ${removed} durchgestrichen.` : `${task.a} schwarze und ${task.b} goldene Punkte, von oben links zeilenweise gefüllt.`);
     $('math-help').hidden = false; $('math-help-button').setAttribute('aria-expanded', 'true');
-    $('math-help-button').textContent = 'Punktehilfe ausblenden';
+    $('math-board').classList.add('has-help');
+    $('math-help-label').textContent = 'Hilfe ausblenden';
   }
   function resetHelp() {
-    $('math-help').hidden = true; $('math-help-button').setAttribute('aria-expanded', 'false'); $('math-help-button').textContent = 'Punktehilfe zeigen';
+    $('math-help').hidden = true; $('math-board').classList.remove('has-help'); $('math-help-button').setAttribute('aria-expanded', 'false'); $('math-help-label').textContent = 'Punktehilfe';
   }
   $('math-help-button').addEventListener('click', () => {
     if (phase !== 'question') return;
@@ -157,7 +151,7 @@ export function createMathsController({ audio, onScreen, onHome, onToggleSound }
   }
   function start() {
     cancel(); audio.stop(); audio.unlock();
-    session = new MathsSession(settings); phase = 'question';
+    session = new MathsSession({ ...settings, max: 10 }); phase = 'question';
     $('math-setup-screen').hidden = true; $('math-game-screen').hidden = false; $('math-win-screen').hidden = true;
     $('math-confetti').replaceChildren(); onScreen({ playing: true });
     updateSound(); updateProgress(); next();
@@ -173,9 +167,10 @@ export function createMathsController({ audio, onScreen, onHome, onToggleSound }
     stopClock(); cancel(); enableKeys(false);
     const result = session.answer(value, { responseMs: elapsed });
     phase = result.correct ? 'correct' : 'incorrect'; updateProgress();
+    $('math-task').hidden = true; $('math-help').hidden = true; $('math-board').classList.remove('has-help');
     $('math-feedback').hidden = false; $('math-task-area').className = `math-task-area ${phase}`;
     $('math-feedback-icon').textContent = result.correct ? '☺' : '👎';
-    $('math-feedback-copy').textContent = result.correct ? 'Richtig! Prima gerechnet.' : `Schau: ${result.solution}. Probiere es gleich noch einmal.`;
+    $('math-feedback-copy').textContent = result.correct ? 'Prima gerechnet!' : `Schau: ${result.solution}`;
     $('math-keypad-hint').textContent = result.correct ? 'Die nächste Aufgabe kommt gleich.' : 'Wir üben gemeinsam weiter.';
     audio.play(result.correct ? 'correct' : 'wrong');
     timer = setTimeout(result.correct ? (result.finished ? celebrate : next) : () => ask({ retry: true }), result.correct ? 750 : 2000);
@@ -183,13 +178,13 @@ export function createMathsController({ audio, onScreen, onHome, onToggleSound }
   document.addEventListener('keydown', event => {
     if (phase !== 'question' || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
     const value = /^[0-9]$/.test(event.key) ? Number(event.key) : null;
-    if (value !== null && value <= settings.max) { event.preventDefault(); answer(value); }
+    if (value !== null) { event.preventDefault(); answer(value); }
   });
 
   function celebrate() {
     cancel(); stopClock(); phase = 'win';
     $('math-game-screen').hidden = true; $('math-win-screen').hidden = false; onScreen({ playing: false });
-    $('math-win-summary').textContent = `${topicTitle(settings.topic)} · Zahlen bis ${settings.max}. ${session.firstTry} von ${MATH_ROUND_LENGTH} gleich beim ersten Versuch gelöst. Jede Übung macht dich sicherer!`;
+    $('math-win-summary').textContent = `${topicTitle(settings.topic)} · ${session.firstTry} gleich beim ersten Versuch.`;
     const confetti = $('math-confetti'); confetti.replaceChildren();
     for (let index = 0; index < 28; index += 1) {
       const piece = node('i'); piece.style.setProperty('--x', `${index * 37 % 100}%`);
@@ -202,6 +197,7 @@ export function createMathsController({ audio, onScreen, onHome, onToggleSound }
     cancel(); stopClock(); phase = 'setup'; session = null; resumeAction = null; enableKeys(false); audio.stop();
     for (const id of ['math-setup-screen', 'math-game-screen', 'math-win-screen']) $(id).hidden = true;
     $('math-confetti').replaceChildren();
+    if ($('math-info-dialog').open) $('math-info-dialog').close();
   }
   function showSetup() {
     hide(); $('math-setup-screen').hidden = false; onScreen({ playing: false });
@@ -213,6 +209,7 @@ export function createMathsController({ audio, onScreen, onHome, onToggleSound }
     resumeAction = previous === 'correct' ? (session.finished ? celebrate : next) : () => ask({ retry: previous === 'incorrect' || session.roundErrors > 0, restoreHelp: showingHelp });
     phase = 'paused'; enableKeys(false);
     $('math-task').hidden = true; $('math-help-button').hidden = true; $('math-help').hidden = true; $('math-feedback').hidden = true;
+    $('math-board').classList.remove('has-help');
     $('math-question-title').textContent = 'Wir warten auf dich.'; $('math-pause').hidden = false;
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
@@ -226,5 +223,7 @@ export function createMathsController({ audio, onScreen, onHome, onToggleSound }
   $('math-replay-button').addEventListener('click', start);
   $('math-choose-button').addEventListener('click', showSetup);
   $('math-home-button').addEventListener('click', onHome); $('math-win-home-button').addEventListener('click', onHome);
+  $('math-info-button').addEventListener('click', () => $('math-info-dialog').showModal());
+  $('math-info-close').addEventListener('click', () => $('math-info-dialog').close());
   return { showSetup, hide, updateSound, get session() { return session; } };
 }

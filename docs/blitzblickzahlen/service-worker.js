@@ -1,11 +1,15 @@
 /* Increase VERSION whenever any shipped game file changes. */
-const VERSION = '1.3.0';
+const VERSION = '1.3.1';
 const CACHE_PREFIX = `blitzblickzahlen:${self.registration.scope}:`;
 const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 const ASSETS = [
   './', './index.html', './styles.css', './maths.css', './app.js', './game.js', './audio.js', './maths.js', './maths-ui.js',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',
-  './icons/icon-512.png', './icons/maskable-512.png'
+  './icons/icon-512.png', './icons/maskable-512.png',
+  './icons/activities/home.svg', './icons/activities/blitz.svg',
+  './icons/activities/split.svg', './icons/activities/bonds.svg', './icons/activities/plus.svg',
+  './icons/activities/swap.svg', './icons/activities/fill.svg', './icons/activities/wall.svg',
+  './icons/activities/minus.svg', './icons/activities/inverse.svg', './icons/activities/family.svg', './icons/activities/mix.svg'
 ];
 const absolute = (path) => new URL(path, self.registration.scope).href;
 const expectedUrls = new Set(ASSETS.map(absolute));
