@@ -16,6 +16,7 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -56,12 +57,18 @@ public final class MainActivity extends Activity {
         settings.setBlockNetworkLoads(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setSupportMultipleWindows(false);
+        // The local reward is only started by the game's explicit milestone action.
+        settings.setMediaPlaybackRequiresUserGesture(false);
         CookieManager.getInstance().setAcceptCookie(false);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, false);
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return assetResponse(request.getUrl(), request.getMethod());
+                String range = null;
+                for (Map.Entry<String, String> header : request.getRequestHeaders().entrySet()) {
+                    if ("Range".equalsIgnoreCase(header.getKey())) range = header.getValue();
+                }
+                return assetResponse(request.getUrl(), request.getMethod(), range);
             }
 
             @Override
@@ -101,7 +108,7 @@ public final class MainActivity extends Activity {
             && !path.contains("..") && !path.contains("\\");
     }
 
-    private WebResourceResponse assetResponse(Uri uri, String method) {
+    private WebResourceResponse assetResponse(Uri uri, String method, String range) {
         if (!isLocal(uri) || !"GET".equals(method)) return errorResponse(403, "Forbidden");
         String path = uri.getPath().substring(1);
         if (path.endsWith("/")) path += "index.html";
@@ -111,6 +118,25 @@ public final class MainActivity extends Activity {
             Map<String, String> headers = new HashMap<>();
             headers.put("Cache-Control", "no-store");
             headers.put("X-Content-Type-Options", "nosniff");
+            if (mime.startsWith("video/")) {
+                byte[] data;
+                try (InputStream input = stream; ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                    byte[] buffer = new byte[8192];
+                    int read;
+                    while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
+                    data = output.toByteArray();
+                }
+                MediaRange part = MediaRange.parse(range, data.length);
+                headers.put("Accept-Ranges", "bytes");
+                if (part == null) {
+                    headers.put("Content-Range", "bytes */" + data.length);
+                    return new WebResourceResponse(mime, null, 416, "Range Not Satisfiable", headers, new ByteArrayInputStream(new byte[0]));
+                }
+                headers.put("Content-Length", String.valueOf(part.end - part.start + 1));
+                if (range != null) headers.put("Content-Range", "bytes " + part.start + "-" + part.end + "/" + data.length);
+                return new WebResourceResponse(mime, null, range == null ? 200 : 206, range == null ? "OK" : "Partial Content", headers,
+                    new ByteArrayInputStream(data, part.start, part.end - part.start + 1));
+            }
             String encoding = mime.startsWith("font/") || (mime.startsWith("image/") && !mime.endsWith("svg+xml")) ? null : "UTF-8";
             return new WebResourceResponse(mime, encoding, 200, "OK", headers, stream);
         } catch (IOException missing) {
@@ -129,6 +155,7 @@ public final class MainActivity extends Activity {
         if (path.endsWith(".css")) return "text/css";
         if (path.endsWith(".svg")) return "image/svg+xml";
         if (path.endsWith(".png")) return "image/png";
+        if (path.endsWith(".mp4")) return "video/mp4";
         if (path.endsWith(".ttf")) return "font/ttf";
         if (path.endsWith(".webmanifest")) return "application/manifest+json";
         return "application/octet-stream";

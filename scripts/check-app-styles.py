@@ -127,6 +127,14 @@ process.stdout.write(JSON.stringify(outputs));
                     if key in style:style[key]=resolve(style[key])
                 computed[element]=style
             prefix=(case['model'],case['colors'],width,height)
+            reward_video=root.xpath('//*[@id="reward-video"]')[0]
+            assert computed[reward_video]['width']=='100%' and computed[reward_video]['object-fit']=='contain',(prefix,'reward clip must fit without stretching')
+            assert reward_video.get('playsinline') is not None and reward_video.get('src')=='./media/six-seven.mp4',(prefix,'local inline video')
+            reward_dialog=root.xpath('//*[@id="reward-dialog"]')[0]
+            assert computed[reward_dialog]['overflow']=='auto' and computed[reward_dialog]['max-height']=='calc(100% - 24px)',(prefix,'reward must fit phone height')
+            for control in ['play-reward','close-reward']:
+                button=root.xpath('//*[@id="'+control+'"]')[0]
+                assert computed[button]['min-height']=='44px' and computed[button]['font-size']=='.875rem',(prefix,'readable reward controls')
             word_count=root.xpath('//*[@id="word-count-summary"]')[0]
             catalog_list=root.xpath('//*[@id="word-list"]')[0]
             catalog_summary=root.xpath('//*[@id="word-list-details"]/summary')[0]

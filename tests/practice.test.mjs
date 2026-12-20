@@ -15,6 +15,18 @@ test('erst Weiter zählt tatsächliche Silben: drei und zwei ergeben fünf',()=>
 test('Minuten und Sekunden ohne Rundungsfehler oder Stundenbegrenzung',()=>{
  for(const [ms,text] of [[0,'00:00'],[999,'00:00'],[59000,'00:59'],[60000,'01:00'],[3600000,'60:00']])assert.equal(formatPracticeTime(ms),text);
 });
+test('Videobelohnungen zaehlen Ketten statt Silben; Video- und Hintergrundzeit sind ausgeschlossen',()=>{
+ let time=0;const session=new PracticeSession(()=>time);session.start();
+ for(let i=0;i<99;i++){session.beginTask();time+=2000;session.complete(3);}
+ assert.equal(session.count,297);assert.equal(session.completedChains,99);
+ time+=2000;session.complete(2);assert.equal(session.completedChains,100);assert.equal(session.count,299);
+ const before=session.snapshot();session.pause();time+=5000;session.complete(4);
+ assert.equal(session.completedChains,100);assert.deepEqual(session.snapshot(),before);
+ session.resume();session.pause();time+=60000;session.resume();session.beginTask();time+=2000;session.complete(1);
+ assert.equal(session.completedChains,101);assert.equal(session.count,300);assert.equal(session.snapshot().elapsedMs,202000);
+ assert.equal(session.snapshot().syllablesPerMinute,12*60000/10000);
+ session.start();assert.equal(session.completedChains,0);
+});
 test('Kapitel folgen der Tabelle und enthalten nur bereits eingeführte Bausteine',()=>{
  assert.equal(LEVELS.length,41);assert.deepEqual(getLevel('a01').syllables,['mu','u']);
  for(const s of ['mu','mi','mo','ma','me','em'])assert.ok(getLevel('a05').syllables.includes(s));

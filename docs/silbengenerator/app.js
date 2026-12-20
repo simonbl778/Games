@@ -8,6 +8,7 @@ import { normalizeReadingFont, readingHeightFactor, ensureReadingFont } from './
 import { LEVELS, getLevel, readSelection, saveSelection } from './curriculum.js';
 import { PracticeSession, formatPracticeTime, formatReadingSpeed } from './practice.js';
 import { RewardAudio } from './audio.js';
+import { VideoReward } from './video-reward.js';
 
 const $ = (id) => document.getElementById(id);
 const setup = $('setup-screen');
@@ -33,6 +34,8 @@ try { storage = window.localStorage; } catch { /* Optional. */ }
 let selection = readSelection(storage);
 const session = new PracticeSession();
 const reward = new RewardAudio();
+let videoRewardEnabled=true;
+const videoReward=new VideoReward({dialog:$('reward-dialog'),video:$('reward-video'),title:$('reward-title'),status:$('reward-status'),playButton:$('play-reward'),closeButton:$('close-reward'),onFinish:continueReading});
 const levelSelect = $('level-select');
 let clockInterval = null;
 let lastAdvance = -Infinity;
@@ -220,6 +223,8 @@ form.addEventListener('submit', async (event) => {
   updateSelection();
   if ($('start-button').disabled) return;
   reward.enabled = $('reward-sound').checked;
+  videoRewardEnabled=$('reward-video-enabled').checked;
+  videoReward.cancel();
   reward.unlock();
   starting = true;
   const inputs = [...form.querySelectorAll('input, select, button')];
@@ -265,18 +270,32 @@ function updatePracticeHud() {
   for (const [id, value] of Object.entries(values)) if ($(id).textContent !== value) $(id).textContent = value;
 }
 chainButton.addEventListener('click', () => {
-  if (game.hidden || document.hidden || performance.now() - lastAdvance < 220) return;
+  if (game.hidden || document.hidden || videoReward.active || performance.now() - lastAdvance < 220) return;
   lastAdvance = performance.now();
-  session.complete(currentChain.count); reward.play(); showNextChain(); updatePracticeHud();
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { session.pause(); reward.stop(); } else if (!game.hidden) session.resume();
+  session.complete(currentChain.count);
+  if(videoRewardEnabled&&session.completedChains%100===0){
+    session.pause();reward.stop();
+    if(!videoReward.show(session.completedChains,{muted:!reward.enabled}))continueReading();
+  }else{reward.play();showNextChain();}
   updatePracticeHud();
 });
-window.addEventListener('pagehide', () => { session.pause(); reward.stop(); });
-window.addEventListener('pageshow', () => { if (!game.hidden && !document.hidden) session.resume(); });
+function continueReading(){
+  if(game.hidden||!session.active)return;
+  showNextChain();
+  if(!document.hidden)session.resume();
+  lastAdvance=performance.now();
+  updatePracticeHud();chainButton.focus({preventScroll:true});
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { session.pause(); reward.stop();videoReward.suspend(); }
+  else if (!game.hidden) {if(videoReward.active)videoReward.resume();else session.resume();}
+  updatePracticeHud();
+});
+window.addEventListener('pagehide', () => { session.pause(); reward.stop();videoReward.suspend(); });
+window.addEventListener('pageshow', () => { if (!game.hidden && !document.hidden) {if(videoReward.active)videoReward.resume();else session.resume();} });
 $('settings-button').addEventListener('click', () => {
   session.stop(); reward.stop(); clearInterval(clockInterval); clockInterval = null;
+  videoReward.cancel();
   $('practice-count').hidden = true; $('practice-clock').hidden = true;
   game.hidden = true;
   setup.hidden = false;
