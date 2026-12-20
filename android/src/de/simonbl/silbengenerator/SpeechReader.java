@@ -34,6 +34,7 @@ final class SpeechReader {
     private Task current;
     private Task permissionTask;
     private boolean permissionInFlight;
+    private boolean permissionRequestRejected;
     private boolean resumed;
     private boolean destroyed;
 
@@ -77,7 +78,12 @@ final class SpeechReader {
             return;
         }
         if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            permissionRequestRejected = false;
             prepare(task);
+            return;
+        }
+        if (permissionRequestRejected) {
+            error(task, "permission-denied", false);
             return;
         }
         // Only start(), invoked by the user's optional control, can request access.
@@ -90,6 +96,7 @@ final class SpeechReader {
         } catch (RuntimeException unavailablePermissionDialog) {
             permissionInFlight = false;
             permissionTask = null;
+            permissionRequestRejected = true;
             error(task, "permission-denied", false);
         }
     }
@@ -123,10 +130,16 @@ final class SpeechReader {
     boolean onRequestPermissionsResult(int requestCode, int[] grantResults) {
         if (requestCode != MICROPHONE_PERMISSION_REQUEST) return false;
         permissionInFlight = false;
+        // The user answered the OS dialog even if JS canceled its reading task.
+        // Preserve rejection before discarding stale ownership, so foreground
+        // retries cannot reopen the prompt. Settings grants or a fresh Activity
+        // reset this process-local guard; a stale grant never starts capture.
+        permissionRequestRejected = grantResults.length == 0
+            || grantResults[0] != PackageManager.PERMISSION_GRANTED;
         Task task = permissionTask;
         permissionTask = null;
         if (!isCurrent(task) || !task.permissionFlow) return true;
-        if (grantResults.length == 0 || grantResults[0] != PackageManager.PERMISSION_GRANTED) {
+        if (permissionRequestRejected) {
             error(task, "permission-denied", false);
             return true;
         }

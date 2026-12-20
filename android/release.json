@@ -3,7 +3,7 @@
   "versionCode": 11400,
   "apk": "docs/downloads/silbengenerator-1.14.0.apk",
   "zip": "docs/downloads/Silbengenerator-Android-1.14.0.zip",
-  "sha256": "d3ede2c4ba6ea7568ee62f7b81b7ff40dbe7741fa91b4be8aaf431657cf6e1d6",
+  "sha256": "fe83dfe83712f65fa74b310f0ff9d0d74b880ef670bfbbc71e7658e657948bb1",
   "certificateSha256": "5bbf9cbed816b44d3a5cfe3a7ccaf74651060647352f0fd9ad885d81acc4cfcd",
   "newSigningIdentity": false,
   "requiresReinstallFrom": "1.0.x",
