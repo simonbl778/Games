@@ -60,7 +60,8 @@ try{
  }
  const v=await open();await v.start();assert.equal(v.$('chain-text').textContent,'Mama');assert.equal(v.$('auto-reading').disabled,false);assert.equal(v.$('auto-reading').checked,false);
  assert.ok(v.speech.calls.every(call=>call[0]!=='start'),'Capability discovery must not capture audio.');
- v.toggle(true);tick(649);assert.equal(v.speech.active,null);tick(1);assert.ok(v.speech.active);assert.equal(v.$('auto-reading').checked,true);
+ v.toggle(true);assert.equal(v.$('reading-area').classList.contains('speech-preparing'),true);assert.equal(v.window.getComputedStyle(v.$('chain-text')).visibility,'hidden');tick(649);assert.equal(v.speech.active,null);tick(1);assert.ok(v.speech.active);assert.equal(v.$('auto-reading').checked,true);assert.equal(v.window.getComputedStyle(v.$('chain-text')).visibility,'visible');
+ assert.equal(v.$('reading-area').classList.contains('speech-preparing'),false);
  const first=v.speech.active;
  v.emit({token:first,type:'partial',alternatives:['Mama'],confidences:[.99]});tick(300);assert.equal(v.$('completed-count').textContent,'0');
  const soundsBefore=chimes;
@@ -68,8 +69,8 @@ try{
  assert.equal(v.$('chain-text').querySelector('[data-syllable="0"]').classList.contains('speech-retry'),false);
  assert.equal(v.$('chain-text').querySelector('[data-syllable="1"]').classList.contains('speech-retry'),true);
  tick(500);assert.equal(v.$('chain-text').querySelector('.speech-retry'),null);tick(200);assert.ok(v.speech.active&&v.speech.active!==first);
- v.result('Mama',{confidences:[.2]});assert.equal(v.$('chain-text').querySelector('.speech-retry'),null);assert.equal(chimes,soundsBefore);tick(700);
- const accepted=v.speech.active;v.result('Mama');assert.equal(v.speech.active,null,'Capture stops before sound or advance.');tick(199);assert.equal(v.$('completed-count').textContent,'0');tick(1);assert.equal(v.$('completed-count').textContent,'2');
+ v.result('Mami',{confidences:[.2]});assert.equal(v.$('chain-text').querySelector('.speech-retry'),null);assert.equal(chimes,soundsBefore);tick(700);
+ const accepted=v.speech.active;v.emit({token:accepted,type:'end'});assert.equal(v.$('speech-indicator').classList.contains('is-listening'),false);assert.match(v.$('auto-reading-status').textContent,/geprüft/);v.result('Mama',{confidences:[],speechDurationMs:0,longestPauseMs:0,timingReliable:false});assert.match(v.$('speech-last-heard').textContent,/Mama/);assert.match(v.$('speech-last-result').textContent,/passt/);assert.equal(v.speech.active,null,'Capture stops before sound or advance.');tick(199);assert.equal(v.$('completed-count').textContent,'0');tick(1);assert.equal(v.$('completed-count').textContent,'2');
  tick(650);v.result('Mama',{},accepted);tick(250);assert.equal(v.$('completed-count').textContent,'2','A duplicate old result never counts another word.');
  v.result('Mama');v.$('chain-button').click();assert.equal(v.$('completed-count').textContent,'4');tick(300);assert.equal(v.$('completed-count').textContent,'4','Manual confirmation cancels pending automatic confirmation.');
  v.$('back-button').click();assert.equal(v.$('completed-count').textContent,'2');tick(650);
@@ -82,8 +83,8 @@ try{
  const hiddenToken=v.speech.active;hidden=true;v.document.dispatchEvent(new v.window.Event('visibilitychange'));tick(20000);assert.equal(v.speech.active,null);
  hidden=false;v.document.dispatchEvent(new v.window.Event('visibilitychange'));tick(650);assert.ok(v.speech.active&&v.speech.active!==hiddenToken);
  v.result('Mama',{},hiddenToken);tick(250);assert.equal(v.$('completed-count').textContent,'68');
- for(let i=0;i<8;i++){v.emit({token:v.speech.active,type:'error',code:'no-match',retryable:true});tick(700);assert.ok(v.speech.active);assert.equal(v.$('auto-reading').checked,true);}
- v.toggle(false);const stopped=v.speech.calls.filter(call=>call[0]==='start').length;v.result('Mama',{},hiddenToken);tick(3000);assert.equal(v.$('completed-count').textContent,'68');assert.equal(v.speech.calls.filter(call=>call[0]==='start').length,stopped);
+ for(let i=0;i<8;i++){v.emit({token:v.speech.active,type:'error',code:'no-match',retryable:true});assert.match(v.$('speech-last-heard').textContent,/Kein Erkennungstext/);tick(700);assert.ok(v.speech.active);assert.equal(v.$('auto-reading').checked,true);}
+ v.toggle(false);assert.equal(v.$('speech-last-result').textContent,'');assert.equal(v.$('reading-area').classList.contains('speech-preparing'),false);const stopped=v.speech.calls.filter(call=>call[0]==='start').length;v.result('Mama',{},hiddenToken);tick(3000);assert.equal(v.$('completed-count').textContent,'68');assert.equal(v.speech.calls.filter(call=>call[0]==='start').length,stopped);
  v.toggle(true);tick(650);v.emit({token:v.speech.active,type:'error',code:'permission-denied',retryable:false});tick(3000);assert.equal(v.$('auto-reading').checked,false);assert.equal(v.speech.active,null);assert.match(v.$('auto-reading-status').textContent,/Mikrofon/);
  v.toggle(true);tick(650);const beforeModeChange=v.speech.active;
  v.$('practice-mode').value='mixed';v.$('practice-mode').dispatchEvent(new v.window.Event('change',{bubbles:true}));

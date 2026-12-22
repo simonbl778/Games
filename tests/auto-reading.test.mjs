@@ -5,9 +5,9 @@ import {AutoReading} from '../docs/silbengenerator/auto-reading.js';
 const word=()=>({text:'Mama',syllables:['Ma','ma'],count:2,isWord:true});
 const correct={alternatives:['Mama'],confidences:[0.96],speechDurationMs:1200,longestPauseMs:120,timingReliable:true};
 
-function harness({native=true,mode='words',chain=word(),visible=true,paused=false}={}){
+function harness({native=true,mode='words',chain=word(),visible=true,paused=false,onObservation=()=>{}}={}){
   let now=0,nextTimer=0;
-  const timers=new Map(),calls=[],states=[],correctCalls=[],mismatches=[];
+  const timers=new Map(),calls=[],states=[],correctCalls=[],mismatches=[],observations=[];
   const events=new EventTarget(),document=new EventTarget();
   document.hidden=false;document.visibilityState='visible';
   const scope={window:events,document,
@@ -20,7 +20,8 @@ function harness({native=true,mode='words',chain=word(),visible=true,paused=fals
   };
   const controller=new AutoReading({scope,onState:state=>states.push(state),
     onCorrect:chain=>{calls.push({action:'correct'});correctCalls.push(chain);},
-    onMismatch:(chain,index)=>mismatches.push({chain,index})});
+    onMismatch:(chain,index)=>mismatches.push({chain,index}),
+    onObservation:observation=>{observations.push(observation);onObservation(observation);}});
   controller.configure({mode,chain,visible,paused});
   const last=action=>calls.filter(call=>call.action===action).at(-1)?.token;
   const count=action=>calls.filter(call=>call.action===action).length;
@@ -42,7 +43,7 @@ function harness({native=true,mode='words',chain=word(),visible=true,paused=fals
   const hidden=value=>{
     document.hidden=value;document.visibilityState=value?'hidden':'visible';document.dispatchEvent(new Event('visibilitychange'));
   };
-  return {controller,scope,events,document,calls,states,correctCalls,mismatches,chain,last,count,send,available,enable,tick,hidden,timers};
+  return {controller,scope,events,document,calls,states,correctCalls,mismatches,observations,chain,last,count,send,available,enable,tick,hidden,timers};
 }
 
 test('default is off, and capability discovery never starts a microphone',()=>{
@@ -118,6 +119,133 @@ test('partials are never graded, and acceptance stops recognition before its onc
   assert.equal(h.calls.at(-1).action,'correct');
   h.controller.pause();h.controller.resume();h.controller.setEnabled(true);h.tick(5000);
   assert.equal(h.count('start'),1,'A delivered current word cannot be graded twice.');
+});
+
+test('only a current complete final result produces a correlated observation',()=>{
+  const h=harness();const stale=h.enable();
+  h.send({type:'partial',...correct});
+  h.send({type:'result',...correct,isFinal:false});h.send({type:'result',...correct,final:false});
+  assert.equal(h.observations.length,0);assert.equal(h.correctCalls.length,0);
+  h.controller.configure({mode:'words',chain:h.chain});
+  h.send({type:'result',...correct},stale);h.send({type:'partial',...correct});
+  assert.equal(h.observations.length,0);
+  const token=h.last('start');h.send({type:'result',...correct,alternatives:['  Mama  ','Moma']});
+  assert.deepEqual(h.observations,[{chain:h.chain,heard:'Mama',kind:'correct',reason:'match'}]);
+  h.send({type:'result',...correct},token);h.tick(200);
+  assert.equal(h.observations.length,1);assert.equal(h.correctCalls.length,1);
+  assert.ok(h.states.every(state=>!Object.hasOwn(state,'heard')));
+});
+
+test('final observations include the actual retry or uncertain assessment and only the top string',()=>{
+  for(const [result,expected] of [
+    [{...correct,alternatives:[' Moma ']},{heard:'Moma',kind:'retry',reason:'different-word'}],
+    [{...correct,longestPauseMs:1500},{heard:'Mama',kind:'retry',reason:'not-fluent'}],
+    [{alternatives:[],confidences:[]},{heard:'',kind:'uncertain',reason:'unclear'}],
+    [{alternatives:[{toString(){return 'Mama';}}]},{heard:'',kind:'uncertain',reason:'unclear'}],
+    [{alternatives:'Mama'},{heard:'',kind:'uncertain',reason:'unclear'}]
+  ]){
+    const h=harness();h.enable();h.send({type:'result',...result});
+    assert.deepEqual(h.observations,[{chain:h.chain,...expected}]);
+  }
+  const h=harness();h.enable();h.send({type:'result',alternatives:[`  ${'ä'.repeat(200)}  `]});
+  assert.equal(h.observations[0].heard,'ä'.repeat(160));
+});
+
+test('observation callbacks can change task context without accepting or retrying the old final',()=>{
+  for(const result of [correct,{...correct,alternatives:['Moma']}]){
+    for(const action of ['disable','configure','undo','mixed','pause','hide','nonword','changed-word']){
+      let h;
+      h=harness({onObservation:()=>{
+        if(action==='configure')h.controller.configure({mode:'words',chain:word()});
+        else if(action==='undo')h.controller.configure({mode:'words',chain:h.chain});
+        else if(action==='mixed')h.controller.configure({mode:'mixed',chain:h.chain});
+        else if(action==='hide')h.hidden(true);
+        else if(action==='nonword')h.chain.isWord=false;
+        else if(action==='changed-word')h.chain.text='Mami';
+        else h.controller[action]();
+      }});
+      h.enable();h.send({type:'result',...result});const starts=h.count('start');h.tick(5000);
+      assert.equal(h.observations.length,1,action);assert.equal(h.correctCalls.length,0,action);
+      assert.equal(h.mismatches.length,0,action);assert.equal(h.count('start'),starts,`${action}: old result cannot schedule a retry`);
+      if(action==='configure'||action==='undo')assert.equal(h.controller.state.phase,'starting');
+      else if(action==='pause'||action==='hide')assert.equal(h.controller.state.enabled,true);
+      else assert.equal(h.controller.state.enabled,false);
+    }
+  }
+});
+
+test('a reentrant duplicate final or error during observation is ignored',()=>{
+  let h;
+  h=harness({onObservation:()=>{
+    h.send({type:'result',...correct});h.send({type:'error',code:'permission-denied'});
+    h.send({type:'ready'});h.send({type:'begin'});h.send({type:'end'});
+  }});
+  h.enable();h.send({type:'result',...correct});h.tick(200);
+  assert.equal(h.observations.length,1);assert.equal(h.correctCalls.length,1);
+  assert.equal(h.controller.state.phase,'accepted');assert.equal(h.controller.state.enabled,true);
+});
+
+test('speech end enters evaluating without canceling its token and late readiness cannot relight it',()=>{
+  const h=harness();const token=h.enable();h.send({type:'ready'});h.send({type:'begin'});
+  assert.equal(h.controller.state.listening,true);const stops=h.count('stop');
+  h.send({type:'end'});
+  assert.equal(h.controller.state.phase,'evaluating');assert.equal(h.controller.state.reason,'processing');
+  assert.equal(h.controller.state.listening,false);assert.equal(h.count('stop'),stops);assert.equal(h.observations.length,0);
+  h.send({type:'ready'});h.send({type:'begin'});h.send({type:'partial',...correct});
+  assert.equal(h.controller.state.phase,'evaluating');assert.equal(h.controller.state.listening,false);
+  h.send({type:'result',...correct},token);h.tick(200);
+  assert.equal(h.observations.length,1);assert.equal(h.correctCalls.length,1);assert.equal(h.controller.state.phase,'accepted');
+});
+
+test('a final without a native end event clears listening before its observation',()=>{
+  let h;
+  h=harness({onObservation:()=>{
+    assert.equal(h.controller.state.phase,'evaluating');assert.equal(h.controller.state.listening,false);
+  }});
+  h.enable();h.send({type:'ready'});h.send({type:'result',...correct});h.tick(200);
+  assert.equal(h.observations.length,1);assert.equal(h.correctCalls.length,1);
+});
+
+test('a state callback changing context during evaluating suppresses observation and grading',()=>{
+  const h=harness();h.enable();const onState=h.controller.onState;
+  h.controller.onState=state=>{onState(state);if(state.phase==='evaluating')h.controller.disable();};
+  h.send({type:'result',...correct});h.tick(5000);
+  assert.equal(h.observations.length,0);assert.equal(h.correctCalls.length,0);assert.equal(h.mismatches.length,0);
+  assert.equal(h.controller.state.enabled,false);assert.equal(h.count('start'),1);
+});
+
+test('manual advance or hiding after speech end suppresses late observation and grading',()=>{
+  for(const action of ['advance','undo','disable','pause','hide']){
+    const h=harness();const old=h.enable();h.send({type:'ready'});h.send({type:'end'});
+    if(action==='advance')h.controller.configure({mode:'words',chain:word()});
+    else if(action==='undo')h.controller.configure({mode:'words',chain:h.chain});
+    else if(action==='hide')h.hidden(true);else h.controller[action]();
+    h.send({type:'result',...correct},old);h.send({type:'ready'},old);h.tick(5000);
+    assert.equal(h.observations.length,0,action);assert.equal(h.correctCalls.length,0,action);
+    assert.equal(h.mismatches.length,0,action);
+  }
+});
+
+test('errors still work after speech end and retry tokens can listen normally',()=>{
+  const h=harness();const old=h.enable();h.send({type:'ready'});h.send({type:'end'});
+  h.send({type:'error',code:'no-match',retryable:true});assert.equal(h.controller.state.phase,'retrying');
+  h.tick(700);assert.notEqual(h.last('start'),old);assert.equal(h.controller.state.listening,false);
+  h.send({type:'ready'});assert.equal(h.controller.state.listening,true);assert.equal(h.controller.state.phase,'listening');
+  h.send({type:'result',...correct});h.tick(200);assert.equal(h.correctCalls.length,1);
+});
+
+test('exact complete top words pass through the controller without optional confidence or timing evidence',()=>{
+  for(const optional of [
+    {},{confidences:[]},{confidences:[-1]},
+    {confidences:[0.1]},
+    {confidences:[-1],speechDurationMs:0,longestPauseMs:0,timingReliable:false},
+    {confidences:[],speechDurationMs:35,longestPauseMs:0,timingReliable:true}
+  ]){
+    const h=harness();h.enable();h.send({type:'result',alternatives:['Mama'],...optional});
+    h.tick(200);assert.equal(h.correctCalls.length,1,JSON.stringify(optional));
+    assert.equal(h.observations[0].kind,'correct');assert.equal(h.observations[0].reason,'match');
+    assert.equal(h.mismatches.length,0);
+  }
 });
 
 test('a justified wrong syllable is marked once and retried after a gentle delay',()=>{

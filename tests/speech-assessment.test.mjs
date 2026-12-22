@@ -13,6 +13,11 @@ const speech = (text, overrides = {}) => ({
 const correct = {kind: 'correct', reason: 'match'};
 const unclear = {kind: 'uncertain', reason: 'unclear'};
 const retry = {kind: 'retry', reason: 'not-fluent'};
+const nativeFinal = (alternatives = ['Mama'], overrides = {}) => ({
+  type: 'result', alternatives, confidences: [],
+  speechDurationMs: 0, longestPauseMs: 0, timingReliable: false,
+  ...overrides,
+});
 
 test('only the complete final top word matches; case, NFC and punctuation are harmless', () => {
   for (const text of ['Mama', 'mama', ' MAMA! ', '„Mama.“', '\nMama\t']) {
@@ -29,10 +34,10 @@ test('only the complete final top word matches; case, NFC and punctuation are ha
   }
 });
 
-test('all supplied real words and names can match without timing when confidence is present', () => {
+test('all supplied real words and names can match without optional confidence or timing', () => {
   for (const reference of WORDS) {
     assert.deepEqual(assessReading({...reference, isWord: true}, {
-      alternatives: [reference.text], confidences: [0.9],
+      type: 'result', alternatives: [reference.text],
     }), correct, reference.text);
   }
   for (const [text, syllables] of [['Matteo', ['Mat', 'te', 'o']], ['Lia', ['Li', 'a']],
@@ -59,29 +64,61 @@ test('ASR syllable splits need the exact supplied segmentation and reliable flue
   assert.deepEqual(assessReading(mama, speech('Ma ma', {timingReliable: false})), unclear);
   assert.deepEqual(assessReading(mama, speech('Ma ma', {speechDurationMs: 0})), unclear);
   assert.deepEqual(assessReading(mama, speech('Ma ma', {longestPauseMs: 1600})), retry);
+  assert.deepEqual(assessReading(mama, nativeFinal(['Ma ma'])), unclear);
+  for (const confidences of [undefined, [], [-1]]) {
+    assert.deepEqual(assessReading(mama, speech('Ma ma', {confidences})), correct);
+  }
+  for (const confidences of [[0], [0.12], [0.719]]) {
+    assert.deepEqual(assessReading(mama, speech('Ma ma', {confidences})), unclear);
+  }
+  assert.deepEqual(assessReading(mama, speech('Ma ma', {confidences: [0.72]})), correct);
   assert.deepEqual(assessReading(word('Material', ['Ma', 'te', 'ri', 'al']), speech('Ma terial')), {
     kind: 'uncertain', reason: 'different-word',
   });
 });
 
-test('low confidence is uncertain; unavailable confidence needs positive timing evidence', () => {
-  assert.deepEqual(assessReading(mama, speech('Mama', {confidences: [0.719]})), unclear);
-  assert.deepEqual(assessReading(mama, speech('Mama', {confidences: [0.72]})), correct);
-  for (const confidences of [undefined, [], [-1], [undefined]]) {
-    assert.deepEqual(assessReading(mama, speech('Mama', {confidences})), correct);
-    assert.deepEqual(assessReading(mama, speech('Mama', {
-      confidences, timingReliable: false, speechDurationMs: 0, longestPauseMs: 0,
-    })), unclear);
-    assert.deepEqual(assessReading(mama, speech('Mama', {confidences, speechDurationMs: 40})), unclear);
+test('exact final top words accept provider-realistic unavailable, zero and low confidence without RMS', () => {
+  assert.deepEqual(assessReading(mama, {type: 'result', alternatives: ['Mama']}), correct);
+  for (const confidences of [undefined, [], [-1], [undefined], [0], [0.12], [0.719], [0.72]]) {
+    assert.deepEqual(assessReading(mama, nativeFinal(['Mama'], {confidences})), correct,
+      `unavailable RMS with confidence ${confidences}`);
+    assert.deepEqual(assessReading(mama, {
+      type: 'result', alternatives: ['Mama'], confidences,
+    }), correct, `omitted RMS with confidence ${confidences}`);
+    assert.deepEqual(assessReading(mama, speech('Mama', {confidences, speechDurationMs: 40})), correct,
+      'a tiny RMS interval cannot veto an exact final word');
   }
-  assert.deepEqual(assessReading(mama, speech('Mama', {
-    timingReliable: false, speechDurationMs: 0, longestPauseMs: 0,
-  })), correct, 'native zero timing values mean unknown');
+  assert.deepEqual(assessReading(mama, nativeFinal([' MAMA! ', 'Papa'], {
+    confidences: [0, 0.99],
+  })), correct, 'confidence is not a calibrated pronunciation score');
+});
+
+test('missing metadata never accepts partial, incomplete, extra-word or lower-ranked expected text', () => {
+  for (const alternatives of [['Ma'], ['Mam'], ['Mamamia'], ['oh Mama'], ['Mama bitte'],
+    ['Mama Mama'], ['M a m a'], ['Ma ma'], ['Papa', 'Mama'], ['Moma', 'Mama']]) {
+    for (const confidences of [[], [-1, -1], [0, 0.99]]) {
+      const result = assessReading(mama, nativeFinal(alternatives, {confidences}));
+      assert.equal(result.kind, 'uncertain', alternatives.join(' / '));
+      assert.equal(result.syllableIndex, undefined);
+    }
+  }
+  for (const marker of [{type: 'partial'}, {isFinal: false}, {final: false}]) {
+    assert.deepEqual(assessReading(mama, nativeFinal(['Mama'], marker)), {
+      kind: 'uncertain', reason: 'unsupported',
+    });
+  }
+  assert.deepEqual(assessReading({...mama, isWord: false}, nativeFinal()), {
+    kind: 'uncertain', reason: 'unsupported',
+  });
 });
 
 test('reliable long pauses and extreme stretching request a general fluent retry', () => {
   assert.deepEqual(assessReading(mama, speech('Mama', {longestPauseMs: 1499})), correct);
   assert.deepEqual(assessReading(mama, speech('Mama', {longestPauseMs: 1500})), retry);
+  for (const confidences of [undefined, [], [-1], [0], [0.12]]) {
+    assert.deepEqual(assessReading(mama, speech('Mama', {confidences, longestPauseMs: 1500})), retry,
+      'reliable pause evidence still applies without a usable confidence score');
+  }
   assert.deepEqual(assessReading(mama, speech('Mama', {speechDurationMs: 8000})), correct);
   assert.deepEqual(assessReading(mama, speech('Mama', {speechDurationMs: 8001})), retry);
   assert.deepEqual(assessReading(word('Wassermelone', ['Was', 'ser', 'me', 'lo', 'ne']),
@@ -109,6 +146,10 @@ test('a single clear simple vowel mismatch identifies the exact expected syllabl
   }
   assert.deepEqual(assessReading(mama, speech('Moma', {confidences: [0.899]})), unclear);
   assert.deepEqual(assessReading(mama, speech('Moma', {timingReliable: false})), unclear);
+  for (const confidences of [undefined, [], [-1], [0], [0.12]]) {
+    assert.deepEqual(assessReading(mama, speech('Moma', {confidences})), unclear);
+    assert.deepEqual(assessReading(mama, nativeFinal(['Moma'], {confidences})), unclear);
+  }
 });
 
 test('the only consonant correction rule is initial m/n before a simple vowel', () => {

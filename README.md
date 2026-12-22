@@ -20,11 +20,11 @@ Eine große Silbenkette lesen, antippen und weiterlesen.
 ## Spielen
 
 **Eigenständige Silbengenerator-App ohne ChatGPT-Anmeldung:**
-[APK direkt über die Spielseite herunterladen](https://silbengenerator-simonbl778.simon-bl778.chatgpt.site/downloads/silbengenerator-1.14.0.apk) ·
-[GitHub-Download](https://github.com/simonbl778/Games/raw/refs/heads/main/docs/downloads/silbengenerator-1.14.0.apk).
+[APK direkt über die Spielseite herunterladen](https://silbengenerator-simonbl778.simon-bl778.chatgpt.site/downloads/silbengenerator-1.14.1.apk) ·
+[GitHub-Download](https://github.com/simonbl778/Games/raw/refs/heads/main/docs/downloads/silbengenerator-1.14.1.apk).
 Diese Datei lässt sich auch auf OneDrive ablegen und per Link weitergeben.
 Die App funktioniert ab Android 8 und von Anfang an vollständig offline.
-Version 1.14.0 lässt sich mit derselben Signatur über bestehende APKs ab 1.1.x installieren. Neu sind die Silbenfarben in der Wortliste, ein höherer Wortanteil ab der T-Stufe 8, eine Gewichtung der jeweils neuen Lerninhalte und eine Prüfung auf noch unbekannte Lautverbindungen über Silbengrenzen hinweg. Ab Kapitel 7 sind passende Wort- und Endsilben sichtbar auswählbar und im vollständigen Standard enthalten. Die Wortübersicht im Startmenü bleibt erhalten: Die Anzahl passender Wörter aus dem Spielwortschatz und eine aufklappbare Liste von A bis Z berücksichtigen Lernstufe, gewählte Silben und Höchstzahl. Namen und Spitznamen zählen mit. Auf der Startseite steht **Version 1.14.0**.
+Version 1.14.1 lässt sich mit derselben Signatur über bestehende APKs ab 1.1.x installieren. Die Auto-Bewertung akzeptiert exakt erkannte ganze Wörter auch ohne optionale Android-Zusatzwerte; eine aufklappbare Rückmeldung zeigt, was das Handy tatsächlich erkannt hat. Bereits enthalten sind die Silbenfarben in der Wortliste, ein höherer Wortanteil ab der T-Stufe 8, eine Gewichtung der jeweils neuen Lerninhalte und eine Prüfung auf noch unbekannte Lautverbindungen über Silbengrenzen hinweg. Ab Kapitel 7 sind passende Wort- und Endsilben sichtbar auswählbar und im vollständigen Standard enthalten. Die Wortübersicht im Startmenü bleibt erhalten: Die Anzahl passender Wörter aus dem Spielwortschatz und eine aufklappbare Liste von A bis Z berücksichtigen Lernstufe, gewählte Silben und Höchstzahl. Namen und Spitznamen zählen mit. Auf der Startseite steht **Version 1.14.1**.
 
 Neu in 1.12.1: Bei 67, 100, 167, 200, 267, 300 … bestätigten Silben in einer Übung erscheint der bereitgestellte 6–7-Videoclip (rund fünf Sekunden). Anschließend geht die Übung automatisch weiter. Während des Videos und beim Wechsel in den Hintergrund pausieren Übungszeit und Tempomessung. Der sichtbare Zähler zählt weiterhin Silben. Das Video ist standardmäßig eingeschaltet und im Startmenü abwählbar. Die Tonoption gilt auch für das Video; ohne Ton bleibt es stumm. Clip und Wiedergabe funktionieren in der APK und nach vollständiger Offline-Speicherung der Web-App ohne Internet. Bei einem Wiedergabefehler geht die Übung weiter; „Weiterlesen“ überspringt den Clip jederzeit. Wird eine Schwelle innerhalb einer Aufgabe überschritten, erscheint der Clip nach dem Bestätigen dieser Aufgabe. Pro Schwelle erscheint er genau einmal. Der Silbenzähler beginnt mit jeder neuen Übung bei null.
 
@@ -226,7 +226,7 @@ npm run check
 - [GitHub: Eine Pages-Website erstellen](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
 - [MDN: Grenzen der Orientierungssperre](https://developer.mozilla.org/en-US/docs/Web/API/ScreenOrientation/lock)
 
-Games 1.1.0 · Silbengenerator 1.14.0 · Rechnen Rico 1 (1.4.0) · 20. Dezember 2026
+Games 1.1.0 · Silbengenerator 1.14.1 · Rechnen Rico 1 (1.4.0) · 20. Dezember 2026
 
 ## Lernstufen und Motivation ab Version 1.5.0
 
@@ -296,6 +296,15 @@ Im Spiel steht ein abschaltbares Häkchen „Auto-Bewertung“. Es ist nur bei a
 
 Die Android-App nutzt ausschließlich die geräteeigene Offline-Spracherkennung ab Android 12. Der Dienst und deutsche Offline-Sprachdaten müssen auf dem Handy verfügbar sein; ansonsten erklärt das Spiel die fehlende Voraussetzung und bleibt manuell nutzbar. Es gibt keinen Rückfall auf eine Online-Erkennung. Die Mikrofonfreigabe wird erst nach dem bewussten Einschalten angefragt. Die App besitzt keine Internet- oder Speicherberechtigung, legt keine Sprachaufnahmen ab und protokolliert keine erkannten Äußerungen. Android 8 bis 11 unterstützen weiterhin das manuelle Spiel.
 
-Nur vollständige Endergebnisse werden bewertet; passende Wortteile oder Nebenhypothesen allein schalten nicht weiter. Bei einem ausreichend sicheren Treffer des ganzen Worts geht es automatisch weiter. Verlässliche Hinweise auf lange innere Sprechpausen führen zu einem erneuten Versuch. Fehlende Messdaten werden nicht als Lesefehler ausgegeben. Einfache, klar zuordenbare Abweichungen können die betroffene Silbe kurz bewegen, auch ohne Farbhilfe und in beiden Schreibschriften. Uneindeutige Fälle erhalten eine neutrale Wiederholungsaufforderung. Es handelt sich um den Vergleich erkannter Sprache mit dem Zielwort, nicht um eine validierte Lautdiagnostik oder verlässliche Fehlererkennung für alle Kinderstimmen, Dialekte, Namen oder Homophone.
+Nur vollständige Endergebnisse werden bewertet; passende Wortteile oder Nebenhypothesen allein schalten nicht weiter. Bei einem vollständigen Endtreffer des ganzen Worts geht es automatisch weiter. Verlässliche Hinweise auf lange innere Sprechpausen führen zu einem erneuten Versuch. Fehlende Messdaten werden nicht als Lesefehler ausgegeben. Einfache, klar zuordenbare Abweichungen können die betroffene Silbe kurz bewegen, auch ohne Farbhilfe und in beiden Schreibschriften. Uneindeutige Fälle erhalten eine neutrale Wiederholungsaufforderung. Es handelt sich um den Vergleich erkannter Sprache mit dem Zielwort, nicht um eine validierte Lautdiagnostik oder verlässliche Fehlererkennung für alle Kinderstimmen, Dialekte, Namen oder Homophone.
 
 Das Mikrofon stoppt bei Ausschalten, manueller Bestätigung, Zurück, Einstellungen, Hintergrundwechsel und Videobelohnung. Es startet erst nach dem Belohnungston wieder. Veraltete Ergebnisse oder eine später gewährte Berechtigung dürfen kein anderes Wort bestätigen. Wiederholungen zählen nicht; erst die Bestätigung erhöht den Silbenzähler. Vor einem verlässlichen Einsatz mit Kindern ist eine Erprobung auf dem konkreten Handy nötig.
+
+
+## Erkennungsrückmeldung ab Version 1.14.1
+
+Ein exakt passendes ganzes Wort im vollständigen ersten Erkennungsergebnis wird nicht mehr wegen fehlender oder niedriger optionaler Vertrauenswerte oder fehlender RMS-Messungen abgewiesen. Diese Werte liefert Android nicht auf allen Geräten; sie sind keine kalibrierte Aussprachebewertung. Teiltreffer, zusätzliche Wörter oder ein nur in Nebenhypothesen passendes Zielwort reichen weiterhin nicht. Verlässliche Hinweise auf lange innere Pausen und die vorsichtige Einzel-Silben-Rückmeldung bleiben erhalten.
+
+Das Zielwort erscheint bei aktiver Automatik erst, sobald die Aufnahme bereit ist. Der grüne Punkt erlischt beim Aufnahmeende, während das vollständige Ergebnis noch ausgewertet wird. Bereits bestätigte deutsche Offline-Sprachdaten werden nicht vor jedem einzelnen Wort neu abgefragt; ausdrückliche Prüfungen und Sprach-/Dienstfehler erneuern die Prüfung.
+
+Unter „Erkennung ansehen“ lässt sich auf dem Handy die letzte Kombination aus Zielwort, tatsächlich erkanntem Text und Rückmeldung aufklappen. Die Anzeige bleibt im Arbeitsspeicher, wird nicht protokolliert oder übertragen und beim Ausschalten, neuen Üben und Verlassen der Übung geleert. Sie dient der Unterscheidung zwischen einem falschen Transkript des Handys und einer abweichenden Bewertung in der App. Die akustische Erkennungsqualität selbst ist damit nicht nachgewiesen; ein Gerätetest bleibt erforderlich.

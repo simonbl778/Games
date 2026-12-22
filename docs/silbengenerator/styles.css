@@ -179,6 +179,13 @@ dialog .eyebrow{font-size:9px;padding-right:18px}
 .speech-status-line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 12px;min-height:22px;flex-shrink:0}
 .speech-status{font-size:.8125rem;line-height:1.35;color:var(--muted);margin:0;text-align:center}
 .speech-status-line .text-button{font-size:.8125rem;padding:3px 4px;min-height:30px}
+.speech-preparing .chain-text{visibility:hidden}
+.speech-ready-note{position:absolute;left:52px;right:52px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:1rem;font-weight:400;text-align:center}
+.speech-diagnostics{flex-shrink:0;color:var(--muted);font-size:.8125rem;line-height:1.4}
+.speech-diagnostics summary{cursor:pointer;min-height:28px;padding:4px 0;text-align:center;color:var(--green)}
+.speech-diagnostics-content{max-height:100px;overflow:auto;background:var(--sage);border:1px solid var(--line);border-radius:8px;padding:8px 12px;overflow-wrap:anywhere}
+.speech-diagnostics-content p{margin:0 0 3px}
+.speech-diagnostics-note{font-size:.75rem}
 .chain-syllable.speech-retry{display:inline-block;animation:speech-retry-print .42s ease-in-out}
 .speech-retry-svg{animation:speech-retry-script .42s ease-in-out}
 @keyframes speech-retry-print{0%,100%{transform:translateY(0)}25%{transform:translateY(-.035em)}50%{transform:translateY(.025em)}75%{transform:translateY(-.02em)}}

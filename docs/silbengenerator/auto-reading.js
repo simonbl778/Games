@@ -13,16 +13,20 @@ function fingerprint(chain){
   return JSON.stringify([chain?.isWord,chain?.text,chain?.count,chain?.syllables]);
 }
 function delay(value){return Number.isFinite(value)&&value>0?Math.min(value,60000):0;}
+function heardWord(detail){
+  const top=Array.isArray(detail.alternatives)?detail.alternatives[0]:undefined;
+  return typeof top==='string'?Array.from(top.trim()).slice(0,160).join(''):'';
+}
 
 /** Optional, strictly on-device reading sessions. Only final native results are assessed. */
 export class AutoReading {
-  constructor({scope=globalThis,onState=()=>{},onCorrect=()=>{},onMismatch=()=>{}}={}){
+  constructor({scope=globalThis,onState=()=>{},onCorrect=()=>{},onMismatch=()=>{},onObservation=()=>{}}={}){
     this.scope=scope;this.events=scope.window||scope;
     this.document=scope.document||this.events.document;
     const timerScope=typeof scope.setTimeout==='function'?scope:this.events;
     this.setTimer=(timerScope.setTimeout||globalThis.setTimeout).bind(timerScope);
     this.clearTimer=(timerScope.clearTimeout||globalThis.clearTimeout).bind(timerScope);
-    Object.assign(this,{onState,onCorrect,onMismatch});
+    Object.assign(this,{onState,onCorrect,onMismatch,onObservation});
     this.mode=undefined;this.chain=null;this.visible=true;this.paused=false;
     this.enabled=false;this.available=false;this.availabilityKnown=false;
     this.availabilityRequested=false;
@@ -50,6 +54,13 @@ export class AutoReading {
   contextUnchanged(){return this.eligible()&&fingerprint(this.chain)===this.chainFingerprint;}
   active(){return this.visible&&!this.pageHidden&&!this.paused;}
   canRun(){return this.enabled&&this.contextUnchanged()&&this.active();}
+
+  // Observer callbacks may synchronously advance, undo, hide or disable a task.
+  canContinue(task){
+    if(this.task!==task||task.generation!==this.generation)return false;
+    if(this.canRun())return true;
+    this.cancel();this.discardPendingAcceptance();this.drive();return false;
+  }
 
   /** Every configure call is a new task, even if undo restores the same object. */
   configure({mode,chain,visible=true,paused=false,delayMs=0}={}){
@@ -188,21 +199,33 @@ export class AutoReading {
       this.drive();return;
     }
     if(!this.canRun()){this.cancel();this.discardPendingAcceptance();this.drive();return;}
+    if(task.resultReceived)return;
     if(detail.type==='ready'||detail.type==='begin'){
+      if(task.endReceived)return;
       this.nativeListening=true;this.emit('listening','listening');return;
+    }
+    if(detail.type==='end'){
+      task.endReceived=true;this.nativeListening=false;
+      this.emit('evaluating','processing');return;
     }
     if(detail.type==='partial')return;
     if(detail.type==='error'){this.fail(detail.code,detail.retryable===true);return;}
-    if(detail.type!=='result')return;
-    let assessment;
-    try{assessment=assessReading(this.chain,detail);}
-    catch{assessment={kind:'uncertain',reason:'unclear'};}
-    this.engineFailures=0;
-    if(assessment?.kind==='correct'){this.accept();return;}
+    if(detail.type!=='result'||detail.isFinal===false||detail.final===false)return;
+    task.resultReceived=true;task.endReceived=true;this.nativeListening=false;
+    this.emit('evaluating','processing');
+    if(!this.canContinue(task))return;
     const chain=this.chain;
+    let assessment;
+    try{assessment=assessReading(chain,detail);}
+    catch{assessment={kind:'uncertain',reason:'unclear'};}
+    const kind=['correct','retry','uncertain'].includes(assessment?.kind)?assessment.kind:'uncertain';
+    const reason=kind==='correct'?'match':ASSESSMENT_REASONS.has(assessment?.reason)?assessment.reason:'unclear';
+    this.onObservation(Object.freeze({chain,heard:heardWord(detail),kind,reason}));
+    if(!this.canContinue(task))return;
+    this.engineFailures=0;
+    if(kind==='correct'){this.accept();return;}
     const index=assessment?.syllableIndex;
-    const mismatch=assessment?.kind==='retry'&&Number.isInteger(index)&&index>=0&&index<chain.syllables?.length;
-    const reason=ASSESSMENT_REASONS.has(assessment?.reason)?assessment.reason:'unclear';
+    const mismatch=kind==='retry'&&Number.isInteger(index)&&index>=0&&index<chain.syllables?.length;
     this.retry(reason,RETRY_DELAY_MS,mismatch?()=>this.onMismatch(chain,index):null);
   }
 

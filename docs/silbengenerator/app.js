@@ -49,7 +49,8 @@ let speechFeedbackTimer=null;
 const autoReader=new AutoReading({
   onState:updateAutoReadingUi,
   onCorrect:chain=>{if(autoReadingState.enabled&&practiceMode==='words'&&chain===currentChain)advanceChain(chain);},
-  onMismatch:showSpeechRetry
+  onMismatch:showSpeechRetry,
+  onObservation:showSpeechObservation
 });
 
 function speechStatus(state){
@@ -62,9 +63,10 @@ function speechStatus(state){
   if(!state.available)return 'Offline-Spracherkennung ist auf diesem Handy nicht verfügbar. Du kannst weiter antippen.';
   if(state.phase==='error')return 'Erkennung gerade nicht bereit. Du kannst weiter antippen oder die Automatik erneut einschalten.';
   if(!state.enabled)return 'Zum Vorlesen Auto-Bewertung einschalten. Deine Stimme bleibt auf dem Handy.';
-  if(state.phase==='retrying')return state.reason==='not-fluent'?'Lies das ganze Wort noch einmal zusammenhängend.':'Nicht sicher verstanden. Versuch es noch einmal.';
+  if(state.phase==='retrying')return state.reason==='not-fluent'?'Gleich noch einmal zusammenhängend lesen – bei grünem Punkt.':'Nicht sicher verstanden. Bei grünem Punkt noch einmal versuchen.';
+  if(state.phase==='evaluating')return 'Wort wird geprüft …';
   if(state.phase==='accepted')return 'Geschafft!';
-  if(state.listening||state.phase==='listening')return 'Bitte das ganze Wort vorlesen.';
+  if(state.listening||state.phase==='listening')return 'Jetzt das ganze Wort vorlesen.';
   return 'Einen Moment …';
 }
 function updateAutoReadingUi(state){
@@ -75,9 +77,31 @@ function updateAutoReadingUi(state){
   $('auto-reading-status').textContent=speechStatus(state);
   $('speech-indicator').classList.toggle('is-listening',eligible&&state.enabled&&state.listening);
   $('speech-check-button').hidden=!eligible||!window.SilbenSpeech||state.checking||state.available;
+  $('speech-diagnostics').hidden=!eligible||!window.SilbenSpeech;
+  const preparing=eligible&&state.enabled&&(state.phase==='starting'||state.checking);
+  $('reading-area').classList.toggle('speech-preparing',preparing);
+  $('speech-ready-note').hidden=!preparing;
+  if(currentChain&&!game.hidden)chainButton.setAttribute('aria-label',preparing?'Mikrofon wird bereit. Antippen zum manuellen Weitergehen.':`${currentChain.text}. Vorlesen oder antippen für die nächste Aufgabe.`);
+  if(eligible&&!game.hidden&&currentChain&&['retrying','error'].includes(state.phase)&&['no-match','timeout','audio','busy','recognizer-error'].includes(state.reason)){
+    $('speech-last-target').textContent=`Gezeigt: „${currentChain.text}“`;
+    $('speech-last-heard').textContent='Kein Erkennungstext erhalten.';
+    $('speech-last-result').textContent=state.reason==='no-match'?'Das Handy konnte kein vollständiges Wort erkennen.':state.reason==='timeout'?'Das Handy hat kein vollständiges Ergebnis zurückgegeben.':'Die Aufnahme oder der Erkennungsdienst war noch nicht bereit.';
+  }
   if(wasEnabled!==state.enabled&&currentChain&&!game.hidden){
     resetSpeechFeedback();renderChain(chainText,currentChain,colorOption.checked,readingFont,state.enabled);scheduleFit();
   }
+}
+function showSpeechObservation(observation){
+  if(observation.chain!==currentChain||game.hidden||practiceMode!=='words'||!autoReadingState.enabled)return;
+  $('speech-last-target').textContent=`Gezeigt: „${observation.chain.text}“`;
+  $('speech-last-heard').textContent=observation.heard?`Erkannt: „${observation.heard}“`:'Das Handy hat kein vollständiges Wort erkannt.';
+  $('speech-last-result').textContent=observation.kind==='correct'?'Das ganze Wort passt.':observation.reason==='not-fluent'?'Bitte das ganze Wort noch einmal zusammenhängend lesen.':'Das Ergebnis passt noch nicht eindeutig zum ganzen Wort.';
+}
+function clearSpeechObservation(){
+  $('speech-diagnostics').open=false;
+  $('speech-last-target').textContent='Noch kein Wort geprüft.';
+  $('speech-last-heard').textContent='Hier erscheint das vom Handy erkannte Wort.';
+  $('speech-last-result').textContent='';
 }
 function resetSpeechFeedback(){
   clearTimeout(speechFeedbackTimer);speechFeedbackTimer=null;clearSpeechFeedback();clearSpeechFeedback=()=>{};
@@ -85,10 +109,11 @@ function resetSpeechFeedback(){
 function showSpeechRetry(chain,index){
   if(chain!==currentChain||game.hidden||videoReward.active||!autoReadingState.enabled||!Number.isInteger(index)||index<0||index>=chain.syllables.length)return;
   resetSpeechFeedback();clearSpeechFeedback=markSyllableRetry(chainText,index);
-  $('auto-reading-status').textContent=`Versuche „${chain.syllables[index]}“ noch einmal im ganzen Wort.`;
+  $('auto-reading-status').textContent=`Achte auf „${chain.syllables[index]}“. Bei grünem Punkt das ganze Wort noch einmal lesen.`;
   speechFeedbackTimer=setTimeout(resetSpeechFeedback,500);
 }
 $('auto-reading').addEventListener('change',()=>{
+  if(!$('auto-reading').checked)clearSpeechObservation();
   resetSpeechFeedback();updateAutoReadingUi(autoReader.setEnabled($('auto-reading').checked&&practiceMode==='words'));
 });
 $('speech-check-button').addEventListener('click',()=>autoReader.checkAvailability());
@@ -218,6 +243,7 @@ function updateSelection() {
   $('selection-summary').textContent=plan.onlyWords?`Echte Wörter bis zu ${maximum} ${maximum===1?'Silbe':'Silben'} – kurze Wörter bleiben dabei.`
     : `${plan.chainMaximum===1?'Einzelne Silben':`Kurze Ketten mit ${getMinSyllables(plan.chainMaximum)} bis ${plan.chainMaximum} Silben`}. ${wordLimit}.`;
   refreshWordAvailability();
+  if(practiceMode!=='words')clearSpeechObservation();
   autoReader.configure({mode:practiceMode,chain:game.hidden?null:currentChain,visible:!game.hidden,paused:game.hidden||videoReward.active||session.since===null});
 }
 updateSelection();
@@ -285,7 +311,7 @@ form.addEventListener('submit', async (event) => {
   if (starting || !game.hidden) return;
   updateSelection();
   if ($('start-button').disabled) return;
-  autoReader.disable();resetSpeechFeedback();
+  autoReader.disable();resetSpeechFeedback();clearSpeechObservation();
   reward.enabled = $('reward-sound').checked;
   videoRewardEnabled=$('reward-video-enabled').checked;
   videoReward.cancel();
@@ -380,7 +406,7 @@ window.addEventListener('pagehide', () => { session.pause(); reward.stop();video
 window.addEventListener('pageshow', () => { if (!game.hidden && !document.hidden) {if(videoReward.active)videoReward.resume();else{session.resume();autoReader.resume();}} });
 $('settings-button').addEventListener('click', () => {
   session.stop(); reward.stop(); clearInterval(clockInterval); clockInterval = null;
-  autoReader.disable();resetSpeechFeedback();
+  autoReader.disable();resetSpeechFeedback();clearSpeechObservation();
   videoReward.cancel();
   $('practice-count').hidden = true; $('practice-clock').hidden = true;
   game.hidden = true;

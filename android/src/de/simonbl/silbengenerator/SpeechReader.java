@@ -35,6 +35,7 @@ final class SpeechReader {
     private Task permissionTask;
     private boolean permissionInFlight;
     private boolean permissionRequestRejected;
+    private boolean germanSupportVerified;
     private boolean resumed;
     private boolean destroyed;
 
@@ -56,6 +57,10 @@ final class SpeechReader {
 
     void check(int token) {
         if (destroyed) return;
+        // Explicit capability checks refresh model state, including after an
+        // installation/settings change. Tentative permission-blocked checks do
+        // not populate this cache.
+        germanSupportVerified = false;
         Task task = replace(token, false);
         String unavailable = deviceUnavailableReason();
         if (unavailable != null) {
@@ -198,7 +203,7 @@ final class SpeechReader {
             // only this API guarantees the on-device recognizer selection.
             task.recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(activity);
             task.recognizer.setRecognitionListener(new UtteranceListener(task));
-            if (Build.VERSION.SDK_INT >= 33) {
+            if (Build.VERSION.SDK_INT >= 33 && !germanSupportVerified) {
                 watchdog(task, 6000L, "offline-unavailable", false);
                 task.recognizer.checkRecognitionSupport(recognitionIntent(), activity.getMainExecutor(), new RecognitionSupportCallback() {
                     @Override public void onSupportResult(RecognitionSupport support) {
@@ -207,7 +212,12 @@ final class SpeechReader {
                         if (!hasGerman(support.getInstalledOnDeviceLanguages())) {
                             if (task.capture) error(task, "language-unavailable", false);
                             else availability(task, false, "language-unavailable");
-                        } else readyToListen(task);
+                        } else {
+                            // Only a current query confirming installed German
+                            // data may remove this step from subsequent starts.
+                            germanSupportVerified = true;
+                            readyToListen(task);
+                        }
                     }
                     @Override public void onError(int code) {
                         if (!isCurrent(task)) return;
@@ -222,8 +232,9 @@ final class SpeechReader {
                     }
                 });
             } else {
-                // API 31/32 have no model-support query. Their on-device engine
-                // reports missing German data when the explicit attempt starts.
+                // API 31/32 have no support query. API 33+ reuses its verified
+                // installed model until an explicit check or availability error.
+                // Every start still uses a new strictly on-device recognizer.
                 readyToListen(task);
             }
         } catch (SecurityException denied) {
@@ -305,6 +316,7 @@ final class SpeechReader {
 
     private void availability(Task task, boolean available, String reason) {
         if (!isCurrent(task)) return;
+        if (!available) germanSupportVerified = false;
         JSONObject detail = event(task, "availability");
         put(detail, "available", available);
         put(detail, "reason", reason);
@@ -314,6 +326,9 @@ final class SpeechReader {
 
     private void error(Task task, String code, boolean retryable) {
         if (!isCurrent(task)) return;
+        if ("language-unavailable".equals(code) || "offline-unavailable".equals(code)) {
+            germanSupportVerified = false;
+        }
         JSONObject detail = event(task, "error");
         put(detail, "code", code);
         put(detail, "retryable", retryable);
@@ -380,6 +395,7 @@ final class SpeechReader {
             if (!isCurrent(task)) return;
             task.timing.end(SystemClock.elapsedRealtime());
             watchdog(task, 7000L, "timeout", true);
+            events.emit(event(task, "end"));
         }
 
         @Override public void onError(int code) {

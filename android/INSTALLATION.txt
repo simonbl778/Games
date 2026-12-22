@@ -1,4 +1,4 @@
-Silbengenerator - Videobelohnung nach gelesenen Silben 1.14.0
+Silbengenerator - Videobelohnung nach gelesenen Silben 1.14.1
 
 1. APK auf das Android-Handy herunterladen und oeffnen.
 2. Ist bereits eine APK ab Version 1.1.0 installiert: normal darueber installieren.
@@ -81,7 +81,7 @@ ist der Silbenmix moeglich; der reine Wortmodus braucht weitere Bausteine.
 Die gespeicherten Stufen, Zaehler, Timer, Belohnungsklang und Schriften
 bleiben erhalten. Alle Woerter und Spieldateien funktionieren offline.
 
-Nach der Installation steht unten auf der Startseite: Version 1.14.0.
+Nach der Installation steht unten auf der Startseite: Version 1.14.1.
 
 
 NEU: Auto-Bewertung im Spiel
@@ -89,7 +89,7 @@ NEU: Auto-Bewertung im Spiel
 2. Lesen starten und unten "Auto-Bewertung" einschalten.
 3. Erst jetzt wird bei Bedarf die Mikrofonfreigabe angefragt.
 4. Sobald der gruene Punkt leuchtet, das ganze Wort zusammenhaengend lesen.
-5. Ein ausreichend sicher erkanntes ganzes Wort schaltet automatisch weiter.
+5. Ein vollstaendig erkanntes passendes ganzes Wort schaltet automatisch weiter.
    Bei Unklarheit darf beliebig oft wiederholt oder von Hand weitergetippt werden.
 
 Die Automatik ist im Silbenmix und in der stufenabhaengigen Automatik gesperrt.
@@ -100,3 +100,13 @@ benoetigt keine Internet- oder Speicherberechtigung. Ausschalten ist jederzeit
 moeglich. Bei Belohnungen, Zurueck und Hintergrundwechsel stoppt das Mikrofon.
 Die Bewertung ist eine vorsichtige Lesehilfe, keine verlaessliche Diagnose von
 Aussprache oder Lesefaehigkeit. Ein Handytest mit Kinderstimmen bleibt wichtig.
+
+
+Verbessert in 1.14.1:
+- Exakt passende ganze Endtreffer brauchen keine optionalen Android-Zusatzwerte.
+- Im Auto-Modus erscheint das Wort erst bei bereitem Mikrofon.
+- Der gruene Punkt erlischt beim Aufnahmeende; danach wird kurz ausgewertet.
+- "Erkennung ansehen" zeigt Zielwort, erkannten Text und Rueckmeldung auf
+  diesem Handy. Keine Speicherung, keine Uebertragung. Beim Ausschalten leer.
+- Die deutschen Offline-Sprachdaten werden nicht vor jedem Wort neu geprueft.
+Die Spracherkennung des konkreten Handys kann weiterhin Fehler machen.

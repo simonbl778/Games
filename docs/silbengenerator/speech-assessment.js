@@ -5,7 +5,7 @@
  * The controller must restrict it to word-only practice and reject partial/stale
  * events before calling it: this stateless function cannot establish event ownership.
  */
-const ACCEPT_CONFIDENCE = 0.72;
+const SPLIT_ACCEPT_CONFIDENCE = 0.72;
 const CORRECTION_CONFIDENCE = 0.9;
 const INTERNAL_PAUSE_MS = 1500;
 const SIMPLE_VOWELS = 'aeiou';
@@ -74,7 +74,7 @@ function timingEvidence(result, reference) {
   return {
     notFluent: reliable && (pause >= INTERNAL_PAUSE_MS || duration > maximumDuration),
     // Zero is the native bridge's "unknown" sentinel. A tiny RMS interval alone
-    // cannot support acceptance when recognition confidence is unavailable.
+    // cannot justify joining syllable tokens or giving targeted feedback.
     supportsMatch: reliable && duration >= 120 && duration <= maximumDuration && pause < INTERNAL_PAUSE_MS,
   };
 }
@@ -128,15 +128,19 @@ export function assessReading(chain, result) {
   const top = transcript(result.alternatives[0]);
   if (!top) return uncertain();
   const confidence = confidenceAt(result, 0);
-  if (confidence !== null && confidence < ACCEPT_CONFIDENCE) return uncertain();
   const timing = timingEvidence(result, reference);
   const form = matchingForm(top, reference);
   if (form) {
+    // Joining separate tokens still needs the original confidence/fluency
+    // safeguards; an exact complete single-word transcript needs no such guess.
+    if (form === 'syllables' && confidence !== null && confidence < SPLIT_ACCEPT_CONFIDENCE) {
+      return uncertain();
+    }
     if (timing.notFluent) return {kind: 'retry', reason: 'not-fluent'};
-    // An exact final top transcript with measured, plausible timing may pass
-    // when the recognizer supplies no confidence. Missing timing alone does not
-    // disqualify an exact match that has adequate recognition confidence.
-    if ((confidence === null || form === 'syllables') && !timing.supportsMatch) return uncertain();
+    // Accept the exact complete final top word as a transcription match. ASR
+    // confidence is optional and not a calibrated pronunciation score; missing
+    // RMS timing is also not evidence that the reading was wrong or disfluent.
+    if (form === 'syllables' && !timing.supportsMatch) return uncertain();
     return {kind: 'correct', reason: 'match'};
   }
   if (top.tokens.length > 1) return uncertain('different-word');
