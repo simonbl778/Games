@@ -43,9 +43,29 @@
             <h1 id="welcome-title">Lesen beginnt<br> mit <span>einer Silbe.</span></h1>
             <p class="intro">Ganz in Ruhe lesen. Einmal antippen.<br>Und schon kommt die nächste Kette.</p>
             <div class="syllable-preview" aria-label="Verfügbare Silben" id="syllable-preview"></div>
+            <section class="learning-card" aria-label="Dein Lesegarten">
+              <span class="eyebrow">Dein Lesegarten</span>
+              <h2 id="learning-name">Wer liest heute?</h2>
+              <p id="learning-today">Wähle Luis oder Viola aus.</p>
+              <progress id="learning-progress" max="100" value="0" aria-label="Silben zum nächsten Tagesstern"></progress>
+              <p class="learning-note">Für je 100 Silben am Tag wächst ein Stern. Auch mehrere sind möglich!</p>
+              <button id="statistics-button" type="button" class="soft-button" disabled>★ Meine Lesesterne</button>
+              <p id="learning-status" class="learning-note" role="status"></p>
+              <details class="pi-settings"><summary>Raspberry Pi verbinden</summary>
+                <p id="sync-status" class="learning-note" role="status">Auf diesem Handy gespeichert.</p>
+                <label for="pi-code">Verbindungscode vom Raspberry Pi</label>
+                <textarea id="pi-code" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="SILBEN1:…"></textarea>
+                <div class="learning-actions"><button id="pi-connect" type="button" class="soft-button">Verbinden</button><button id="pi-sync" type="button" class="text-button">Jetzt abgleichen</button><button id="pi-disconnect" type="button" class="text-button">Verbindung entfernen</button></div>
+                <p class="learning-note">Abgleich nur im WLAN mit deinem gekoppelten Pi. Neue Übungen werden erst nach deiner Freigabe am Ende übertragen.</p>
+              </details>
+            </section>
           </div>
           <form id="setup-form" class="setup-card">
             <div class="card-heading"><span class="step-mark" aria-hidden="true">1–5</span><span>Mach es so leicht, wie du magst.</span></div>
+            <fieldset class="reader-choice"><legend>Wer liest heute?</legend><div class="reader-options">
+              <label><input type="radio" name="reader" value="luis" required><span>☀ Luis</span></label>
+              <label><input type="radio" name="reader" value="viola" required><span>✿ Viola</span></label>
+            </div><p id="reader-error" class="learning-note" hidden>Wähle zuerst deinen Namen aus.</p></fieldset>
             <fieldset class="level-choice">
               <legend>Was kannst du schon lesen?</legend>
               <label for="level-select" class="level-label">Lernstufe aus dem Heft</label>
@@ -130,13 +150,15 @@
           <button id="back-button" class="back-button" type="button" aria-label="Letzte Aufgabe zurücknehmen" title="Letzte Aufgabe zurücknehmen" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
           <div id="reward-preview" class="reward-preview" role="img" aria-label="Nach dieser Aufgabe kommt deine Videobelohnung" title="Nach dieser Aufgabe kommt deine Videobelohnung" hidden><img src="./media/six-seven-preview.jpg" alt="" width="72" height="72"></div>
           </div>
-          <div class="game-footer"><label class="auto-reading-option" for="auto-reading"><input id="auto-reading" type="checkbox" aria-describedby="auto-reading-status" disabled><span>Auto-Bewertung</span><span id="speech-indicator" class="speech-indicator" aria-hidden="true"></span></label><span id="practice-speed" class="practice-speed" aria-live="off" title="Geschätztes Tempo aus den letzten bis zu fünf bestätigten Aufgaben.">— Silben/min</span><button id="fullscreen-button" type="button" class="text-button" aria-label="Vollbild"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg><span>Vollbild</span></button></div>
+          <div class="game-footer"><label class="auto-reading-option" for="auto-reading"><input id="auto-reading" type="checkbox" aria-describedby="auto-reading-status" disabled><span>Auto-Bewertung</span><span id="speech-indicator" class="speech-indicator" aria-hidden="true"></span></label><span id="practice-speed" class="practice-speed" aria-live="off" title="Geschätztes Tempo aus den letzten bis zu fünf bestätigten Aufgaben.">— Silben/min</span><div class="game-actions"><button id="finish-button" type="button" class="soft-button">Fertig ✓</button><button id="fullscreen-button" type="button" class="text-button" aria-label="Vollbild"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg><span>Vollbild</span></button></div></div>
           <div class="speech-status-line"><p id="auto-reading-status" class="speech-status" role="status" aria-live="polite" aria-atomic="true">Nur bei „Nur echte Wörter“ verfügbar.</p><button id="speech-check-button" type="button" class="text-button" hidden>Erkennung prüfen</button></div>
           <details id="speech-diagnostics" class="speech-diagnostics" hidden><summary>Erkennung ansehen</summary><div class="speech-diagnostics-content"><p id="speech-last-target">Noch kein Wort geprüft.</p><p id="speech-last-heard">Hier erscheint das vom Handy erkannte Wort.</p><p id="speech-last-result"></p><p class="speech-diagnostics-note">Nur auf diesem Handy angezeigt, nicht gespeichert.</p></div></details>
         </section>
       </main>
 
-      <footer class="app-footer" id="app-footer"><span>Neugierig bleiben. Weiterlesen.</span><div class="install-area"><span id="app-version">Version 1.14.1</span><span id="offline-status" role="status" aria-live="polite"></span><button id="install-button" type="button" class="text-button">Aufs Handy</button></div></footer>
+      <footer class="app-footer" id="app-footer"><span>Neugierig bleiben. Weiterlesen.</span><div class="install-area"><span id="app-version">Version 1.15.0</span><span id="offline-status" role="status" aria-live="polite"></span><button id="install-button" type="button" class="text-button">Aufs Handy</button></div></footer>
+      <dialog id="finish-dialog" aria-labelledby="finish-title"><h2 id="finish-title">Gut gelesen!</h2><p id="finish-summary"></p><label for="finish-reader">Gelesen hat</label><select id="finish-reader"><option value="luis">Luis</option><option value="viola">Viola</option></select><p class="learning-note">Auf diesem Handy bleibt die Übung gespeichert. Soll sie zusätzlich auf deinem Raspberry Pi mit den anderen Handys abgeglichen werden?</p><p id="finish-error" class="font-error" role="alert" hidden></p><div class="learning-actions"><button id="finish-local" class="soft-button" type="button">Nur hier speichern</button><button id="finish-upload" class="soft-button" type="button">Für Raspberry freigeben</button></div></dialog>
+      <dialog id="statistics-dialog" class="statistics-dialog" aria-labelledby="statistics-title"><button id="statistics-close" class="dialog-close" type="button" aria-label="Statistik schließen">×</button><span class="eyebrow">Jeder Lesetag zählt</span><h2 id="statistics-title">Dein Lesegarten</h2><label for="statistics-reader">Lesesterne von</label><select id="statistics-reader"><option value="luis">Luis</option><option value="viola">Viola</option></select><p id="statistics-total" class="statistics-total"></p><div class="calendar-heading"><button id="calendar-previous" type="button" class="soft-button" aria-label="Vorheriger Monat">←</button><h3 id="calendar-month"></h3><button id="calendar-next" type="button" class="soft-button" aria-label="Nächster Monat">→</button></div><table class="reading-calendar" aria-labelledby="calendar-month"><thead><tr><th scope="col">Mo</th><th scope="col">Di</th><th scope="col">Mi</th><th scope="col">Do</th><th scope="col">Fr</th><th scope="col">Sa</th><th scope="col">So</th></tr></thead><tbody id="calendar-days"></tbody></table><p class="learning-note">★ = 100 gelesene Silben an diesem Tag · Ein Punkt zeigt einen Lesetag mit weniger als 100 Silben.</p><details class="syllable-statistics"><summary>Meine Silben im Einzelnen</summary><p class="learning-note">„Gelesen“ zählt bestätigte Silben. Die Zeit pro Silbe ist aus der ganzen Aufgabe geschätzt, keine Bewertung der Aussprache. Aufgaben über 10 Sekunden und unterbrochene Aufgaben werden dafür ausgelassen.</p><div class="statistics-table-scroll"><table class="syllable-table"><thead><tr><th scope="col">Silbe</th><th scope="col">Gelesen</th><th scope="col">Zeit ca.</th><th scope="col">Übung</th></tr></thead><tbody id="syllable-statistics-rows"></tbody></table></div></details></dialog>
       <dialog id="reward-dialog" class="reward-dialog" aria-labelledby="reward-title" aria-describedby="reward-status">
         <h2 id="reward-title">67 Silben geschafft!</h2>
         <video id="reward-video" preload="none" playsinline disablepictureinpicture disableremoteplayback aria-label="Kurzer 6–7-Belohnungsclip beim Basketball" poster="./media/six-seven-preview.jpg" src="./media/six-seven.mp4"></video>

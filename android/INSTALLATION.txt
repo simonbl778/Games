@@ -1,4 +1,4 @@
-Silbengenerator - Videobelohnung nach gelesenen Silben 1.14.1
+Silbengenerator - Videobelohnung nach gelesenen Silben 1.15.0
 
 1. APK auf das Android-Handy herunterladen und oeffnen.
 2. Ist bereits eine APK ab Version 1.1.0 installiert: normal darueber installieren.
@@ -81,7 +81,7 @@ ist der Silbenmix moeglich; der reine Wortmodus braucht weitere Bausteine.
 Die gespeicherten Stufen, Zaehler, Timer, Belohnungsklang und Schriften
 bleiben erhalten. Alle Woerter und Spieldateien funktionieren offline.
 
-Nach der Installation steht unten auf der Startseite: Version 1.14.1.
+Nach der Installation steht unten auf der Startseite: Version 1.15.0.
 
 
 NEU: Auto-Bewertung im Spiel
@@ -96,13 +96,14 @@ Die Automatik ist im Silbenmix und in der stufenabhaengigen Automatik gesperrt.
 Sie benoetigt Android 12 oder neuer, einen geraeteeigenen Offline-Erkenner
 und deutsche Offline-Sprachdaten. Fehlen diese, bleibt manuelles Lesen moeglich.
 Es gibt keinen Online-Ersatz. Aufnahmen werden nicht gespeichert; die App
-benoetigt keine Internet- oder Speicherberechtigung. Ausschalten ist jederzeit
+bleibt offline. Fuer den optionalen Raspberry-Abgleich gibt es ab 1.15.0
+eine Netzwerkberechtigung, keine Speicherberechtigung. Ausschalten ist jederzeit
 moeglich. Bei Belohnungen, Zurueck und Hintergrundwechsel stoppt das Mikrofon.
 Die Bewertung ist eine vorsichtige Lesehilfe, keine verlaessliche Diagnose von
 Aussprache oder Lesefaehigkeit. Ein Handytest mit Kinderstimmen bleibt wichtig.
 
 
-Verbessert in 1.14.1:
+Verbessert in 1.15.0:
 - Exakt passende ganze Endtreffer brauchen keine optionalen Android-Zusatzwerte.
 - Im Auto-Modus erscheint das Wort erst bei bereitem Mikrofon.
 - Der gruene Punkt erlischt beim Aufnahmeende; danach wird kurz ausgewertet.
@@ -110,3 +111,20 @@ Verbessert in 1.14.1:
   diesem Handy. Keine Speicherung, keine Uebertragung. Beim Ausschalten leer.
 - Die deutschen Offline-Sprachdaten werden nicht vor jedem Wort neu geprueft.
 Die Spracherkennung des konkreten Handys kann weiterhin Fehler machen.
+
+
+NEU IN 1.15.0: PERSOENLICHER LESEGARTEN
+Vor dem Start Luis oder Viola auswaehlen. Nach dem Lesen "Fertig" waehlen:
+"Nur hier speichern" oder diese Runde "Fuer Raspberry freigeben".
+Je 100 Silben pro Tag gibt es einen Stern, auch mehrere. Die Statistik zeigt
+Kalender und Silbenzaehler; lange/unterbrochene Aufgaben zaehlen nicht zum Tempo.
+Die Aufgabenauswahl wiederholt selten geuebte oder langsamere Silben oefter,
+waehrend die neuen Kapitelinhalte im Schwerpunkt bleiben. Zeiten sind grobe
+Schaetzungen aus ganzen Aufgaben, keine Aussprachebewertung.
+
+Fuer mehrere Handys das separate Raspberry-Setup einmal auf dem Pi ausfuehren.
+Den dort erzeugten privaten Verbindungscode auf jedem Handy unter
+"Raspberry Pi verbinden" eintragen. Danach nur im WLAN mit erreichbarem
+gekoppelten Pi abgleichen; kein Mobilfunk, keine Cloud, keine Sprachaufnahmen.
+Ohne Pi bleiben freigegebene Runden bis zum spaeteren Abgleich auf dem Handy.
+Die Browser-Version unterstuetzt den Lesegarten lokal, ohne Pi-Abgleich.

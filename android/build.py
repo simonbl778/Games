@@ -23,14 +23,18 @@ ANDROID = ROOT / "android"
 
 def validate_permissions(manifest: ET.Element) -> None:
     ns = "{http://schemas.android.com/apk/res/android}"
-    allowed_permissions = {"android.permission.RECORD_AUDIO"}
+    allowed_permissions = {
+        "android.permission.RECORD_AUDIO",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+    }
     requested_permissions = {
         item.attrib.get(ns + "name")
         for item in manifest
         if item.tag in ("uses-permission", "uses-permission-sdk-23", "uses-permission-sdk-m")
     }
     if not requested_permissions <= allowed_permissions:
-        raise ValueError("The offline app may request only the optional microphone permission.")
+        raise ValueError("Only optional microphone and local-sync network permissions are allowed.")
 
 
 def run(*command: str | Path, env: dict[str, str] | None = None) -> None:

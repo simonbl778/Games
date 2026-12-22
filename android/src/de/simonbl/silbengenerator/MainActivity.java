@@ -33,6 +33,7 @@ public final class MainActivity extends Activity {
     private WebView webView;
     private RewardVideoPlayer rewardPlayer;
     private SpeechReader speechReader;
+    private ReadingSync readingSync;
     private View fullscreenView;
     private WebChromeClient.CustomViewCallback fullscreenCallback;
 
@@ -70,6 +71,7 @@ public final class MainActivity extends Activity {
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
                 if (speechReader != null) speechReader.interrupt();
+                if (readingSync != null) readingSync.cancelPending();
             }
 
             @Override
@@ -118,8 +120,14 @@ public final class MainActivity extends Activity {
             String encoded = JSONObject.quote(detail.toString()).replace("\u2028", "\\u2028").replace("\u2029", "\\u2029");
             webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('silben-speech',{detail:JSON.parse(" + encoded + ")}))", null);
         });
+        readingSync = new ReadingSync(this, detail -> {
+            if (!isTrustedPage()) return;
+            String encoded = JSONObject.quote(detail.toString()).replace("\u2028", "\\u2028").replace("\u2029", "\\u2029");
+            webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('silben-sync',{detail:JSON.parse(" + encoded + ")}))", null);
+        });
         webView.addJavascriptInterface(new RewardBridge(), "SilbenReward");
         webView.addJavascriptInterface(new SpeechBridge(), "SilbenSpeech");
+        webView.addJavascriptInterface(new SyncBridge(), "SilbenSync");
         webView.loadUrl(START_URL);
     }
 
@@ -147,6 +155,22 @@ public final class MainActivity extends Activity {
         }
         @JavascriptInterface public void stop(int token) {
             runOnUiThread(() -> { if (isTrustedPage()) speechReader.stop(token); });
+        }
+    }
+
+    /** Optional local statistics only; credentials remain in private native storage. */
+    public final class SyncBridge {
+        @JavascriptInterface public void configure(int token, String connectionCode) {
+            runOnUiThread(() -> { if (isTrustedPage()) readingSync.configure(token, connectionCode); });
+        }
+        @JavascriptInterface public void sync(int token, String payload) {
+            runOnUiThread(() -> { if (isTrustedPage()) readingSync.sync(token, payload); });
+        }
+        @JavascriptInterface public void status(int token) {
+            runOnUiThread(() -> { if (isTrustedPage()) readingSync.status(token); });
+        }
+        @JavascriptInterface public void clear(int token) {
+            runOnUiThread(() -> { if (isTrustedPage()) readingSync.clear(token); });
         }
     }
 
@@ -280,6 +304,7 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (readingSync != null) readingSync.destroy();
         if (speechReader != null) speechReader.destroy();
         if (rewardPlayer != null) rewardPlayer.stop();
         container.removeAllViews();

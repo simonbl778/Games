@@ -151,10 +151,13 @@ process.stdout.write(JSON.stringify(outputs));
                 assert computed[span]['color']==('#9b4b46' if index%2 else '#253e38'),(prefix,'catalog syllable color',index)
             speed=root.xpath('//*[@id="practice-speed"]')[0]
             footer=speed.getparent()
-            assert computed[footer]['display']=='grid' and computed[speed]['grid-column']=='2', (prefix,'tempo must occupy the centered footer column')
+            assert computed[footer]['display']=='grid' and computed[speed]['grid-column']==('1 / -1' if width<=500 else '2'), (prefix,'tempo must occupy the centered footer column or full narrow row')
             assert computed[speed]['justify-self']=='center' and computed[speed]['font-size']=='.8125rem', (prefix,'quiet readable tempo estimate')
             fullscreen=root.xpath('//*[@id="fullscreen-button"]')[0]
-            assert computed[fullscreen]['grid-column']=='3' and fullscreen.get('aria-label'), (prefix,'accessible fullscreen control')
+            actions=fullscreen.getparent()
+            assert computed[actions]['grid-column']==('2' if width<=500 else '3') and fullscreen.get('aria-label'), (prefix,'accessible fullscreen control beside finish')
+            finish=root.xpath('//*[@id="finish-button"]')[0]
+            assert finish.getparent() is actions and computed[finish]['min-height']=='34px',(prefix,'finish must remain available beside fullscreen')
             auto=root.xpath('//*[@id="auto-reading"]')[0]
             assert auto.getparent() is footer[0] and computed[footer[0]]['grid-column']=='1', (prefix,'optional reading checkbox must stay separate from the task button')
             assert computed[footer[0]]['min-height']=='36px', (prefix,'accessible automatic reading toggle')

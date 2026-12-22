@@ -44,11 +44,11 @@ async function open({mode='words',levelId='a04',native=true,available=true}={}){
  for(const [name,value] of Object.entries({window,document,navigator:window.navigator,FormData:window.FormData,getComputedStyle:window.getComputedStyle.bind(window),matchMedia:window.matchMedia,requestAnimationFrame:window.requestAnimationFrame,cancelAnimationFrame:window.cancelAnimationFrame,screen:{orientation:{}},localStorage:window.localStorage,performance:{now:()=>now},AudioContext,setTimeout:(callback,delay=0)=>{timers.set(++nextTimer,{callback,at:now+delay});return nextTimer;},clearTimeout:id=>timers.delete(id),setInterval:callback=>{intervals.push(callback);return intervals.length;},clearInterval:()=>{}}))global(name,value);
  await import(pathToFileURL(resolve(game,'app.js')).href+'?speech-qa='+windows.length);
  const view={window,document,$,speech,video,emit,
-  async start(){ $('setup-form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));await flush();assert.equal($('game-screen').hidden,false);},
+  async start(){ document.querySelector('input[name="reader"][value="luis"]').checked=true;$('setup-form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));await flush();assert.equal($('game-screen').hidden,false);},
   toggle(checked){$('auto-reading').checked=checked;$('auto-reading').dispatchEvent(new window.Event('change',{bubbles:true}));},
   result(text,extra={},token=speech.active){emit({token,type:'result',alternatives:[text],confidences:[.99],speechDurationMs:900,longestPauseMs:100,timingReliable:true,...extra});},
   endVideo(){window.dispatchEvent(new window.CustomEvent('silben-video',{detail:{token:video.token,state:'ended'}}));},
-  finish(){ $('settings-button').click();tick(1000);}
+  finish(){ $('settings-button').click();if($('finish-dialog').open)$('finish-local').click();tick(1000);}
  };
  return view;
 }
@@ -95,6 +95,7 @@ try{
  const unavailable=await open({available:false});await unavailable.start();assert.equal(unavailable.$('auto-reading').disabled,true);assert.match(unavailable.$('auto-reading-status').textContent,/Offline-Sprachdaten/);unavailable.finish();
  // A font/start finishing in the background must not strand availability or the next listen.
  const background=await open();let finishFont;background.document.fonts.load=()=>new Promise(resolve=>{finishFont=resolve;});
+ background.document.querySelector('input[name="reader"][value="luis"]').checked=true;
  background.$('setup-form').dispatchEvent(new background.window.Event('submit',{bubbles:true,cancelable:true}));
  hidden=true;background.document.dispatchEvent(new background.window.Event('visibilitychange'));finishFont([{}]);await flush();
  assert.equal(background.$('game-screen').hidden,false);assert.equal(background.speech.active,null);

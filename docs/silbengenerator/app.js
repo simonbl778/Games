@@ -11,6 +11,8 @@ import { RewardAudio } from './audio.js';
 import { VideoReward } from './video-reward.js';
 import { AutoReading } from './auto-reading.js';
 import { markSyllableRetry } from './speech-feedback.js';
+import {LearningHistory,buildSession} from './learning-history.js';
+import {LearningUi} from './learning-ui.js';
 
 const $ = (id) => document.getElementById(id);
 const setup = $('setup-screen');
@@ -34,7 +36,17 @@ let updateRequested = false;
 let resizeFrame;
 let storage;
 try { storage = window.localStorage; } catch { /* Optional. */ }
-let selection = readSelection(storage);
+let profileId='';
+try{profileId=storage?.getItem('silbengenerator.reader')||'';}catch{/* Optional preference. */}
+function profileStorage(){
+  if(!['luis','viola'].includes(profileId))return storage;
+  return {getItem:key=>storage?.getItem(`${key}.${profileId}`)||storage?.getItem(key),setItem:(key,value)=>storage?.setItem(`${key}.${profileId}`,value)};
+}
+let selection = readSelection(profileStorage());
+const learningHistory=new LearningHistory({storage});
+const learningTasks=[];
+let learningStarted=null,learningReader='',learningLevel='',learningMode='auto',pendingFinish=null;
+let taskCanTime=false,taskInterrupted=false;
 const session = new PracticeSession();
 const reward = new RewardAudio();
 let videoRewardEnabled=true;
@@ -48,7 +60,7 @@ let clearSpeechFeedback=()=>{};
 let speechFeedbackTimer=null;
 const autoReader=new AutoReading({
   onState:updateAutoReadingUi,
-  onCorrect:chain=>{if(autoReadingState.enabled&&practiceMode==='words'&&chain===currentChain)advanceChain(chain);},
+  onCorrect:chain=>{if(autoReadingState.enabled&&practiceMode==='words'&&chain===currentChain)advanceChain(chain,'auto');},
   onMismatch:showSpeechRetry,
   onObservation:showSpeechObservation
 });
@@ -79,6 +91,8 @@ function updateAutoReadingUi(state){
   $('speech-check-button').hidden=!eligible||!window.SilbenSpeech||state.checking||state.available;
   $('speech-diagnostics').hidden=!eligible||!window.SilbenSpeech;
   const preparing=eligible&&state.enabled&&(state.phase==='starting'||state.checking);
+  if(wasEnabled!==state.enabled){taskInterrupted=true;if(state.enabled)taskCanTime=false;}
+  if(state.listening&&!taskCanTime&&currentChain&&!game.hidden){session.beginTask();taskCanTime=true;}
   $('reading-area').classList.toggle('speech-preparing',preparing);
   $('speech-ready-note').hidden=!preparing;
   if(currentChain&&!game.hidden)chainButton.setAttribute('aria-label',preparing?'Mikrofon wird bereit. Antippen zum manuellen Weitergehen.':`${currentChain.text}. Vorlesen oder antippen für die nächste Aufgabe.`);
@@ -162,7 +176,7 @@ function refreshSelectedSyllables() {
   if (selection.syllables.length > 8) {
     const more = document.createElement('span'); more.textContent = `+${selection.syllables.length - 8}`; $('syllable-preview').append(more);
   }
-  saveSelection(storage, selection);
+  saveSelection(profileStorage(), selection);
 }
 function refreshWordAvailability() {
   const plan=practicePlan(selection.levelId,maximum,practiceMode);
@@ -247,6 +261,11 @@ function updateSelection() {
   autoReader.configure({mode:practiceMode,chain:game.hidden?null:currentChain,visible:!game.hidden,paused:game.hidden||videoReward.active||session.since===null});
 }
 updateSelection();
+const learningUi=new LearningUi({history:learningHistory,storage,getSyllables:()=>selection.syllables,onSynced:()=>{
+  if(readingGenerator&&!game.hidden)readingGenerator.syllableWeights=Object.fromEntries(learningUi.summary(learningReader).syllables.map(row=>[row.syllable,row.weight]));
+},onReaderChange:reader=>{
+  profileId=reader;selection=readSelection(profileStorage());levelSelect.value=selection.levelId;renderSyllableChoices();updateSelection();
+}});
 form.addEventListener('change', () => {
   updateSelection();
   // Warm the local font while the parent is choosing; report failures on Start.
@@ -278,6 +297,7 @@ function showNextChain() {
 }
 function showChain(chain){
   resetSpeechFeedback();
+  taskCanTime=!autoReadingState.enabled;taskInterrupted=false;
   currentChain = chain;
   chainText.dataset.kind = chain.isWord ? 'word' : 'syllables';
   chainText.dataset.syllableCount = String(chain.count);
@@ -309,6 +329,8 @@ async function enterLandscape() {
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (starting || !game.hidden) return;
+  if(pendingFinish)return;
+  if(!learningUi.reader){$('reader-error').hidden=false;form.querySelector('input[name="reader"]').focus();return;}
   updateSelection();
   if ($('start-button').disabled) return;
   autoReader.disable();resetSpeechFeedback();clearSpeechObservation();
@@ -336,11 +358,12 @@ form.addEventListener('submit', async (event) => {
     $('start-button').removeAttribute('aria-busy');
   }
   try { localStorage.setItem('silbengenerator.maximum', String(maximum)); } catch { /* Optional. */ }
-  saveSelection(storage, selection);
+  saveSelection(profileStorage(), selection);
   session.start();
+  learningStarted=new Date().toISOString();learningReader=learningUi.reader;learningLevel=selection.levelId;learningMode=practiceMode;learningTasks.length=0;
   completedTasks.length=0;upcomingTasks.length=0;rewardedMilestones.clear();
   if (document.hidden) session.pause();
-  readingGenerator = new ReadingGenerator({levelId: selection.levelId, syllables: selection.syllables,practiceMode});
+  readingGenerator = new ReadingGenerator({levelId: selection.levelId, syllables: selection.syllables,practiceMode,syllableWeights:learningUi.weights()});
   lastAdvance = -Infinity;
   lastBack = -Infinity;
   clockInterval = setInterval(updatePracticeHud, 250);
@@ -363,14 +386,17 @@ function updatePracticeHud() {
   const values = { 'completed-count': String(state.count), 'completed-label': state.count === 1 ? 'Silbe gelesen' : 'Silben gelesen', 'elapsed-time': formatPracticeTime(state.elapsedMs), 'practice-speed': formatReadingSpeed(state.syllablesPerMinute) };
   for (const [id, value] of Object.entries(values)) if ($(id).textContent !== value) $(id).textContent = value;
 }
-function advanceChain(expectedChain=null){
+function advanceChain(expectedChain=null,source='manual'){
   if(expectedChain&&expectedChain!==currentChain)return;
   if (game.hidden || document.hidden || !session.active || session.since===null || videoReward.active || performance.now() - lastAdvance < 220) return;
   autoReader.pause();resetSpeechFeedback();
   lastAdvance = performance.now();
   const previous=session.count;
   session.complete(currentChain.count);
+  const elapsedMs=Math.min(86400000,Math.max(0,Math.round(session.tasks.at(-1)?.elapsedMs||0)));
+  learningTasks.push({syllables:currentChain.syllables.map(part=>part.toLowerCase()),elapsedMs,timed:taskCanTime&&!taskInterrupted&&elapsedMs>=200&&elapsedMs<=10000,source:source==='auto'?'auto':'manual'});
   completedTasks.push(currentChain);
+  if(learningTasks.length>=2000){finishPractice();return;}
   const milestone=rewardMilestone(previous,session.count);
   if(videoRewardEnabled&&milestone!==null&&!rewardedMilestones.has(milestone)){
     rewardedMilestones.add(milestone);
@@ -384,6 +410,7 @@ chainButton.addEventListener('click',()=>advanceChain());
 $('back-button').addEventListener('click',()=>{
   if(game.hidden||document.hidden||videoReward.active||!completedTasks.length||performance.now()-lastBack<220)return;
   if(!session.undo())return;
+  learningTasks.pop();
   autoReader.pause();resetSpeechFeedback();
   lastBack=performance.now();lastAdvance=lastBack;reward.stop();
   upcomingTasks.push(currentChain);showChain(completedTasks.pop());
@@ -398,13 +425,15 @@ function continueReading(){
   updatePracticeHud();chainButton.focus({preventScroll:true});
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { session.pause(); reward.stop();videoReward.suspend();autoReader.pause(); }
+  if (document.hidden) { taskInterrupted=true;session.pause(); reward.stop();videoReward.suspend();autoReader.pause(); }
   else if (!game.hidden) {if(videoReward.active)videoReward.resume();else{session.resume();autoReader.resume();}}
+  else void learningUi.sync.run();
   updatePracticeHud();
 });
-window.addEventListener('pagehide', () => { session.pause(); reward.stop();videoReward.suspend();autoReader.pause(); });
+window.addEventListener('pagehide', () => { taskInterrupted=true;session.pause(); reward.stop();videoReward.suspend();autoReader.pause(); });
 window.addEventListener('pageshow', () => { if (!game.hidden && !document.hidden) {if(videoReward.active)videoReward.resume();else{session.resume();autoReader.resume();}} });
-$('settings-button').addEventListener('click', () => {
+function finishPractice(){
+  if(game.hidden||pendingFinish)return;
   session.stop(); reward.stop(); clearInterval(clockInterval); clockInterval = null;
   autoReader.disable();resetSpeechFeedback();clearSpeechObservation();
   videoReward.cancel();
@@ -415,8 +444,28 @@ $('settings-button').addEventListener('click', () => {
   $('calm-badge').hidden = false;
   $('app-footer').hidden = false;
   document.body.classList.remove('game-mode');
-  levelSelect.focus({ preventScroll: true });
-});
+  if(learningTasks.length){
+    pendingFinish=buildSession({reader:learningReader,startedAt:learningStarted,finishedAt:new Date().toISOString(),levelId:learningLevel,practiceMode:learningMode,tasks:learningTasks});
+    if(!pendingFinish){$('learning-status').textContent='Die Übung konnte nicht zusammengefasst werden. Die App bitte geöffnet lassen.';return;}
+    $('finish-reader').value=learningReader;$('finish-summary').textContent=`${session.count} Silben geschafft. Das war eine schöne Leserunde!`;
+    $('finish-error').hidden=true;$('finish-dialog').showModal();
+  }else{learningUi.render();void learningUi.sync.run();levelSelect.focus({preventScroll:true});}
+}
+function saveFinishedPractice(upload){
+  if(!pendingFinish)return;
+  const data={...pendingFinish,reader:$('finish-reader').value};
+  const result=learningHistory.save(data,{upload});
+  if(!result?.ok){$('finish-error').textContent='Speichern hat nicht geklappt. Bitte Speicherplatz prüfen. Deine Übung bleibt geöffnet; du kannst es erneut versuchen.';$('finish-error').hidden=false;return;}
+  pendingFinish=null;learningTasks.length=0;$('finish-dialog').close();
+  if(learningUi.reader!==data.reader){const input=form.querySelector(`input[name="reader"][value="${data.reader}"]`);input.checked=true;input.dispatchEvent(new Event('change',{bubbles:true}));}
+  learningUi.saved(upload);levelSelect.focus({preventScroll:true});
+}
+$('settings-button').addEventListener('click',finishPractice);
+$('finish-button').addEventListener('click',finishPractice);
+$('finish-local').addEventListener('click',()=>saveFinishedPractice(false));
+$('finish-upload').addEventListener('click',()=>saveFinishedPractice(true));
+$('finish-dialog').addEventListener('cancel',event=>{event.preventDefault();saveFinishedPractice(false);});
+setInterval(()=>{if(game.hidden&&!document.hidden)void learningUi.sync.run();},45000);
 $('fullscreen-button').addEventListener('click', () => {
   if (document.fullscreenElement) {
     document.exitFullscreen().catch(() => {});

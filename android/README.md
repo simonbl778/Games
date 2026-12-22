@@ -4,8 +4,7 @@ Dieser Ordner beschreibt den Silbengenerator. Die eigenständige Blitzblickzahle
 
 Die kleine native Hülle zeigt das bestehende Spiel in Androids System-WebView.
 Das Spiel wird über einen abgefangenen HTTPS-Ursprung vollständig aus den
-eingebetteten APK-Assets geladen. Es gibt keine Internetberechtigung, keine
-externen Bibliotheken und keine JavaScript-Schnittstelle zu Android.
+eingebetteten APK-Assets geladen. Der WebView bleibt gegen externe Netzwerklasten gesperrt. Native Schnittstellen steuern den lokalen Videoplayer, optionale Offline-Spracherkennung und ab 1.15.0 den optionalen WLAN-Abgleich mit einem gekoppelten Raspberry Pi. Dazu kommen INTERNET und ACCESS_NETWORK_STATE als normale Berechtigungen; Sprachaufnahmen werden weder gespeichert noch übertragen. Es werden keine externen Android-Bibliotheken eingebunden.
 
 Oberfläche, Silbenlogik und Auswahl kommen aus `docs/silbengenerator/`.
 Nur in der gebauten Kopie entfallen die Web-App-Installation und der Service

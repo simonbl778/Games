@@ -1,5 +1,5 @@
 import {getLevel} from './curriculum.js';
-import {generateChain, getMinSyllables, validateMaxSyllables} from './generator.js';
+import {generateChain, getMinSyllables, validateMaxSyllables, normalizeSyllableWeights, syllableWeight} from './generator.js';
 import {WORDS} from './words.js';
 import {readingUnits, hasLearnedUnits, hasUnlearnedCombination} from './reading-units.js';
 import {normalizePracticeMode, practicePlan, wordPattern, wordInterval} from './reading-plan.js';
@@ -41,8 +41,9 @@ function wordWeight(word,target){
   return length/(1+0.15*clusters+0.025*Math.max(0,word.text.length-7));
 }
 
-function weightedWord(pool,target,random){
-  const weights=pool.map(word=>wordWeight(word,target));
+function weightedWord(pool,target,random,syllableWeights){
+  const weights=pool.map(word=>wordWeight(word,target)*
+    word.syllables.reduce((sum,part)=>sum+syllableWeight(part,syllableWeights),0)/word.syllables.length);
   let draw=randomValue(random)*weights.reduce((sum,weight)=>sum+weight,0);
   for(let index=0;index<pool.length;index++){
     draw-=weights[index];if(draw<0)return pool[index];
@@ -51,11 +52,12 @@ function weightedWord(pool,target,random){
 }
 
 export class ReadingGenerator{
-  constructor({levelId='previous',syllables=getLevel(levelId).syllables,practiceMode='auto',random=Math.random}={}){
+  constructor({levelId='previous',syllables=getLevel(levelId).syllables,practiceMode='auto',random=Math.random,syllableWeights={}}={}){
     if(typeof random!=='function')throw new TypeError('Die Zufallsquelle muss eine Funktion sein.');
     const level=getLevel(levelId);
     this.levelId=level.id;this.practiceMode=normalizePracticeMode(practiceMode);
     this.syllables=[...syllables];
+    this.syllableWeights=normalizeSyllableWeights(syllableWeights);
     this.learnedUnits=new Set(this.syllables.flatMap(readingUnits));
     if(level.units)this.learnedUnits=new Set([...this.learnedUnits].filter(unit=>level.units.includes(unit)));
     this.focusUnits=new Set(level.focusUnits||[]);
@@ -82,13 +84,13 @@ export class ReadingGenerator{
     // Keep the new chapter content prominent even in a session containing only
     // real words. A short focused word need not compete with five-syllable words.
     if(focused.length&&randomValue(this.random)<0.65)pool=focused;
-    return this.asWord(weightedWord(pool,plan.wordTarget,this.random));
+    return this.asWord(weightedWord(pool,plan.wordTarget,this.random,this.syllableWeights));
   }
 
   practiceChain(plan,allowed){
     for(let attempt=0;attempt<8;attempt++){
       const chain=generateChain(plan.chainMaximum,{random:this.random,previousText:this.previousText,
-        syllables:this.syllables,preferredSyllables:this.preferredSyllables,learnedUnits:this.learnedUnits});
+        syllables:this.syllables,preferredSyllables:this.preferredSyllables,learnedUnits:this.learnedUnits,syllableWeights:this.syllableWeights});
       const recognized=BY_TEXT.get(chain.text.toLowerCase());
       if(!recognized&&!(chain.count>1&&isUnreviewedForm(chain.text)))return {...chain,isWord:false};
       const permitted=this.byText.get(chain.text.toLowerCase());

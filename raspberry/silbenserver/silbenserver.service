@@ -1,0 +1,22 @@
+[Unit]
+Description=Silbengenerator WLAN-Statistik (HTTPS)
+After=network.target
+
+[Service]
+Type=simple
+User=silbenserver
+Group=silbenserver
+ExecStart=/usr/bin/python3 /opt/silbenserver/server.py --state-dir /var/lib/silbenserver serve
+WorkingDirectory=/opt/silbenserver
+UMask=0077
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/silbenserver
+RestrictAddressFamilies=AF_INET AF_UNIX
+
+[Install]
+WantedBy=multi-user.target
