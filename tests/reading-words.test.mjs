@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {LEVELS, getLevel} from '../docs/silbengenerator/curriculum.js';
 import {ReadingGenerator, availableWords, wordInterval} from '../docs/silbengenerator/reading-generator.js';
 import {WORDS} from '../docs/silbengenerator/words.js';
-import {hasLearnedUnits} from '../docs/silbengenerator/reading-units.js';
+import {hasLearnedUnits,isWholeWordBlock} from '../docs/silbengenerator/reading-units.js';
 import {practicePlan,normalizePracticeMode} from '../docs/silbengenerator/reading-plan.js';
 import {layoutSchoolChain} from '../docs/silbengenerator/school-script.js';
 
@@ -176,7 +176,7 @@ test('jedes Kapitel von Teil A enthält alle freigegebenen Wörter; Listen bleib
    const texts=new Set(words.map(word=>word.text));
    for(const text of previous)assert.ok(texts.has(text),`${level.title}: ${text} verloren`);
    for(const word of words){
-    assert.ok(hasLearnedUnits(word,new Set(level.units)),`${level.title}: ${word.text} noch nicht lesbar`);
+    assert.ok(hasLearnedUnits(word,new Set(level.units))||isWholeWordBlock(word,level.wholeWordBlocks),`${level.title}: ${word.text} noch nicht lesbar`);
     assert.ok(word.count<=maximum);
    }
    if(level.number>=7)assert.deepEqual(texts,new Set(WORDS.filter(word=>word.firstLevel<=level.number&&word.count<=maximum).map(word=>word.text)));

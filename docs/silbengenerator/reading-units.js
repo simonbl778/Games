@@ -22,6 +22,15 @@ export function hasLearnedUnits(word, learned) {
     ['ng', 'nk', 'chs'].every(group => !word.text.toLowerCase().includes(group) || learned.has(group));
 }
 
+/** An explicitly introduced whole book word never grants its individual sounds. */
+export function isWholeWordBlock(word, blocks=[]) {
+  if(word?.count!==1||!Array.isArray(word.syllables)||word.syllables.length!==1||
+    typeof word.text!=='string'||typeof word.syllables[0]!=='string')return false;
+  const text=word.text.toLowerCase();
+  return word.syllables[0].toLowerCase()===text&&
+    (blocks instanceof Set?blocks.has(text):Array.isArray(blocks)&&blocks.includes(text));
+}
+
 /** Includes newly formed combinations across syllable boundaries. */
 export function hasUnlearnedCombination(text, learned) {
   return readingUnits(text).some(unit => unit.length > 1 && !learned.has(unit));

@@ -11,7 +11,7 @@ const chapters = [
   ['a04','A','Mama','Ma ma · am, im, um, om',{blocks:['ma','am','im','um','om'],vowels:['a']}],
   ['a05','A','Memo','Me me · em',{blocks:['me','em'],vowels:['e']}],
   ['a06','A','A, E, I, O, U','A E I O U',{vowels:['a','e','i','o','u']}],
-  ['a07','A','Lama','La la …',{onsets:['l']}],
+  ['a07','A','Lama','La la … · ist',{onsets:['l'],wholeWordBlocks:['ist']}],
   ['a08','A','Toto und Tila','Ta ta …',{onsets:['t']}],
   ['a09','A','Ri ra ru','Ri ri …',{onsets:['r']}],
   ['a10','A','Sumsumsum','Sa sa …',{onsets:['s']}],
@@ -47,7 +47,8 @@ const chapters = [
   ['b21','B','Wuses Brotchips','Wiederholen',{}],
 ];
 
-const blocks=new Set(), vowels=new Set(), onsets=new Set(), endings=new Set();
+const blocks=new Set(), vowels=new Set(), onsets=new Set(), endings=new Set(), wholeWordBlocks=new Set();
+const version3Defaults=new Map();
 export const LEVELS=Object.freeze([
   Object.freeze({id:'previous',part:'',number:0,title:'Bisherige Auswahl',introduction:'Mo, Mi, Mu, i, o, u, a',syllables:Object.freeze(SYLLABLES.map(s=>s.toLowerCase()))}),
   ...chapters.map(([id,part,title,introduction,added],index)=>{
@@ -55,6 +56,7 @@ export const LEVELS=Object.freeze([
     for(const s of added.vowels||[])vowels.add(s);
     for(const s of added.onsets||[])onsets.add(s);
     for(const s of added.endings||[])endings.add(s);
+    for(const word of added.wholeWordBlocks||[])wholeWordBlocks.add(word);
     const pool=new Set([...blocks,...vowels]);
     for(const onset of onsets)for(const vowel of vowels){
       // qu already includes u; avoid quu and awkward umlaut/diphthong combinations.
@@ -74,13 +76,18 @@ export const LEVELS=Object.freeze([
       if(word.firstLevel>index+1||/mm/i.test(word.text)||!hasLearnedUnits(word,learnedUnits))continue;
       for(const syllable of word.syllables)pool.add(syllable.toLowerCase());
     }
+    // Keep the historical defaults before adding the book's whole-word block.
+    // Knowing "ist" as one block does not introduce generic S/T sounds early.
+    version3Defaults.set(id,Object.freeze([...pool]));
+    for(const word of wholeWordBlocks)pool.add(word);
     const focusUnits=Object.freeze([...(added.onsets||[]),...(added.vowels||[]),...(added.endings||[])]);
-    return Object.freeze({id,part,number:index+1,title,introduction,legacySyllables,units:Object.freeze([...learnedUnits]),focusUnits,syllables:Object.freeze([...pool])});
+    return Object.freeze({id,part,number:index+1,title,introduction,legacySyllables,units:Object.freeze([...learnedUnits]),
+      wholeWordBlocks:Object.freeze([...wholeWordBlocks]),focusUnits,syllables:Object.freeze([...pool])});
   }),
 ]);
 export const DEFAULT_LEVEL='previous';
 const byId=new Map(LEVELS.map(level=>[level.id,level]));
-const SELECTION_VERSION=3;
+const SELECTION_VERSION=4;
 export function getLevel(id){return byId.get(id)||byId.get(DEFAULT_LEVEL);}
 export function normalizeSelection(input){
   const level=getLevel(input?.levelId);
@@ -99,8 +106,9 @@ export function readSelection(storage){
       const requested=new Set(saved.syllables);
       const matches=defaults=>requested.size===defaults.length&&defaults.every(s=>requested.has(s));
       // Only a complete historical default gains new word syllables. A custom
-      // subset keeps every deselection, including after saving with version 3.
-      if(matches(oldDefaults)||(saved?.version!==2&&matches(previousDefaults))){
+      // version-3 subset must not be mistaken for an older default selection.
+      if(saved.version===3?matches(version3Defaults.get(level.id)):
+        matches(oldDefaults)||(saved?.version!==2&&matches(previousDefaults))){
         return normalizeSelection({levelId:level.id});
       }
     }

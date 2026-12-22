@@ -3,7 +3,7 @@ import {readFileSync, writeFileSync} from 'node:fs';
 import {LEVELS} from '../docs/silbengenerator/curriculum.js';
 import {availableWords} from '../docs/silbengenerator/reading-generator.js';
 import {WORDS} from '../docs/silbengenerator/words.js';
-import {hasLearnedUnits} from '../docs/silbengenerator/reading-units.js';
+import {hasLearnedUnits,isWholeWordBlock} from '../docs/silbengenerator/reading-units.js';
 
 const root=new URL('../',import.meta.url);
 const baseline=JSON.parse(readFileSync(new URL('reports/word-audit-baseline-1.8.0.json',root)));
@@ -18,7 +18,7 @@ const rows=LEVELS.filter(level=>level.part==='A').map(level=>{
   const texts=new Set(words.map(word=>word.text));
   for(const text of previous)assert.ok(texts.has(text),`${level.title}: ${text} verloren`);
   for(const word of words){
-    assert.ok(hasLearnedUnits(word,new Set(level.units)),`${word.text}: unbekannter Lerninhalt`);
+    assert.ok(hasLearnedUnits(word,new Set(level.units))||isWholeWordBlock(word,level.wholeWordBlocks),`${word.text}: unbekannter Lerninhalt`);
     assert.ok(word.syllables.every(part=>level.syllables.includes(part.toLowerCase())));
     assert.ok(!/mm/i.test(word.text));
   }

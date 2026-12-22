@@ -1,4 +1,4 @@
-Silbengenerator - Videobelohnung nach gelesenen Silben 1.15.0
+Silbengenerator 1.15.1
 
 1. APK auf das Android-Handy herunterladen und oeffnen.
 2. Ist bereits eine APK ab Version 1.1.0 installiert: normal darueber installieren.
@@ -81,7 +81,7 @@ ist der Silbenmix moeglich; der reine Wortmodus braucht weitere Bausteine.
 Die gespeicherten Stufen, Zaehler, Timer, Belohnungsklang und Schriften
 bleiben erhalten. Alle Woerter und Spieldateien funktionieren offline.
 
-Nach der Installation steht unten auf der Startseite: Version 1.15.0.
+Nach der Installation steht unten auf der Startseite: Version 1.15.1.
 
 
 NEU: Auto-Bewertung im Spiel
@@ -128,3 +128,11 @@ Den dort erzeugten privaten Verbindungscode auf jedem Handy unter
 gekoppelten Pi abgleichen; kein Mobilfunk, keine Cloud, keine Sprachaufnahmen.
 Ohne Pi bleiben freigegebene Runden bis zum spaeteren Abgleich auf dem Handy.
 Die Browser-Version unterstuetzt den Lesegarten lokal, ohne Pi-Abgleich.
+
+
+NEU IN 1.15.1: IST AB KAPITEL LAMA
+Ab der L-Stufe (Kapitel 7) kommt "ist" als eigener Lesebaustein dazu.
+"im" und "am" sind dort bereits enthalten. "ist" bleibt als echtes Wort
+kleingeschrieben, zaehlt eine Silbe und ist einzeln abwaehlbar.
+Vollstaendige gespeicherte Standardauswahlen erhalten die Ergaenzung einmalig.
+Die neue APK ueber die vorhandene App installieren; gespeicherte Daten bleiben.

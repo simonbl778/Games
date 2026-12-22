@@ -1,7 +1,7 @@
 import {getLevel} from './curriculum.js';
 import {generateChain, getMinSyllables, validateMaxSyllables, normalizeSyllableWeights, syllableWeight} from './generator.js';
 import {WORDS} from './words.js';
-import {readingUnits, hasLearnedUnits, hasUnlearnedCombination} from './reading-units.js';
+import {readingUnits, hasLearnedUnits, hasUnlearnedCombination, isWholeWordBlock} from './reading-units.js';
 import {normalizePracticeMode, practicePlan, wordPattern, wordInterval} from './reading-plan.js';
 import {isUnreviewedForm} from './lexicon/word-guard.js';
 
@@ -14,9 +14,11 @@ export function availableWords(levelId,selected=getLevel(levelId).syllables,maxi
   validateMaxSyllables(maximum);
   const level=getLevel(levelId);
   const selectedSet=new Set(selected.map(part=>part.toLowerCase()));
-  const activeUnits=new Set([...selectedSet].flatMap(readingUnits));
+  const activeUnits=new Set([...selectedSet].flatMap(readingUnits).filter(unit=>!level.units||level.units.includes(unit)));
+  const wholeWords=new Set((level.wholeWordBlocks||[]).filter(word=>selectedSet.has(word)));
   return WORDS.filter(word=>word.firstLevel<=(level.number||4)&&word.count<=maximum&&!/mm/i.test(word.text)&&
-    hasLearnedUnits(word,activeUnits)&&word.syllables.every(part=>selectedSet.has(part.toLowerCase())));
+    (hasLearnedUnits(word,activeUnits)||isWholeWordBlock(word,wholeWords))&&
+    word.syllables.every(part=>selectedSet.has(part.toLowerCase())));
 }
 
 function randomValue(random){

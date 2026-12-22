@@ -20,11 +20,11 @@ Eine große Silbenkette lesen, antippen und weiterlesen.
 ## Spielen
 
 **Eigenständige Silbengenerator-App ohne ChatGPT-Anmeldung:**
-[APK direkt über die Spielseite herunterladen](https://silbengenerator-simonbl778.simon-bl778.chatgpt.site/downloads/silbengenerator-1.15.0.apk) ·
-[GitHub-Download](https://github.com/simonbl778/Games/raw/refs/heads/main/docs/downloads/silbengenerator-1.15.0.apk).
+[APK direkt über die Spielseite herunterladen](https://silbengenerator-simonbl778.simon-bl778.chatgpt.site/downloads/silbengenerator-1.15.1.apk) ·
+[GitHub-Download](https://github.com/simonbl778/Games/raw/refs/heads/main/docs/downloads/silbengenerator-1.15.1.apk).
 Diese Datei lässt sich auch auf OneDrive ablegen und per Link weitergeben.
 Die App funktioniert ab Android 8 und von Anfang an vollständig offline.
-Version 1.15.0 lässt sich mit derselben Signatur über bestehende APKs ab 1.1.x installieren. Die Auto-Bewertung akzeptiert exakt erkannte ganze Wörter auch ohne optionale Android-Zusatzwerte; eine aufklappbare Rückmeldung zeigt, was das Handy tatsächlich erkannt hat. Bereits enthalten sind die Silbenfarben in der Wortliste, ein höherer Wortanteil ab der T-Stufe 8, eine Gewichtung der jeweils neuen Lerninhalte und eine Prüfung auf noch unbekannte Lautverbindungen über Silbengrenzen hinweg. Ab Kapitel 7 sind passende Wort- und Endsilben sichtbar auswählbar und im vollständigen Standard enthalten. Die Wortübersicht im Startmenü bleibt erhalten: Die Anzahl passender Wörter aus dem Spielwortschatz und eine aufklappbare Liste von A bis Z berücksichtigen Lernstufe, gewählte Silben und Höchstzahl. Namen und Spitznamen zählen mit. Auf der Startseite steht **Version 1.15.0**.
+Version 1.15.1 lässt sich mit derselben Signatur über bestehende APKs ab 1.1.x installieren. Die Auto-Bewertung akzeptiert exakt erkannte ganze Wörter auch ohne optionale Android-Zusatzwerte; eine aufklappbare Rückmeldung zeigt, was das Handy tatsächlich erkannt hat. Bereits enthalten sind die Silbenfarben in der Wortliste, ein höherer Wortanteil ab der T-Stufe 8, eine Gewichtung der jeweils neuen Lerninhalte und eine Prüfung auf noch unbekannte Lautverbindungen über Silbengrenzen hinweg. Ab Kapitel 7 sind passende Wort- und Endsilben sichtbar auswählbar und im vollständigen Standard enthalten. Die Wortübersicht im Startmenü bleibt erhalten: Die Anzahl passender Wörter aus dem Spielwortschatz und eine aufklappbare Liste von A bis Z berücksichtigen Lernstufe, gewählte Silben und Höchstzahl. Namen und Spitznamen zählen mit. Auf der Startseite steht **Version 1.15.1**.
 
 Neu in 1.12.1: Bei 67, 100, 167, 200, 267, 300 … bestätigten Silben in einer Übung erscheint der bereitgestellte 6–7-Videoclip (rund fünf Sekunden). Anschließend geht die Übung automatisch weiter. Während des Videos und beim Wechsel in den Hintergrund pausieren Übungszeit und Tempomessung. Der sichtbare Zähler zählt weiterhin Silben. Das Video ist standardmäßig eingeschaltet und im Startmenü abwählbar. Die Tonoption gilt auch für das Video; ohne Ton bleibt es stumm. Clip und Wiedergabe funktionieren in der APK und nach vollständiger Offline-Speicherung der Web-App ohne Internet. Bei einem Wiedergabefehler geht die Übung weiter; „Weiterlesen“ überspringt den Clip jederzeit. Wird eine Schwelle innerhalb einer Aufgabe überschritten, erscheint der Clip nach dem Bestätigen dieser Aufgabe. Pro Schwelle erscheint er genau einmal. Der Silbenzähler beginnt mit jeder neuen Übung bei null.
 
@@ -226,7 +226,7 @@ npm run check
 - [GitHub: Eine Pages-Website erstellen](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
 - [MDN: Grenzen der Orientierungssperre](https://developer.mozilla.org/en-US/docs/Web/API/ScreenOrientation/lock)
 
-Games 1.1.0 · Silbengenerator 1.15.0 · Rechnen Rico 1 (1.4.0) · 20. Dezember 2026
+Games 1.1.0 · Silbengenerator 1.15.1 · Rechnen Rico 1 (1.4.0) · 20. Dezember 2026
 
 ## Lernstufen und Motivation ab Version 1.5.0
 
@@ -321,3 +321,8 @@ Bisher selten geübte oder langsamere Silben erhalten eine begrenzte höhere Aus
 [Installierbarer Raspberry-Server mit Anleitung](docs/downloads/Silbengenerator-Raspberry-1.15.0.zip) · [Serverdokumentation](raspberry/silbenserver/README.md). Auf dem Pi läuft ein kleiner HTTPS-/SQLite-Dienst ohne Cloud. Der dort erzeugte private Verbindungscode wird einmal je Handy unter „Raspberry Pi verbinden“ eingetragen. Android prüft das fest gekoppelte Zertifikat und bindet die Verbindung ausschließlich an ein WLAN und private Netzwerkadressen; es gibt keinen Mobilfunk- oder Online-Ersatz. Der WebView bleibt für fremde Netzwerkzugriffe gesperrt. Browser speichern den Lesegarten lokal, der Raspberry-Abgleich ist nur in der Android-APK verfügbar.
 
 Beim Start, nach Rückkehr in die Auswahl und während geöffneter Auswahl wird der erreichbare gekoppelte Pi abgeglichen. Nur ausdrücklich freigegebene neue Runden werden hochgeladen; bereits geteilte Runden werden heruntergeladen. Unveränderliche Übungs-IDs verhindern doppelte Zählung bei Wiederholungen und mehreren Handys. Widersprüchliche Daten, voller Speicher und unpassende Serverantworten werden nicht als erfolgreicher Abgleich ausgegeben. Es werden ausschließlich Leserkennung, Tages-/Rundenzeiten, Stufe und bestätigte Silben mit grober Aufgabendauer gespeichert, keine Audioaufnahmen oder erkannten Sprachtexte. Der private Verbindungscode, Datenbank und Server-Schlüssel gehören nicht ins öffentliche Repository oder Setup-ZIP.
+
+
+## „ist“ ab der L-Stufe, Version 1.15.1
+
+In Kapitel 7 „Lama“ ist zusätzlich zu den bereits enthaltenen „im“ und „am“ der zusammenhängende Lesebaustein **ist** standardmäßig auswählbar. Das echte Wort erscheint kleingeschrieben und zählt als genau eine Silbe; eine bewusste Abwahl bleibt verbindlich. Gespeicherte vollständige Standardauswahlen bekommen den neuen Baustein einmalig, eigene eingeschränkte Auswahlen bleiben erhalten. Die Sonderfreigabe gilt genau diesem ganzen Wort und zieht keine weiteren S-/T-Silben oder späteren Lautverbindungen vor.

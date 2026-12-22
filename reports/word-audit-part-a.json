@@ -1,6 +1,6 @@
 {
-  "version": "1.11.0",
-  "date": "2026-12-14",
+  "version": "1.15.1",
+  "date": "2026-12-22",
   "scope": "Arbeitsheft Teil A, Kapitel 1–19; vollständige Silbenauswahl; kumulative Anzahl bis zur jeweiligen Höchstzahl",
   "definition": "Eindeutige Schreibungen im redaktionellen Spielwortschatz, einschließlich Namen, Spitznamen, Plural- und Verbformen. Keine vollständige Zählung der deutschen Sprache. Wörter mit mm sind auf Elternwunsch ausgeschlossen.",
   "rows": [
@@ -210,7 +210,7 @@
       "id": "a07",
       "number": 7,
       "title": "Lama",
-      "introduction": "La la …",
+      "introduction": "La la … · ist",
       "before": [
         3,
         24,
@@ -219,11 +219,11 @@
         24
       ],
       "counts": [
-        7,
-        48,
-        52,
-        54,
-        54
+        8,
+        49,
+        53,
+        55,
+        55
       ],
       "introduced": [
         "Aal",
@@ -247,6 +247,7 @@
         "Elma",
         "Emil",
         "Emilia",
+        "ist",
         "Lama",
         "Lea",
         "Leo",
@@ -268,7 +269,7 @@
         "Ole",
         "Uli"
       ],
-      "syllableChoices": 31,
+      "syllableChoices": 32,
       "words": [
         "Aal",
         "Aale",
@@ -293,6 +294,7 @@
         "Emil",
         "Emilia",
         "im",
+        "ist",
         "Lama",
         "Lea",
         "Leo",
@@ -339,11 +341,11 @@
         29
       ],
       "counts": [
-        21,
-        87,
-        98,
-        100,
-        100
+        22,
+        88,
+        99,
+        101,
+        101
       ],
       "introduced": [
         "alt",
@@ -393,7 +395,7 @@
         "Uta",
         "Ute"
       ],
-      "syllableChoices": 57,
+      "syllableChoices": 58,
       "words": [
         "Aal",
         "Aale",
@@ -429,6 +431,7 @@
         "Emil",
         "Emilia",
         "im",
+        "ist",
         "Lama",
         "Lea",
         "Leo",
@@ -510,11 +513,11 @@
         31
       ],
       "counts": [
-        31,
-        130,
-        147,
-        151,
-        151
+        32,
+        131,
+        148,
+        152,
+        152
       ],
       "introduced": [
         "aller",
@@ -569,7 +572,7 @@
         "Tritte",
         "Turm"
       ],
-      "syllableChoices": 86,
+      "syllableChoices": 87,
       "words": [
         "Aal",
         "Aale",
@@ -622,6 +625,7 @@
         "irre",
         "irrt",
         "Irrtum",
+        "ist",
         "Lama",
         "Lara",
         "Lea",
@@ -755,7 +759,6 @@
         "es",
         "esse",
         "isst",
-        "ist",
         "las",
         "lasse",
         "lasst",
