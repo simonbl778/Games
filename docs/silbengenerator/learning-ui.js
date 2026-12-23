@@ -3,23 +3,28 @@ import {ReadingSync} from './reading-sync.js';
 
 const localDay=date=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 const garden=name=>`${name.endsWith('s')?`${name}’`:`${name}s`} Lesegarten`;
-const messages={unsupported:'Die Raspberry-Verbindung ist in der Android-App verfügbar. Hier bleibt alles auf diesem Gerät.',
-  'not-configured':'Noch kein Raspberry Pi verbunden. Freigegebene Übungen warten auf diesem Handy.',
-  ready:'Raspberry Pi verbunden. Abgleich erfolgt, wenn er im WLAN erreichbar ist.',
-  syncing:'Mit deinem Raspberry Pi abgleichen …',synced:'Mit deinem Raspberry Pi abgeglichen.',
-  'wifi-required':'Kein passendes WLAN. Freigegebene Übungen bleiben bis zum nächsten Abgleich hier.',
-  unreachable:'Raspberry Pi gerade nicht erreichbar. Deine Übungen bleiben hier gespeichert.',
-  'pairing-invalid':'Der Verbindungscode ist ungültig. Bitte vollständig vom Raspberry Pi übernehmen.',
-  'server-mismatch':'Der erreichte Server passt nicht zur gespeicherten Raspberry-Verbindung.',
-  'invalid-data':'Der Abgleich wurde wegen unpassender Daten nicht übernommen. Die lokalen Übungen bleiben erhalten.',
-  storage:'Die empfangenen Daten konnten hier nicht gespeichert werden. Bitte Speicherplatz prüfen.',
-  busy:'Ein Abgleich läuft gerade. Bitte kurz warten.'};
+const messages={unsupported:'Nur in der installierten Android-App (APK) verfügbar. Im Browser und in der Web-App bleiben deine Übungen auf diesem Gerät.',
+  'not-configured':'Noch kein Verbindungscode gespeichert. Füge den vollständigen Code vom Raspberry Pi ein.',
+  ready:'Verbindungscode gespeichert; Abgleich noch nicht bestätigt.',
+  pairing:'Verbindungscode wird geprüft und gespeichert. Bitte kurz warten.',
+  syncing:'Freigegebene Übungen und Lesestand werden mit deinem Raspberry Pi abgeglichen. Bitte kurz warten.',
+  synced:'Der gemeinsame Lesestand wurde vollständig übernommen. Alle freigegebenen Übungen sind auf dem Raspberry Pi angekommen.',
+  'wifi-required':'Verbinde das Handy mit dem WLAN deines Raspberry Pi. Freigegebene Übungen bleiben bis dahin hier gespeichert.',
+  unreachable:'Raspberry Pi nicht erreichbar. Prüfe, ob er eingeschaltet ist und der Silbenserver im selben WLAN läuft. Deine Übungen bleiben hier gespeichert.',
+  'pairing-invalid':'Der Verbindungscode ist ungültig. Kopiere ihn noch einmal vollständig vom Raspberry Pi, am besten mit SILBEN1: am Anfang.',
+  'server-mismatch':'Server oder Zertifikat passen nicht zum gespeicherten Code. Übernimm den aktuellen Verbindungscode direkt von deinem Raspberry Pi.',
+  'invalid-data':'Die Daten konnten nicht sicher abgeglichen werden. Bitte App und Silbenserver-Version prüfen. Die lokalen Übungen bleiben erhalten.',
+  storage:'Die empfangenen Daten konnten auf diesem Handy nicht gespeichert werden. Bitte freien Speicherplatz prüfen. Deine Übungen bleiben erhalten.',
+  interrupted:'Der Abgleich wurde unterbrochen. Versuche ihn noch einmal, wenn die App geöffnet und der Raspberry Pi im WLAN erreichbar ist.',
+  busy:'Ein Abgleich oder eine Code-Prüfung läuft bereits. Bitte kurz warten.'};
+const neutralCodes=new Set(['unsupported','not-configured','ready','pairing','syncing','synced','busy']);
+const timeFormat=new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 
 export class LearningUi {
   constructor({history,storage,onReaderChange=()=>{},onSynced=()=>{},getSyllables=()=>[]}={}){
     this.history=history;this.storage=storage;this.onReaderChange=onReaderChange;this.onSynced=onSynced;this.getSyllables=getSyllables;
     this.$=id=>document.getElementById(id);this.month=new Date();this.month.setDate(1);
-    this.sync=new ReadingSync({history,onState:state=>this.syncState(state)});
+    this.sync=new ReadingSync({history,storage,onState:state=>this.syncState(state)});
     let reader='';try{reader=storage?.getItem('silbengenerator.reader')||'';}catch{/* Optional preference. */}
     if(READERS.some(value=>value.id===reader))document.querySelector(`input[name="reader"][value="${reader}"]`).checked=true;
     for(const input of document.querySelectorAll('input[name="reader"]'))input.addEventListener('change',()=>{
@@ -33,15 +38,15 @@ export class LearningUi {
     this.$('statistics-reader').addEventListener('change',()=>this.renderStatistics());
     this.$('calendar-previous').addEventListener('click',()=>this.moveMonth(-1));
     this.$('calendar-next').addEventListener('click',()=>this.moveMonth(1));
-    this.$('pi-connect').addEventListener('click',async()=>{
-      try{await this.sync.configure(this.$('pi-code').value);this.$('pi-code').value='';await this.sync.run();}
-      catch(error){this.syncState({code:error.message,supported:!!this.sync.bridge,configured:this.sync.configured});}
-    });
-    this.$('pi-disconnect').addEventListener('click',async()=>{
-      try{await this.sync.clear();this.$('pi-code').value='';}
-      catch(error){this.syncState({code:error.message,supported:!!this.sync.bridge,configured:this.sync.configured});}
-    });
-    this.$('pi-sync').addEventListener('click',()=>{void this.sync.run();});
+    this.$('pi-connect').addEventListener('click',()=>this.manualSync(async()=>{
+      if(await this.sync.configure(this.$('pi-code').value)){
+        this.$('pi-code').value='';await this.sync.run();
+      }
+    }));
+    this.$('pi-disconnect').addEventListener('click',()=>this.manualSync(async()=>{
+      await this.sync.clear();this.$('pi-code').value='';
+    }));
+    this.$('pi-sync').addEventListener('click',()=>this.manualSync(()=>this.sync.run()));
     window.addEventListener('online',()=>{if(document.getElementById('game-screen').hidden)void this.sync.run();});
     window.addEventListener('storage',()=>this.render());
     this.render();void this.sync.check().then(available=>{if(available)void this.sync.run();});
@@ -49,14 +54,49 @@ export class LearningUi {
   get reader(){return document.querySelector('input[name="reader"]:checked')?.value||'';}
   summary(reader=this.reader){return aggregateHistory(this.history.list(),reader);}
   weights(){return Object.fromEntries(this.summary().syllables.map(row=>[row.syllable,row.weight]));}
+  async manualSync(action){
+    try{await action();}
+    catch(error){this.syncState({code:error.message,supported:!!this.sync.bridge,configured:this.sync.configured,
+      lastSuccessAt:this.sync.lastSuccessAt??null});}
+    // Automatic checks only update text. A manual result can reveal itself,
+    // unless the user has since started reading or put the app in the background.
+    if(!this.$('game-screen').hidden||document.hidden)return;
+    this.$('pi-settings').open=true;
+    const feedback=this.$('sync-feedback');
+    feedback.focus({preventScroll:true});feedback.scrollIntoView?.({block:'nearest',behavior:'auto'});
+  }
   syncState(state){
-    const pending=Number.isInteger(state.pending)?state.pending:this.history.pending().length;
-    this.$('sync-status').textContent=(messages[state.code]||messages.unreachable)+(pending?` ${pending} freigegebene ${pending===1?'Übung wartet':'Übungen warten'} auf Abgleich.`:'');
-    this.$('pi-connect').disabled=!state.supported||state.code==='syncing';
-    this.$('pi-code').disabled=!state.supported||state.code==='syncing';
-    this.$('pi-sync').disabled=!state.supported||!state.configured||state.code==='syncing';
-    this.$('pi-disconnect').disabled=!state.supported||!state.configured||state.code==='syncing';
-    if(state.code==='synced'){this.render();this.onSynced();}
+    const pending=Number.isInteger(state.pending)&&state.pending>=0?state.pending:this.history.pending().length;
+    const code=Object.hasOwn(messages,state.code)?state.code:'unreachable';
+    const success=code==='synced'&&pending===0,error=!neutralCodes.has(code);
+    const busy=['pairing','syncing','busy'].includes(code);
+    const titles={unsupported:'Nur in der Android-App verfügbar','not-configured':'Noch kein Verbindungscode',
+      ready:'Verbindungscode gespeichert',pairing:'Verbindungscode wird geprüft …',syncing:'Abgleich läuft …',
+      busy:'Bitte kurz warten',synced:success?'Erfolgreich abgeglichen':'Abgleich noch offen'};
+    const title=error?'Abgleich fehlgeschlagen':titles[code];
+    const icon=success?'✓':error?'!':'';
+    const feedback=this.$('sync-feedback'),badge=this.$('sync-badge');
+    for(const node of [feedback,badge]){
+      node.classList.toggle('is-success',success);node.classList.toggle('is-error',error);
+    }
+    feedback.setAttribute('role',error?'alert':'status');feedback.setAttribute('aria-live',error?'assertive':'polite');
+    feedback.setAttribute('aria-busy',String(busy));
+    this.$('sync-feedback-title').textContent=`${icon?`${icon} `:''}${title}`;
+    this.$('sync-status').textContent=code==='synced'&&!success?'Weitere freigegebene Übungen warten noch auf einen vollständigen Abgleich.':messages[code];
+    this.$('sync-pending').textContent=pending?`${pending} freigegebene ${pending===1?'Übung wartet':'Übungen warten'} auf Abgleich.`:'Keine freigegebenen Übungen warten auf Übertragung.';
+    const labels={unsupported:'Android-App nötig','not-configured':'Noch kein Abgleich',ready:'Code gespeichert',
+      pairing:'Code wird geprüft …',syncing:'Abgleich läuft …',busy:'Bitte warten',synced:success?'✓ Abgeglichen':'Abgleich offen'};
+    badge.textContent=error?'! Abgleich fehlgeschlagen':labels[code];
+    const date=typeof state.lastSuccessAt==='string'?new Date(state.lastSuccessAt):null;
+    const last=date&&Number.isFinite(date.getTime())?`Letzter erfolgreicher Abgleich: ${timeFormat.format(date)} Uhr`:'Noch kein erfolgreicher Abgleich bestätigt.';
+    this.$('sync-last-success').textContent=last;
+    this.$('sync-last-success-summary').textContent=last;
+    this.$('sync-last-success-summary').hidden=!date||!Number.isFinite(date.getTime());
+    this.$('pi-connect').disabled=!state.supported||busy;
+    this.$('pi-code').disabled=!state.supported||busy;
+    this.$('pi-sync').disabled=!state.supported||!state.configured||busy;
+    this.$('pi-disconnect').disabled=!state.supported||!state.configured||busy;
+    if(success){this.render();this.onSynced();}
   }
   render(){
     const reader=READERS.find(value=>value.id===this.reader),summary=this.summary();
@@ -71,7 +111,7 @@ export class LearningUi {
   }
   saved(upload){
     this.$('learning-status').textContent=upload?'Übung gespeichert und für den Raspberry-Abgleich freigegeben.':'Übung nur auf diesem Handy gespeichert.';
-    this.render();if(upload)void this.sync.run();
+    this.render();if(upload)void this.manualSync(()=>this.sync.run());
   }
   moveMonth(direction){
     const next=new Date(this.month);next.setMonth(next.getMonth()+direction);

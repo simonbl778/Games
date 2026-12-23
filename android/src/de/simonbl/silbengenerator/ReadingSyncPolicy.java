@@ -5,6 +5,22 @@ import java.net.URI;
 
 /** Local endpoint syntax is checked without resolving any DNS name. */
 final class ReadingSyncPolicy {
+    /** Remove console wrapping only, before existing Base64/strict JSON checks. */
+    static String normalizeConnectionCode(String input) {
+        if (input == null || input.length() > 8192) return null;
+        StringBuilder compact = new StringBuilder(input.length());
+        for (int i = 0; i < input.length(); i++) {
+            char character = input.charAt(i);
+            if (character != ' ' && character != '\t' && character != '\r' && character != '\n') {
+                compact.append(character);
+            }
+        }
+        String code = compact.toString();
+        if (code.startsWith("SILBEN1:")) code = code.substring(8);
+        else if (code.startsWith("SILBEN1")) return null;
+        return code.matches("[A-Za-z0-9_-]+={0,2}") ? code : null;
+    }
+
     static URI endpoint(String input) {
         try {
             if (input == null || input.length() > 512 || !input.equals(input.trim())) return null;

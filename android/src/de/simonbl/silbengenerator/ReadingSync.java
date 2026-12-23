@@ -137,10 +137,8 @@ final class ReadingSync {
         if (destroyed) return;
         cancelCurrent();
         try {
-            if (connectionCode == null || connectionCode.length() > 8192) throw new Exception();
-            String code = connectionCode.trim();
-            if (code.startsWith("SILBEN1:")) code = code.substring(8);
-            if (code.length() == 0 || !code.matches("[A-Za-z0-9_-]+={0,2}")) throw new Exception();
+            String code = ReadingSyncPolicy.normalizeConnectionCode(connectionCode);
+            if (code == null) throw new Exception();
             byte[] decoded = Base64.decode(code, Base64.URL_SAFE | Base64.NO_WRAP);
             Pairing next = new Pairing(new JSONObject(utf8(decoded)));
             pairing = next;

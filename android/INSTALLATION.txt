@@ -1,4 +1,4 @@
-Silbengenerator 1.15.1
+Silbengenerator 1.15.2
 
 1. APK auf das Android-Handy herunterladen und oeffnen.
 2. Ist bereits eine APK ab Version 1.1.0 installiert: normal darueber installieren.
@@ -81,7 +81,7 @@ ist der Silbenmix moeglich; der reine Wortmodus braucht weitere Bausteine.
 Die gespeicherten Stufen, Zaehler, Timer, Belohnungsklang und Schriften
 bleiben erhalten. Alle Woerter und Spieldateien funktionieren offline.
 
-Nach der Installation steht unten auf der Startseite: Version 1.15.1.
+Nach der Installation steht unten auf der Startseite: Version 1.15.2.
 
 
 NEU: Auto-Bewertung im Spiel
@@ -136,3 +136,14 @@ Ab der L-Stufe (Kapitel 7) kommt "ist" als eigener Lesebaustein dazu.
 kleingeschrieben, zaehlt eine Silbe und ist einzeln abwaehlbar.
 Vollstaendige gespeicherte Standardauswahlen erhalten die Ergaenzung einmalig.
 Die neue APK ueber die vorhandene App installieren; gespeicherte Daten bleiben.
+
+
+NEU IN 1.15.2: DEUTLICHE RASPBERRY-RUECKMELDUNG
+Die Rueckmeldung steht direkt bei den Verbindungsschaltflaechen: Gruen erst
+nach vollstaendig erfolgreichem Abgleich, Rot bei einem Fehler. Der letzte
+erfolgreiche Zeitpunkt bleibt sichtbar. Ein gespeicherter Code allein
+bedeutet noch keinen bestaetigten Abgleich. Freigegebene Daten bleiben bei
+Verbindungsfehlern fuer den naechsten Versuch erhalten.
+Den vollstaendigen Code einschliesslich SILBEN1: kopieren. Der reine Code
+bleibt ebenfalls moeglich; normale Leerzeichen/Zeilenumbrueche sind erlaubt.
+Der Pi-Abgleich braucht die installierte Android-App und WLAN.
