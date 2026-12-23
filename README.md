@@ -15,16 +15,18 @@ Die gemeinsame Startseite unter https://blitzblickzahlen-simonbl778.simon-bl778.
 
 Eine große Silbenkette lesen, antippen und weiterlesen.
 
+**Neu in 1.15.3** – Mit **Fertig → Nicht speichern** kannst du eine Proberunde beenden, ohne den Lesestand zu verändern. Die bisherigen Runden und deine Einstellungen bleiben erhalten. Ein Update des Raspberry Pi ist dafür nicht nötig.
+
 ![Silbengenerator im Handy-Querformat](screenshots/silbengenerator-20261028.jpg)
 
 ## Spielen
 
 **Eigenständige Silbengenerator-App ohne ChatGPT-Anmeldung:**
-[APK direkt über die Spielseite herunterladen](https://silbengenerator-simonbl778.simon-bl778.chatgpt.site/downloads/silbengenerator-1.15.2.apk) ·
-[GitHub-Download](https://github.com/simonbl778/Games/raw/refs/heads/main/docs/downloads/silbengenerator-1.15.2.apk).
+[APK direkt über die Spielseite herunterladen](https://silbengenerator-simonbl778.simon-bl778.chatgpt.site/downloads/silbengenerator-1.15.3.apk) ·
+[GitHub-Download](https://github.com/simonbl778/Games/raw/refs/heads/main/docs/downloads/silbengenerator-1.15.3.apk).
 Diese Datei lässt sich auch auf OneDrive ablegen und per Link weitergeben.
 Die App funktioniert ab Android 8 und von Anfang an vollständig offline.
-Version 1.15.2 lässt sich mit derselben Signatur über bestehende APKs ab 1.1.x installieren. Die Auto-Bewertung akzeptiert exakt erkannte ganze Wörter auch ohne optionale Android-Zusatzwerte; eine aufklappbare Rückmeldung zeigt, was das Handy tatsächlich erkannt hat. Bereits enthalten sind die Silbenfarben in der Wortliste, ein höherer Wortanteil ab der T-Stufe 8, eine Gewichtung der jeweils neuen Lerninhalte und eine Prüfung auf noch unbekannte Lautverbindungen über Silbengrenzen hinweg. Ab Kapitel 7 sind passende Wort- und Endsilben sichtbar auswählbar und im vollständigen Standard enthalten. Die Wortübersicht im Startmenü bleibt erhalten: Die Anzahl passender Wörter aus dem Spielwortschatz und eine aufklappbare Liste von A bis Z berücksichtigen Lernstufe, gewählte Silben und Höchstzahl. Namen und Spitznamen zählen mit. Auf der Startseite steht **Version 1.15.2**.
+Version 1.15.3 lässt sich mit derselben Signatur über bestehende APKs ab 1.1.x installieren. Die Auto-Bewertung akzeptiert exakt erkannte ganze Wörter auch ohne optionale Android-Zusatzwerte; eine aufklappbare Rückmeldung zeigt, was das Handy tatsächlich erkannt hat. Bereits enthalten sind die Silbenfarben in der Wortliste, ein höherer Wortanteil ab der T-Stufe 8, eine Gewichtung der jeweils neuen Lerninhalte und eine Prüfung auf noch unbekannte Lautverbindungen über Silbengrenzen hinweg. Ab Kapitel 7 sind passende Wort- und Endsilben sichtbar auswählbar und im vollständigen Standard enthalten. Die Wortübersicht im Startmenü bleibt erhalten: Die Anzahl passender Wörter aus dem Spielwortschatz und eine aufklappbare Liste von A bis Z berücksichtigen Lernstufe, gewählte Silben und Höchstzahl. Namen und Spitznamen zählen mit. Auf der Startseite steht **Version 1.15.3**.
 
 Neu in 1.12.1: Bei 67, 100, 167, 200, 267, 300 … bestätigten Silben in einer Übung erscheint der bereitgestellte 6–7-Videoclip (rund fünf Sekunden). Anschließend geht die Übung automatisch weiter. Während des Videos und beim Wechsel in den Hintergrund pausieren Übungszeit und Tempomessung. Der sichtbare Zähler zählt weiterhin Silben. Das Video ist standardmäßig eingeschaltet und im Startmenü abwählbar. Die Tonoption gilt auch für das Video; ohne Ton bleibt es stumm. Clip und Wiedergabe funktionieren in der APK und nach vollständiger Offline-Speicherung der Web-App ohne Internet. Bei einem Wiedergabefehler geht die Übung weiter; „Weiterlesen“ überspringt den Clip jederzeit. Wird eine Schwelle innerhalb einer Aufgabe überschritten, erscheint der Clip nach dem Bestätigen dieser Aufgabe. Pro Schwelle erscheint er genau einmal. Der Silbenzähler beginnt mit jeder neuen Übung bei null.
 
@@ -68,7 +70,7 @@ Die Browseransicht in einer anderen App kann Installieren, Vollbild oder Drehen 
 - Die App zeigt beim erneuten Öffnen zuerst die Auswahl. Die zuletzt verwendete Höchstzahl ist lediglich vorausgewählt.
 - Die Schriftgröße passt sich an die Kettenlänge und den verfügbaren Platz an. Die Kette bleibt in einer Zeile.
 
-Im Silbengenerator gibt es keinen Zeitdruck, keine Punkte, keine Werbung und keine Spielerkonten. Ein leiser, abschaltbarer Klang begleitet bestätigte Ketten. Das Spiel selbst sendet keine Lern- oder Nutzungsdaten. Es speichert lokal nur die letzte Auswahl und Lernstufe und die Dateien für den Offlinebetrieb; das Hosting hat seine üblichen technischen Zugriffs- und ggf. Anmeldedaten.
+Im Silbengenerator gibt es keinen Zeitdruck, keine Punkte, keine Werbung und keine Spielerkonten. Ein leiser, abschaltbarer Klang begleitet bestätigte Ketten. Die Web-App speichert die letzte Auswahl, die Lernstufe und gespeicherte Leserunden lokal. Die Android-App kann freigegebene Runden mit dem eigenen Raspberry Pi abgleichen. Das Hosting hat seine üblichen technischen Zugriffs- und ggf. Anmeldedaten.
 
 ### Echte Wörter passend zur Lernstufe
 
@@ -226,7 +228,7 @@ npm run check
 - [GitHub: Eine Pages-Website erstellen](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
 - [MDN: Grenzen der Orientierungssperre](https://developer.mozilla.org/en-US/docs/Web/API/ScreenOrientation/lock)
 
-Games 1.1.0 · Silbengenerator 1.15.2 · Rechnen Rico 1 (1.4.0) · 20. Dezember 2026
+Games 1.1.0 · Silbengenerator 1.15.3 · Rechnen Rico 1 (1.4.0) · 23. Dezember 2026
 
 ## Lernstufen und Motivation ab Version 1.5.0
 
@@ -312,7 +314,13 @@ Unter „Erkennung ansehen“ lässt sich auf dem Handy die letzte Kombination a
 
 ## Persönlicher Lesegarten und Raspberry-Abgleich ab 1.15.0
 
-Vor dem Lesen wird Luis oder Viola ausgewählt. Lernstufe und Silbenauswahl bleiben je Kind erhalten. „Fertig“ (auch „Ändern“) beendet die Runde und bestätigt den Leser nochmals. „Nur hier speichern“ hält die Runde ausschließlich auf diesem Handy. Erst „Für Raspberry freigeben“ merkt sie für den geräteübergreifenden Abgleich vor; ohne Verbindung bleibt sie erhalten und wartet. Noch nicht mit „Weiter“ bestätigte Aufgaben und mit „Zurück“ zurückgenommene Aufgaben zählen nicht. Nach spätestens 2.000 Aufgaben wird eine Runde abgeschlossen.
+Vor dem Lesen wird Luis oder Viola ausgewählt. Lernstufe und Silbenauswahl bleiben je Kind erhalten. Nach **Fertig** oder **Ändern** kannst du den Namen für diese Runde korrigieren und wählen, was mit ihr geschieht.
+
+- **Nur hier speichern** speichert die Runde im Lesegarten auf diesem Gerät.
+- **Für Raspberry freigeben** speichert sie zusätzlich für den geräteübergreifenden Abgleich. Ohne Verbindung wartet sie auf dem Handy.
+- **Nicht speichern** verwirft ab 1.15.3 nur die aktuelle Runde. Sie zählt weder für die Lesesterne noch für die Tempoauswertung oder die Übungsauswahl. Sie wird auch später nicht übertragen. Die Auswahl im Namensfeld dieser Runde wird verworfen.
+
+Escape lässt die Entscheidung offen. Unbestätigte oder mit „Zurück“ zurückgenommene Aufgaben zählen nicht. Nach spätestens 2.000 Aufgaben erscheint die gleiche Auswahl.
 
 Der Kalender zeigt die Lesetage und pro 100 **am selben Tag** bestätigten Silben einen Stern, auch mehrere pro Tag. Dafür werden die abgeschlossenen Runden aller gekoppelten Handys zusammengezählt. Nicht volle Hunderter gehen nicht auf den nächsten Tag über. Der lokale Abschlusstag wird gespeichert und beim Abgleich nicht durch eine andere Zeitzone umgerechnet. „Meine Silben im Einzelnen“ zeigt Anzahl, geschätzte Zeit und Übungsstand pro Silbe. Die Zeit einer ganzen Aufgabe wird gleichmäßig auf ihre Silben verteilt: Sie ist ein Hinweis für die Übungsauswahl, kein Nachweis richtiger Aussprache oder individueller Silbenbeherrschung. Aufgaben über zehn Sekunden, sehr schnelle Klicks unter 200 Millisekunden und unterbrochene Aufgaben werden aus den Zeitschätzungen ausgeschlossen; bestätigte Silben zählen weiterhin zu den Sternen.
 

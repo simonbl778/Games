@@ -447,16 +447,31 @@ function finishPractice(){
   if(learningTasks.length){
     pendingFinish=buildSession({reader:learningReader,startedAt:learningStarted,finishedAt:new Date().toISOString(),levelId:learningLevel,practiceMode:learningMode,tasks:learningTasks});
     if(!pendingFinish){$('learning-status').textContent='Die Übung konnte nicht zusammengefasst werden. Die App bitte geöffnet lassen.';return;}
-    $('finish-reader').value=learningReader;$('finish-summary').textContent=`${session.count} Silben geschafft. Das war eine schöne Leserunde!`;
+    $('finish-reader').value=learningReader;
+    $('finish-summary').textContent=`${session.count} ${session.count===1?'Silbe':'Silben'} geschafft.`;
     $('finish-error').hidden=true;$('finish-dialog').showModal();
   }else{learningUi.render();void learningUi.sync.run();levelSelect.focus({preventScroll:true});}
+}
+function closeFinishedPractice(){
+  pendingFinish=null;
+  learningTasks.length=0;
+  completedTasks.length=0;
+  upcomingTasks.length=0;
+  session.reset();
+  $('finish-dialog').close();
+}
+function discardFinishedPractice(){
+  if(!pendingFinish)return;
+  closeFinishedPractice();
+  $('learning-status').textContent='Diese Runde wurde nicht gespeichert.';
+  levelSelect.focus({preventScroll:true});
 }
 function saveFinishedPractice(upload){
   if(!pendingFinish)return;
   const data={...pendingFinish,reader:$('finish-reader').value};
   const result=learningHistory.save(data,{upload});
   if(!result?.ok){$('finish-error').textContent='Speichern hat nicht geklappt. Bitte Speicherplatz prüfen. Deine Übung bleibt geöffnet; du kannst es erneut versuchen.';$('finish-error').hidden=false;return;}
-  pendingFinish=null;learningTasks.length=0;$('finish-dialog').close();
+  closeFinishedPractice();
   if(learningUi.reader!==data.reader){const input=form.querySelector(`input[name="reader"][value="${data.reader}"]`);input.checked=true;input.dispatchEvent(new Event('change',{bubbles:true}));}
   learningUi.saved(upload);levelSelect.focus({preventScroll:true});
 }
@@ -464,7 +479,9 @@ $('settings-button').addEventListener('click',finishPractice);
 $('finish-button').addEventListener('click',finishPractice);
 $('finish-local').addEventListener('click',()=>saveFinishedPractice(false));
 $('finish-upload').addEventListener('click',()=>saveFinishedPractice(true));
-$('finish-dialog').addEventListener('cancel',event=>{event.preventDefault();saveFinishedPractice(false);});
+$('finish-discard').addEventListener('click',discardFinishedPractice);
+// A dismiss gesture is neither consent to save nor a decision to discard.
+$('finish-dialog').addEventListener('cancel',event=>event.preventDefault());
 setInterval(()=>{if(game.hidden&&!document.hidden)void learningUi.sync.run();},45000);
 $('fullscreen-button').addEventListener('click', () => {
   if (document.fullscreenElement) {

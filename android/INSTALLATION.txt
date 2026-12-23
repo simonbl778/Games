@@ -1,4 +1,4 @@
-Silbengenerator 1.15.2
+Silbengenerator 1.15.3
 
 1. APK auf das Android-Handy herunterladen und oeffnen.
 2. Ist bereits eine APK ab Version 1.1.0 installiert: normal darueber installieren.
@@ -6,6 +6,12 @@ Silbengenerator 1.15.2
 3. Nur beim Wechsel von einer alten APK aus 1.0.x: alte App einmal deinstallieren.
 4. Falls Android fragt: der verwendeten App die Installation aus dieser Quelle erlauben.
 5. Schrift und Silbenlaenge waehlen, dann Lesen starten.
+
+NEU IN 1.15.3
+Mit "Fertig" und "Nicht speichern" kannst du eine Leserunde verwerfen.
+Sie erscheint weder auf dem Handy im Lesegarten noch beim Raspberry-Abgleich.
+Fruehere Runden und deine Einstellungen bleiben erhalten. Auf dem Raspberry Pi
+ist kein Update erforderlich.
 
 Neu: Bei 67, 100, 167, 200, 267, 300 ... gelesenen Silben erscheint der
 mitgelieferte 6-7-Clip (rund fuenf Sekunden) und danach die naechste Aufgabe.
@@ -81,7 +87,7 @@ ist der Silbenmix moeglich; der reine Wortmodus braucht weitere Bausteine.
 Die gespeicherten Stufen, Zaehler, Timer, Belohnungsklang und Schriften
 bleiben erhalten. Alle Woerter und Spieldateien funktionieren offline.
 
-Nach der Installation steht unten auf der Startseite: Version 1.15.2.
+Nach der Installation steht unten auf der Startseite: Version 1.15.3.
 
 
 NEU: Auto-Bewertung im Spiel
@@ -115,7 +121,7 @@ Die Spracherkennung des konkreten Handys kann weiterhin Fehler machen.
 
 NEU IN 1.15.0: PERSOENLICHER LESEGARTEN
 Vor dem Start Luis oder Viola auswaehlen. Nach dem Lesen "Fertig" waehlen:
-"Nur hier speichern" oder diese Runde "Fuer Raspberry freigeben".
+"Nur hier speichern", "Fuer Raspberry freigeben" oder ab 1.15.3 "Nicht speichern".
 Je 100 Silben pro Tag gibt es einen Stern, auch mehrere. Die Statistik zeigt
 Kalender und Silbenzaehler; lange/unterbrochene Aufgaben zaehlen nicht zum Tempo.
 Die Aufgabenauswahl wiederholt selten geuebte oder langsamere Silben oefter,
