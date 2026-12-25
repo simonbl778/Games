@@ -84,14 +84,16 @@
               <legend id="practice-mode-title">Wie üben wir?</legend>
               <div class="practice-select-wrap"><select id="practice-mode" name="practice-mode" aria-labelledby="practice-mode-title" aria-describedby="practice-mode-help">
                 <option value="auto">Passend zur Lernstufe</option>
-                <option value="words">Nur echte Wörter</option>
+                <option value="words">Einzelne Wörter</option>
+                <option value="sentences">Erste Sätze</option>
+                <option value="stories">Kleine Geschichten</option>
                 <option value="mixed">Wörter und Silbenketten</option>
               </select></div>
               <p id="practice-mode-help" class="level-help"></p>
             </fieldset>
             <fieldset>
-              <legend>Wie viele Silben<br> höchstens?</legend>
-              <p class="field-help" id="max-help">Eine Obergrenze: Kurze Wörter kommen weiterhin vor. Auch ein einzelner Vokal zählt als Silbe.</p>
+              <legend>Wie viele Silben<br> pro Wort höchstens?</legend>
+              <p class="field-help" id="max-help">Die Grenze gilt pro Wort, auch in Sätzen und Geschichten. Ein Satz darf insgesamt länger sein. Kurze Wörter bleiben dabei; Bilder zählen nicht mit.</p>
               <div class="number-options" aria-describedby="max-help">
                 <label class="number-option"><input type="radio" name="max-syllables" value="1"><span class="number-face"><span>1</span><span class="option-dots" aria-hidden="true">●</span></span></label>
                 <label class="number-option"><input type="radio" name="max-syllables" value="2"><span class="number-face"><span>2</span><span class="option-dots" aria-hidden="true">●●</span></span></label>
@@ -133,7 +135,7 @@
               <input id="alternate-colors" name="alternate-colors" type="checkbox" checked>
               <span><span class="color-option-title">Silben dezent einfärben</span><span class="color-option-detail">Dunkelgrün und dezentes Rot im Wechsel</span></span>
             </label>
-            <label class="color-option reward-option"><input id="reward-sound" type="checkbox" checked><span><span class="color-option-title">Belohnungen mit Ton</span><span class="color-option-detail">Ein fröhlicher Ton nach jeder Kette und Ton beim Video</span></span></label>
+            <label class="color-option reward-option"><input id="reward-sound" type="checkbox" checked><span><span class="color-option-title">Belohnungen mit Ton</span><span class="color-option-detail">Ein fröhlicher Ton nach jeder Lesekarte und Ton beim Video</span></span></label>
             <label class="color-option reward-option"><input id="reward-video-enabled" type="checkbox" checked><span><span class="color-option-title">Kleine Videobelohnung</span><span class="color-option-detail">Der 6–7-Clip bei 67, 100, 167, 200 … gelesenen Silben in einer Übung</span></span></label>
             <button class="start-button" id="start-button" type="submit"><span>Lesen starten</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
             <p class="landscape-note"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M17 10v4"/></svg> Am schönsten im Querformat</p>
@@ -144,21 +146,19 @@
           <p class="rotate-hint" id="rotate-hint"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="m2 8 3-3 3 3M5 5v8m17 3-3 3-3-3m3 3v-8"/></svg> Dreh dein Handy für größere Buchstaben.</p>
           <div class="reading-area" id="reading-area">
           <button id="chain-button" class="reading-card" type="button" aria-describedby="tap-hint">
-            <span class="reading-label" aria-hidden="true">Du kannst dir Zeit lassen.</span>
+            <span id="reading-label" class="reading-label" aria-hidden="true">Du kannst dir Zeit lassen.</span>
+            <span id="story-progress" class="story-progress" hidden></span>
             <span id="chain-text" class="chain-text" aria-live="off"></span>
-            <span id="speech-ready-note" class="speech-ready-note" aria-hidden="true" hidden>Bitte kurz warten …</span>
-            <span class="tap-hint" id="tap-hint"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 12V5a2 2 0 0 1 4 0v5l1-1a2 2 0 0 1 3 1 2 2 0 0 1 3 2v4a6 6 0 0 1-6 6h-1a5 5 0 0 1-4-2l-5-6a2 2 0 0 1 3-2l2 2"/></svg> Antippen für die nächste Kette</span>
+            <span class="tap-hint" id="tap-hint"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 12V5a2 2 0 0 1 4 0v5l1-1a2 2 0 0 1 3 1 2 2 0 0 1 3 2v4a6 6 0 0 1-6 6h-1a5 5 0 0 1-4-2l-5-6a2 2 0 0 1 3-2l2 2"/></svg> Antippen, wenn du fertig gelesen hast</span>
           </button>
           <button id="back-button" class="back-button" type="button" aria-label="Letzte Aufgabe zurücknehmen" title="Letzte Aufgabe zurücknehmen" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
           <div id="reward-preview" class="reward-preview" role="img" aria-label="Nach dieser Aufgabe kommt deine Videobelohnung" title="Nach dieser Aufgabe kommt deine Videobelohnung" hidden><img src="./media/six-seven-preview.jpg" alt="" width="72" height="72"></div>
           </div>
-          <div class="game-footer"><label class="auto-reading-option" for="auto-reading"><input id="auto-reading" type="checkbox" aria-describedby="auto-reading-status" disabled><span>Auto-Bewertung</span><span id="speech-indicator" class="speech-indicator" aria-hidden="true"></span></label><span id="practice-speed" class="practice-speed" aria-live="off" title="Geschätztes Tempo aus den letzten bis zu fünf bestätigten Aufgaben.">— Silben/min</span><div class="game-actions"><button id="finish-button" type="button" class="soft-button">Fertig ✓</button><button id="fullscreen-button" type="button" class="text-button" aria-label="Vollbild"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg><span>Vollbild</span></button></div></div>
-          <div class="speech-status-line"><p id="auto-reading-status" class="speech-status" role="status" aria-live="polite" aria-atomic="true">Nur bei „Nur echte Wörter“ verfügbar.</p><button id="speech-check-button" type="button" class="text-button" hidden>Erkennung prüfen</button></div>
-          <details id="speech-diagnostics" class="speech-diagnostics" hidden><summary>Erkennung ansehen</summary><div class="speech-diagnostics-content"><p id="speech-last-target">Noch kein Wort geprüft.</p><p id="speech-last-heard">Hier erscheint das vom Handy erkannte Wort.</p><p id="speech-last-result"></p><p class="speech-diagnostics-note">Nur auf diesem Handy angezeigt, nicht gespeichert.</p></div></details>
+          <div class="game-footer"><span class="reading-footer-note">Ganz in deinem Tempo.</span><span id="practice-speed" class="practice-speed" aria-live="off" title="Geschätztes Tempo aus den letzten bis zu fünf bestätigten Wortaufgaben. Sätze sind ohne Tempowertung.">— Silben/min</span><div class="game-actions"><button id="finish-button" type="button" class="soft-button">Fertig ✓</button><button id="fullscreen-button" type="button" class="text-button" aria-label="Vollbild"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg><span>Vollbild</span></button></div></div>
         </section>
       </main>
 
-      <footer class="app-footer" id="app-footer"><span>Neugierig bleiben. Weiterlesen.</span><div class="install-area"><span id="app-version">Version 1.15.4</span><span id="offline-status" role="status" aria-live="polite"></span><button id="install-button" type="button" class="text-button">Aufs Handy</button></div></footer>
+      <footer class="app-footer" id="app-footer"><span>Neugierig bleiben. Weiterlesen.</span><div class="install-area"><span id="app-version">Version 1.16.0</span><span id="offline-status" role="status" aria-live="polite"></span><button id="install-button" type="button" class="text-button">Aufs Handy</button></div></footer>
       <dialog id="finish-dialog" aria-labelledby="finish-title" aria-describedby="finish-summary finish-note">
         <div class="finish-heading">
           <div>

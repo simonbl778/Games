@@ -8,13 +8,13 @@ export class PracticeSession {
   stop(){this.pause();this.active=false;}
   activeMilliseconds(){return this.elapsed+(this.since===null?0:Math.max(0,this.now()-this.since));}
   beginTask(){if(this.active)this.taskStarted=this.activeMilliseconds();}
-  complete(syllables=1){
-    if(!Number.isInteger(syllables)||syllables<1||syllables>5)throw new RangeError('Eine Aufgabe besteht aus einer bis fünf Silben.');
+  complete(syllables=1,{timed=true}={}){
+    if(!Number.isInteger(syllables)||syllables<1||syllables>40)throw new RangeError('Eine Lesekarte besteht aus einer bis vierzig gedruckten Silben.');
     if(this.active&&this.since!==null){
       const elapsed=this.activeMilliseconds();
       this.count+=syllables;
-      this.tasks.push({syllables,elapsedMs:Math.max(0,elapsed-this.taskStarted)});
-      this.recent=this.tasks.slice(-5);
+      this.tasks.push({syllables,elapsedMs:Math.max(0,elapsed-this.taskStarted),timed});
+      this.recent=this.tasks.filter(task=>task.timed!==false).slice(-5);
       this.taskStarted=elapsed;
     }
     return this.count;
@@ -22,7 +22,7 @@ export class PracticeSession {
   undo(){
     if(!this.active||this.since===null||!this.tasks.length)return false;
     const task=this.tasks.pop();this.count-=task.syllables;
-    this.recent=this.tasks.slice(-5);this.beginTask();
+    this.recent=this.tasks.filter(task=>task.timed!==false).slice(-5);this.beginTask();
     return true;
   }
   snapshot(){
@@ -33,10 +33,15 @@ export class PracticeSession {
 }
 /** Reward at 67 and 100 syllables in each hundred, also when a task crosses it. */
 export function rewardMilestone(previous,total){
-  if(!Number.isSafeInteger(previous)||!Number.isSafeInteger(total)||previous<0||total<previous)return null;
-  const hundred=Math.floor(total/100)*100;
-  const milestone=total-hundred>=67?hundred+67:hundred;
-  return milestone>previous?milestone:null;
+  return rewardMilestones(previous,total)[0]??null;
+}
+export function rewardMilestones(previous,total){
+  if(!Number.isSafeInteger(previous)||!Number.isSafeInteger(total)||previous<0||total<previous)return [];
+  const result=[];
+  for(let hundred=Math.floor(previous/100)*100;hundred<=total;hundred+=100){
+    for(const milestone of [hundred+67,hundred+100])if(milestone>previous&&milestone<=total)result.push(milestone);
+  }
+  return result;
 }
 export function formatPracticeTime(milliseconds){
   const seconds=Math.floor(Math.max(0,milliseconds)/1000);

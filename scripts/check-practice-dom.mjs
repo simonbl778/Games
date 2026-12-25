@@ -37,6 +37,7 @@ async function open(saved,mode){
  window.matchMedia=()=>({matches:false});window.requestAnimationFrame=()=>1;window.cancelAnimationFrame=()=>{};
  Object.defineProperties(window.HTMLElement.prototype,{clientWidth:{get:()=>1000},clientHeight:{get:()=>400}});
  window.HTMLElement.prototype.getBoundingClientRect=()=>({width:200,height:120,left:0,right:200,top:0,bottom:120});
+ window.localStorage.setItem('silbengenerator.reading-material.version','1');
  window.localStorage.setItem('silbengenerator.reader','luis');
  if(saved)window.localStorage.setItem('silbengenerator.selection',saved);
  if(mode)window.localStorage.setItem('silbengenerator.practice-mode',mode);
@@ -80,7 +81,7 @@ try{
  catalogView.$('word-list-details').querySelector('summary').click();
  assert.equal(catalogView.$('word-list-details').open,true);
  const maxOne=catalogView.document.querySelector('[name="max-syllables"][value="1"]');maxOne.checked=true;maxOne.dispatchEvent(new catalogView.window.Event('change',{bubbles:true}));
- assert.equal(catalogView.$('word-count-summary').textContent,'3 passende Wörter');assert.equal(catalogView.$('word-count-limit').textContent,'bis zu 1 Silbe');
+ assert.equal(catalogView.$('word-count-summary').textContent,'3 passende Wörter');assert.equal(catalogView.$('word-count-limit').textContent,'bis zu 1 Silbe pro Wort');
  assert.deepEqual(catalogWords(),['am','im','um']);assert.equal(catalogView.$('word-list-details').open,true);
  for(const input of catalogView.document.querySelectorAll('[name="known-syllable"]'))input.checked=input.value==='um';
  catalogView.$('syllable-options').dispatchEvent(new catalogView.window.Event('change',{bubbles:true}));
@@ -151,6 +152,7 @@ try{
  }
  endRound(view);
  // Exercise the actual app event path, not just the generator, for every stage and maximum.
+ view.$('reward-video-enabled').checked=false;
  for(const level of LEVELS.filter(level=>level.number>=4))for(let maximum=1;maximum<=5;maximum++){
   const doc=view.document,w=view.window,$=view.$;
   $('level-select').value=level.id;$('level-select').dispatchEvent(new w.Event('change',{bubbles:true}));
@@ -171,26 +173,37 @@ try{
   assert.equal($('start-button').disabled,false);
   $('setup-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await flush();
   assert.equal($('game-screen').hidden,false);
-  assert.equal($('completed-count').textContent,'0');assert.equal($('practice-speed').textContent,'— Silben/min');
+  assert.equal($('completed-count').textContent,'0');
+  const isText=()=>['sentence','story'].includes($('chain-text').dataset.kind);
+  assert.equal($('practice-speed').textContent,isText()?'Sätze ohne Tempowertung':'— Silben/min');
   let gap=0,total=0,recent=[];
   for(let i=0;i<12;i++){
    const node=$('chain-text');
    assert.ok(!/mm/i.test(node.textContent),`${level.title}: ${node.textContent}`);
-   if(node.dataset.kind==='word'){
+   const text=isText();
+   if(text){
+    gap=0;
+    for(const element of node.querySelectorAll('.reading-word')){
+     const word=WORDS.find(word=>word.text.toLowerCase()===element.textContent.toLowerCase());assert.ok(word);
+     assert.ok(word.count<=maximum);assert.ok(word.syllables.every(part=>level.syllables.includes(part.toLowerCase())));
+    }
+   }else if(node.dataset.kind==='word'){
     gap=0;const word=WORDS.find(word=>word.text===node.textContent);assert.ok(word);
     assert.ok(word.syllables.every(part=>level.syllables.includes(part.toLowerCase())));
    }else gap++;
    assert.ok(gap<4,`${level.title}, maximum ${maximum}: too many random chains`);
-   const syllables=Number(node.dataset.syllableCount);total+=syllables;recent=[...recent,syllables].slice(-5);
+   const syllables=Number(node.dataset.syllableCount);total+=syllables;
+   if(!text)recent=[...recent,syllables].slice(-5);
    now+=300;$('chain-button').click();
    assert.equal($('completed-count').textContent,String(total));
-   const rate=Math.round(recent.reduce((sum,count)=>sum+count,0)*200/recent.length).toLocaleString('de-DE');
-   assert.equal($('practice-speed').textContent,`ca. ${rate} Silben/min`);
+   const rate=recent.length?`ca. ${Math.round(recent.reduce((sum,count)=>sum+count,0)*200/recent.length).toLocaleString('de-DE')} Silben/min`:'— Silben/min';
+   assert.equal($('practice-speed').textContent,isText()?'Sätze ohne Tempowertung':rate);
    assert.equal($('completed-label').textContent,total===1?'Silbe gelesen':'Silben gelesen');
   }
   assert.equal($('completed-count').textContent,String(total));
   endRound(view);
  }
+ view.$('reward-video-enabled').checked=true;
  // Practice mode changes the actual session and survives reopening.
  view.$('level-select').value='a08';view.$('level-select').dispatchEvent(new view.window.Event('change',{bubbles:true}));
  view.$('practice-mode').value='words';view.$('practice-mode').dispatchEvent(new view.window.Event('change',{bubbles:true}));

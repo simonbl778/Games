@@ -21,7 +21,7 @@ window.SilbenSync={status(token){emit({token,type:'status',configured:true});},s
  sent.push(...body.sessions);remote=[...new Map([...remote,...body.sessions].map(s=>[s.id,s])).values()];
  emit({token,type:'result',configured:true,result:{serverId:'test-pi',sessions:remote,accepted:body.sessions.map(s=>s.id)}});
 }};
-window.localStorage.setItem('silbengenerator.practice-mode','words');window.localStorage.setItem('silbengenerator.maximum','2');
+window.localStorage.setItem('silbengenerator.reading-material.version','1');window.localStorage.setItem('silbengenerator.practice-mode','words');window.localStorage.setItem('silbengenerator.maximum','2');
 window.localStorage.setItem('silbengenerator.selection',JSON.stringify({levelId:'a04',syllables:['ma'],version:3}));
 // Old explicit local-only history keeps its original privacy decision. New UI
 // rounds always queue, so this earlier record must be seeded through the store.

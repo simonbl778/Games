@@ -68,7 +68,7 @@ process.stdout.write(JSON.stringify(outputs));
                 if feature.startswith('max-') and actual > limit or feature.startswith('min-') and actual < limit:
                     return False
         return True
-    for width, height in [(1280,720),(960,540),(800,360),(390,844)]:
+    for width, height in [(1280,720),(1280,570),(960,540),(800,360),(390,844)]:
         matcher = cssselect2.Matcher()
         def add_rules(rules):
             for rule in rules:
@@ -158,11 +158,12 @@ process.stdout.write(JSON.stringify(outputs));
             assert computed[actions]['grid-column']==('2' if width<=500 else '3') and fullscreen.get('aria-label'), (prefix,'accessible fullscreen control beside finish')
             finish=root.xpath('//*[@id="finish-button"]')[0]
             assert finish.getparent() is actions and computed[finish]['min-height']=='34px',(prefix,'finish must remain available beside fullscreen')
-            auto=root.xpath('//*[@id="auto-reading"]')[0]
-            assert auto.getparent() is footer[0] and computed[footer[0]]['grid-column']=='1', (prefix,'optional reading checkbox must stay separate from the task button')
-            assert computed[footer[0]]['min-height']=='36px', (prefix,'accessible automatic reading toggle')
+            note=root.xpath('//*[@class="reading-footer-note"]')[0]
+            assert note.getparent() is footer and computed[note]['grid-column']=='1', (prefix,'quiet reading note belongs in the first footer column')
+            assert computed[note]['min-height']=='36px', (prefix,'footer has a stable readable height')
+            assert not root.xpath('//*[@id="auto-reading" or @id="speech-diagnostics"]'), (prefix,'retired speech controls must not remain')
             if width<=520:
-                assert computed[footer[0]]['display']=='flex' and computed[fullscreen[-1]]['display']=='none', (prefix,'narrow footer must keep the automatic reading toggle visible')
+                assert computed[fullscreen[-1]]['display']=='none', (prefix,'narrow footer keeps task controls compact')
             if case['model']!='print':
                 svg=target[0];assert computed[svg].get('stroke','none')=='none',(prefix,'icon outline leaked into word SVG',computed[svg].get('stroke'))
                 assert computed[svg]['width'].endswith('em') and computed[svg]['height']=='1.2em',prefix

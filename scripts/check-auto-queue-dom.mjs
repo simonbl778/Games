@@ -56,7 +56,7 @@ async function open(snapshot=null){
   if(snapshot){
     for(const[key,value]of Object.entries(snapshot))window.localStorage.setItem(key,value);
   }else{
-    window.localStorage.setItem('silbengenerator.practice-mode','words');window.localStorage.setItem('silbengenerator.maximum','2');
+    window.localStorage.setItem('silbengenerator.reading-material.version','1');window.localStorage.setItem('silbengenerator.practice-mode','words');window.localStorage.setItem('silbengenerator.maximum','2');
     window.localStorage.setItem('silbengenerator.selection',JSON.stringify({levelId:'a04',syllables:['ma'],version:3}));
     window.localStorage.setItem(HISTORY_KEY,JSON.stringify({version:1,sessions:[legacy],pending:[]}));
   }

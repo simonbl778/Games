@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderChain } from '../docs/silbengenerator/presentation.js';
+import { renderChain,renderReadingCard } from '../docs/silbengenerator/presentation.js';
 import { layoutSchoolChain } from '../docs/silbengenerator/school-script.js';
 
 function textElement() {
@@ -25,6 +25,35 @@ function withoutColors({ color, connection, ...shape }) {
   return { ...shape, connection };
 }
 const chain = { text: 'Momimuio', syllables: ['mo', 'mi', 'mu', 'i', 'o'], count: 5 };
+
+test('Sätze haben getrennte Wortgruppen, normale Wortabstände und Satzzeichen am Wort',()=>{
+ const element=textElement(),tokens=[
+  {kind:'word',text:'Mama',syllables:['Ma','ma'],count:2},
+  {kind:'word',text:'malt',syllables:['malt'],count:1},
+  {kind:'word',text:'mit',syllables:['mit'],count:1},
+  {kind:'word',text:'Timo',syllables:['Ti','mo'],count:2},{kind:'punctuation',text:'.'}];
+ for(const model of ['print','la','va']){
+  renderReadingCard(element,{kind:'sentence',tokens},true,model);
+  assert.equal(element.textContent,'Mama malt mit Timo.');assert.equal(element.children.length,7);
+  const words=element.children.filter(node=>node.className==='reading-unit').map(unit=>unit.children[0]);
+  assert.deepEqual(words.map(word=>word.attributes['data-syllable-count']),['2','1','1','2']);
+  if(model!=='print')for(const word of words){assert.equal(word.children[0].tag,'svg');assert.equal(word.children[0].children[1].children.length,3);}
+  assert.equal(element.classList.contains('school-script-run'),false);
+ }
+ renderReadingCard(element,{text:'Mama',syllables:['Ma','ma'],count:2},true);
+ assert.equal(element.classList.contains('reading-text'),false);assert.equal(element.textContent,'Mama');
+});
+
+test('nur feste lokale Bildsymbole erscheinen, mit zugänglichem Namen und ohne Lesesilben',()=>{
+ for(const id of ['house','ball','cat','sun','tree']){
+  const element=textElement();renderReadingCard(element,{kind:'sentence',tokens:[{kind:'picture',id,label:'Bildname'}]});
+  const picture=element.children[0].children[0];assert.equal(picture.attributes.role,'img');assert.equal(picture.attributes['aria-label'],'Bildname');
+  assert.equal(picture.attributes['data-syllable-count'],undefined);assert.equal(picture.children[0].tag,'svg');
+  assert.equal(picture.children[0].attributes['aria-hidden'],'true');assert.equal(picture.textContent,'');
+  assert.ok(picture.children[0].children.every(shape=>['path','circle'].includes(shape.tag)));
+ }
+ assert.throws(()=>renderReadingCard(textElement(),{kind:'sentence',tokens:[{kind:'picture',id:'external-url',label:'Bild'}]}),RangeError);
+});
 
 test('Druckschrift erhält echte Silbenfarben ohne Abstände oder neue Großbuchstaben', () => {
   const element = textElement();

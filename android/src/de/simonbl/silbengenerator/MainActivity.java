@@ -32,7 +32,6 @@ public final class MainActivity extends Activity {
     private FrameLayout container;
     private WebView webView;
     private RewardVideoPlayer rewardPlayer;
-    private SpeechReader speechReader;
     private ReadingSync readingSync;
     private View fullscreenView;
     private WebChromeClient.CustomViewCallback fullscreenCallback;
@@ -70,7 +69,6 @@ public final class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
-                if (speechReader != null) speechReader.interrupt();
                 if (readingSync != null) readingSync.cancelPending();
             }
 
@@ -97,7 +95,6 @@ public final class MainActivity extends Activity {
                 }
                 fullscreenView = view;
                 fullscreenCallback = callback;
-                if (speechReader != null) speechReader.interrupt();
                 webView.setVisibility(View.GONE);
                 container.addView(view, new FrameLayout.LayoutParams(-1, -1));
                 setFullscreen(true);
@@ -114,19 +111,12 @@ public final class MainActivity extends Activity {
             // Both arguments are generated locally: integer request and fixed event names.
             webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('silben-video',{detail:{token:" + token + ",state:'" + stateName + "'}}))", null);
         });
-        speechReader = new SpeechReader(this, detail -> {
-            if (!isTrustedPage()) return;
-            // Spoken text is serialized as JSON data, never as JavaScript code.
-            String encoded = JSONObject.quote(detail.toString()).replace("\u2028", "\\u2028").replace("\u2029", "\\u2029");
-            webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('silben-speech',{detail:JSON.parse(" + encoded + ")}))", null);
-        });
         readingSync = new ReadingSync(this, detail -> {
             if (!isTrustedPage()) return;
             String encoded = JSONObject.quote(detail.toString()).replace("\u2028", "\\u2028").replace("\u2029", "\\u2029");
             webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('silben-sync',{detail:JSON.parse(" + encoded + ")}))", null);
         });
         webView.addJavascriptInterface(new RewardBridge(), "SilbenReward");
-        webView.addJavascriptInterface(new SpeechBridge(), "SilbenSpeech");
         webView.addJavascriptInterface(new SyncBridge(), "SilbenSync");
         webView.loadUrl(START_URL);
     }
@@ -136,26 +126,12 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void play(int token, boolean muted, int syllables) {
             runOnUiThread(() -> {
                 if (!isTrustedPage()) return;
-                if (speechReader != null) speechReader.interrupt();
                 rewardPlayer.play(token, muted, syllables);
             });
         }
         @JavascriptInterface public void pause(int token) { runOnUiThread(() -> rewardPlayer.pause(token)); }
         @JavascriptInterface public void resume(int token) { runOnUiThread(() -> rewardPlayer.resume(token)); }
         @JavascriptInterface public void stop(int token) { runOnUiThread(() -> rewardPlayer.stop(token)); }
-    }
-
-    /** No text, audio, URLs or recognizer selection can be supplied by a page. */
-    public final class SpeechBridge {
-        @JavascriptInterface public void check(int token) {
-            runOnUiThread(() -> { if (isTrustedPage()) speechReader.check(token); });
-        }
-        @JavascriptInterface public void start(int token) {
-            runOnUiThread(() -> { if (isTrustedPage()) speechReader.start(token); });
-        }
-        @JavascriptInterface public void stop(int token) {
-            runOnUiThread(() -> { if (isTrustedPage()) speechReader.stop(token); });
-        }
     }
 
     /** Optional local statistics only; credentials remain in private native storage. */
@@ -276,7 +252,6 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
-        if (speechReader != null) speechReader.onPause();
         if (rewardPlayer != null) rewardPlayer.setForeground(false);
         webView.onPause();
         super.onPause();
@@ -287,25 +262,11 @@ public final class MainActivity extends Activity {
         super.onResume();
         if (webView != null) webView.onResume();
         if (rewardPlayer != null) rewardPlayer.setForeground(true);
-        if (speechReader != null) speechReader.onResume();
-    }
-
-    @Override
-    protected void onStop() {
-        if (speechReader != null) speechReader.onStop();
-        super.onStop();
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (speechReader != null) speechReader.onRequestPermissionsResult(requestCode, grantResults);
     }
 
     @Override
     protected void onDestroy() {
         if (readingSync != null) readingSync.destroy();
-        if (speechReader != null) speechReader.destroy();
         if (rewardPlayer != null) rewardPlayer.stop();
         container.removeAllViews();
         webView.destroy();

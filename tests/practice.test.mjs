@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PracticeSession,formatPracticeTime,formatReadingSpeed,rewardMilestone} from '../docs/silbengenerator/practice.js';
+import {PracticeSession,formatPracticeTime,formatReadingSpeed,rewardMilestone,rewardMilestones} from '../docs/silbengenerator/practice.js';
 import {LEVELS,getLevel,normalizeSelection,readSelection,saveSelection} from '../docs/silbengenerator/curriculum.js';
 
 test('erst Weiter zählt tatsächliche Silben: drei und zwei ergeben fünf',()=>{
@@ -103,9 +103,26 @@ test('Hintergrund und das Vorbereiten der nächsten Anzeige zählen nicht zur Le
 test('Nullzeit zeigt kein unendliches Tempo; ungültige Silbenzahlen verändern nichts',()=>{
  let time=0;const session=new PracticeSession(()=>time);session.start();session.complete(3);
  assert.equal(session.snapshot().count,3);assert.equal(session.snapshot().syllablesPerMinute,null);
- for(const value of [0,6,-1,1.5,NaN,Infinity,'3',null])assert.throws(()=>session.complete(value),RangeError);
+ for(const value of [0,41,-1,1.5,NaN,Infinity,'3',null])assert.throws(()=>session.complete(value),RangeError);
  assert.equal(session.snapshot().count,3);
  time=1000;session.complete(2);assert.ok(Number.isFinite(session.snapshot().syllablesPerMinute));
+});
+
+test('ein Satz zählt mehr als fünf gedruckte Silben einmal und bleibt aus dem Worttempo heraus',()=>{
+ let time=0;const session=new PracticeSession(()=>time);session.start();session.beginTask();time=1000;session.complete(2);
+ const pace=session.snapshot().syllablesPerMinute;
+ session.beginTask();time=16000;session.complete(12,{timed:false});
+ assert.equal(session.count,14);assert.equal(session.tasks.length,2);assert.equal(session.snapshot().syllablesPerMinute,pace);
+ assert.equal(session.undo(),true);assert.equal(session.count,2);assert.equal(session.tasks.length,1);
+ session.beginTask();time=18000;session.complete(40,{timed:false});assert.equal(session.count,42);
+ assert.equal(session.undo(),true);assert.equal(session.count,2);
+ const textOnly=new PracticeSession(()=>time);textOnly.start();textOnly.complete(8,{timed:false});assert.equal(textOnly.snapshot().syllablesPerMinute,null);
+});
+
+test('ein langer Satz erhält alle überquerten Belohnungen in Reihenfolge, die erste kommt zuerst',()=>{
+ assert.deepEqual(rewardMilestones(64,104),[67,100]);assert.equal(rewardMilestone(64,104),67);
+ assert.deepEqual(rewardMilestones(166,205),[167,200]);assert.deepEqual(rewardMilestones(100,140),[]);
+ assert.deepEqual(rewardMilestones(-1,40),[]);assert.deepEqual(rewardMilestones(67,67),[]);
 });
 
 test('Tempo bleibt ein gerundeter und gekennzeichneter Schätzwert',()=>{

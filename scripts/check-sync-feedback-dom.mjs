@@ -24,7 +24,7 @@ async function open({native=true,configured=false,sessions=[],pending=sessions.m
   const scrolls=[];window.HTMLElement.prototype.scrollIntoView=function(){scrolls.push(this.id);};
   Object.defineProperties(window.HTMLElement.prototype,{clientWidth:{get:()=>1000},clientHeight:{get:()=>400}});
   window.HTMLElement.prototype.getBoundingClientRect=()=>({width:200,height:120});
-  window.localStorage.setItem('silbengenerator.practice-mode','words');window.localStorage.setItem('silbengenerator.reader','luis');
+  window.localStorage.setItem('silbengenerator.reading-material.version','1');window.localStorage.setItem('silbengenerator.practice-mode','words');window.localStorage.setItem('silbengenerator.reader','luis');
   window.localStorage.setItem('silbengenerator.maximum','2');
   window.localStorage.setItem('silbengenerator.selection',JSON.stringify({levelId:'a04',syllables:['ma'],version:3}));
   window.localStorage.setItem('silbengenerator.learning-history.v1',JSON.stringify({version:1,sessions,pending}));
