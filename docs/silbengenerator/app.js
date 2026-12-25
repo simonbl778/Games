@@ -451,20 +451,19 @@ function finishPractice(){
     $('finish-error').hidden=true;$('finish-dialog').showModal();
   }else{learningUi.render();void learningUi.sync.run();levelSelect.focus({preventScroll:true});}
 }
-function saveFinishedPractice(upload){
+function saveFinishedPractice(){
   if(!pendingFinish)return;
   const data={...pendingFinish,reader:$('finish-reader').value};
-  const result=learningHistory.save(data,{upload});
+  const result=learningHistory.save(data,{upload:true});
   if(!result?.ok){$('finish-error').textContent='Speichern hat nicht geklappt. Bitte Speicherplatz prüfen. Deine Übung bleibt geöffnet; du kannst es erneut versuchen.';$('finish-error').hidden=false;return;}
   pendingFinish=null;learningTasks.length=0;$('finish-dialog').close();
   if(learningUi.reader!==data.reader){const input=form.querySelector(`input[name="reader"][value="${data.reader}"]`);input.checked=true;input.dispatchEvent(new Event('change',{bubbles:true}));}
-  learningUi.saved(upload);levelSelect.focus({preventScroll:true});
+  learningUi.saved();levelSelect.focus({preventScroll:true});
 }
 $('settings-button').addEventListener('click',finishPractice);
 $('finish-button').addEventListener('click',finishPractice);
-$('finish-local').addEventListener('click',()=>saveFinishedPractice(false));
-$('finish-upload').addEventListener('click',()=>saveFinishedPractice(true));
-$('finish-dialog').addEventListener('cancel',event=>{event.preventDefault();saveFinishedPractice(false);});
+$('finish-save').addEventListener('click',saveFinishedPractice);
+$('finish-dialog').addEventListener('cancel',event=>{event.preventDefault();saveFinishedPractice();});
 setInterval(()=>{if(game.hidden&&!document.hidden)void learningUi.sync.run();},45000);
 $('fullscreen-button').addEventListener('click', () => {
   if (document.fullscreenElement) {

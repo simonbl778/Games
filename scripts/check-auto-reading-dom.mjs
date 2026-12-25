@@ -48,7 +48,7 @@ async function open({mode='words',levelId='a04',native=true,available=true}={}){
   toggle(checked){$('auto-reading').checked=checked;$('auto-reading').dispatchEvent(new window.Event('change',{bubbles:true}));},
   result(text,extra={},token=speech.active){emit({token,type:'result',alternatives:[text],confidences:[.99],speechDurationMs:900,longestPauseMs:100,timingReliable:true,...extra});},
   endVideo(){window.dispatchEvent(new window.CustomEvent('silben-video',{detail:{token:video.token,state:'ended'}}));},
-  finish(){ $('settings-button').click();if($('finish-dialog').open)$('finish-local').click();tick(1000);}
+  finish(){ $('settings-button').click();if($('finish-dialog').open)$('finish-save').click();tick(1000);}
  };
  return view;
 }

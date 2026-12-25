@@ -7,9 +7,9 @@ const messages={unsupported:'Nur in der installierten Android-App (APK) verfügb
   'not-configured':'Noch kein Verbindungscode gespeichert. Füge den vollständigen Code vom Raspberry Pi ein.',
   ready:'Verbindungscode gespeichert; Abgleich noch nicht bestätigt.',
   pairing:'Verbindungscode wird geprüft und gespeichert. Bitte kurz warten.',
-  syncing:'Freigegebene Übungen und Lesestand werden mit deinem Raspberry Pi abgeglichen. Bitte kurz warten.',
-  synced:'Der gemeinsame Lesestand wurde vollständig übernommen. Alle freigegebenen Übungen sind auf dem Raspberry Pi angekommen.',
-  'wifi-required':'Verbinde das Handy mit dem WLAN deines Raspberry Pi. Freigegebene Übungen bleiben bis dahin hier gespeichert.',
+  syncing:'Vorgemerkte Übungen und Lesestand werden mit deinem Raspberry Pi abgeglichen. Bitte kurz warten.',
+  synced:'Der gemeinsame Lesestand wurde vollständig übernommen. Alle vorgemerkten Übungen sind auf dem Raspberry Pi angekommen.',
+  'wifi-required':'Verbinde das Handy mit dem WLAN deines Raspberry Pi. Vorgemerkte Übungen bleiben bis dahin hier gespeichert.',
   unreachable:'Raspberry Pi nicht erreichbar. Prüfe, ob er eingeschaltet ist und der Silbenserver im selben WLAN läuft. Deine Übungen bleiben hier gespeichert.',
   'pairing-invalid':'Der Verbindungscode ist ungültig. Kopiere ihn noch einmal vollständig vom Raspberry Pi, am besten mit SILBEN1: am Anfang.',
   'server-mismatch':'Server oder Zertifikat passen nicht zum gespeicherten Code. Übernimm den aktuellen Verbindungscode direkt von deinem Raspberry Pi.',
@@ -82,8 +82,8 @@ export class LearningUi {
     feedback.setAttribute('role',error?'alert':'status');feedback.setAttribute('aria-live',error?'assertive':'polite');
     feedback.setAttribute('aria-busy',String(busy));
     this.$('sync-feedback-title').textContent=`${icon?`${icon} `:''}${title}`;
-    this.$('sync-status').textContent=code==='synced'&&!success?'Weitere freigegebene Übungen warten noch auf einen vollständigen Abgleich.':messages[code];
-    this.$('sync-pending').textContent=pending?`${pending} freigegebene ${pending===1?'Übung wartet':'Übungen warten'} auf Abgleich.`:'Keine freigegebenen Übungen warten auf Übertragung.';
+    this.$('sync-status').textContent=code==='synced'&&!success?'Weitere vorgemerkte Übungen warten noch auf einen vollständigen Abgleich.':messages[code];
+    this.$('sync-pending').textContent=pending?`${pending} vorgemerkte ${pending===1?'Übung wartet':'Übungen warten'} auf Abgleich.`:'Keine vorgemerkten Übungen warten auf Übertragung.';
     const labels={unsupported:'Android-App nötig','not-configured':'Noch kein Abgleich',ready:'Code gespeichert',
       pairing:'Code wird geprüft …',syncing:'Abgleich läuft …',busy:'Bitte warten',synced:success?'✓ Abgeglichen':'Abgleich offen'};
     badge.textContent=error?'! Abgleich fehlgeschlagen':labels[code];
@@ -109,9 +109,9 @@ export class LearningUi {
     if(this.history.error)this.$('learning-status').textContent='Der Lesestand konnte hier nicht sicher geladen oder gespeichert werden. Bitte die App-Daten nicht löschen; der vorhandene Stand bleibt erhalten.';
     if(this.$('statistics-dialog').open)this.renderStatistics();
   }
-  saved(upload){
-    this.$('learning-status').textContent=upload?'Übung gespeichert und für den Raspberry-Abgleich freigegeben.':'Übung nur auf diesem Handy gespeichert.';
-    this.render();if(upload)void this.manualSync(()=>this.sync.run());
+  saved(){
+    this.$('learning-status').textContent='Übung gespeichert und für den automatischen Raspberry-Abgleich vorgemerkt.';
+    this.render();void this.sync.run();
   }
   moveMonth(direction){
     const next=new Date(this.month);next.setMonth(next.getMonth()+direction);

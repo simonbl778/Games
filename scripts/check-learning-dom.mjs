@@ -5,9 +5,9 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const {JSDOM}=await import(pathToFileURL(resolve(process.argv[2])).href);
 const game=resolve(process.argv[3]||'docs/silbengenerator');
-const {LearningHistory,validateSession}=await import(pathToFileURL(resolve(game,'learning-history.js')).href);
+const {LearningHistory,validateSession,buildSession}=await import(pathToFileURL(resolve(game,'learning-history.js')).href);
 const dom=new JSDOM(readFileSync(resolve(game,'index.html'),'utf8'),{url:'https://learning.invalid/silbengenerator/',pretendToBeVisual:true});
-const {window}=dom,{document}=window,$=id=>document.getElementById(id);let now=0,hidden=false,remote=[],sent=[];
+const {window}=dom,{document}=window,$=id=>document.getElementById(id);let now=0,hidden=false,wifi=false,remote=[],sent=[];
 document.fonts={async load(){return[{}];},addEventListener(){}};
 Object.defineProperty(document,'hidden',{get:()=>hidden,configurable:true});
 window.matchMedia=()=>({matches:false});window.requestAnimationFrame=()=>1;window.cancelAnimationFrame=()=>{};
@@ -16,13 +16,26 @@ window.HTMLMediaElement.prototype.play=()=>Promise.resolve();window.HTMLMediaEle
 Object.defineProperties(window.HTMLElement.prototype,{clientWidth:{get:()=>1000},clientHeight:{get:()=>400}});
 window.HTMLElement.prototype.getBoundingClientRect=()=>({width:200,height:120});
 const emit=detail=>window.dispatchEvent(new window.CustomEvent('silben-sync',{detail}));
-window.SilbenSync={status(token){emit({token,type:'status',configured:true});},sync(token,json){const body=JSON.parse(json);sent.push(...body.sessions);remote=[...new Map([...remote,...body.sessions].map(s=>[s.id,s])).values()];emit({token,type:'result',configured:true,result:{serverId:'test-pi',sessions:remote,accepted:body.sessions.map(s=>s.id)}});}};
+window.SilbenSync={status(token){emit({token,type:'status',configured:true});},sync(token,json){
+ const body=JSON.parse(json);if(!wifi){emit({token,type:'error',code:'wifi-required'});return;}
+ sent.push(...body.sessions);remote=[...new Map([...remote,...body.sessions].map(s=>[s.id,s])).values()];
+ emit({token,type:'result',configured:true,result:{serverId:'test-pi',sessions:remote,accepted:body.sessions.map(s=>s.id)}});
+}};
 window.localStorage.setItem('silbengenerator.practice-mode','words');window.localStorage.setItem('silbengenerator.maximum','2');
 window.localStorage.setItem('silbengenerator.selection',JSON.stringify({levelId:'a04',syllables:['ma'],version:3}));
+// Old explicit local-only history keeps its original privacy decision. New UI
+// rounds always queue, so this earlier record must be seeded through the store.
+const finishedYesterday=new Date();finishedYesterday.setDate(finishedYesterday.getDate()-1);
+const historical=buildSession({reader:'luis',id:'00000000-0000-4000-8000-000000000010',
+ startedAt:new Date(finishedYesterday.getTime()-1000).toISOString(),finishedAt:finishedYesterday.toISOString(),
+ levelId:'a04',practiceMode:'words',tasks:[{syllables:['mi'],elapsedMs:1000,timed:true,source:'manual'}]});
+assert.ok(historical);assert.equal(new LearningHistory({storage:window.localStorage}).save(historical,{upload:false}).ok,true);
 const originals=new Map();for(const [name,value] of Object.entries({window,document,navigator:window.navigator,FormData:window.FormData,getComputedStyle:window.getComputedStyle.bind(window),matchMedia:window.matchMedia,requestAnimationFrame:window.requestAnimationFrame,cancelAnimationFrame:window.cancelAnimationFrame,screen:{orientation:{}},localStorage:window.localStorage,performance:{now:()=>now},setInterval:()=>1,clearInterval:()=>{}})){originals.set(name,Object.getOwnPropertyDescriptor(globalThis,name));Object.defineProperty(globalThis,name,{value,writable:true,configurable:true});}
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 try{
  await import(pathToFileURL(resolve(game,'app.js')).href+'?learning-integration');await flush();
+ assert.equal($('finish-dialog').querySelectorAll('button').length,1);assert.equal($('finish-save').textContent,'Speichern');
+ assert.equal($('finish-local'),null);assert.equal($('finish-upload'),null);
  $('setup-form').dispatchEvent(new window.Event('submit',{cancelable:true}));await flush();assert.equal($('game-screen').hidden,true,'Reader is mandatory before starting.');
  const choose=reader=>{const radio=document.querySelector(`input[name="reader"][value="${reader}"]`);radio.checked=true;radio.dispatchEvent(new window.Event('change',{bubbles:true}));};
  const start=async()=>{$('reward-sound').checked=false;$('reward-video-enabled').checked=false;$('setup-form').dispatchEvent(new window.Event('submit',{cancelable:true}));await flush();assert.equal($('game-screen').hidden,false);};
@@ -31,14 +44,34 @@ try{
  next(500);now+=250;$('back-button').click();next(1000);
  for(let i=1;i<50;i++)next(i===1?15000:500);
  next(600);hidden=true;document.dispatchEvent(new window.Event('visibilitychange'));now+=30000;hidden=false;document.dispatchEvent(new window.Event('visibilitychange'));next(700);
- $('finish-button').click();assert.equal($('finish-dialog').open,true);assert.match($('finish-summary').textContent,/104 Silben/);assert.equal(sent.length,0,'Finish cannot send before consent.');$('finish-local').click();await flush();
- let history=new LearningHistory({storage:window.localStorage});const luis=history.list('luis');assert.equal(luis.length,1);assert.equal(luis[0].tasks.length,52);assert.equal(luis[0].tasks.filter(t=>!t.timed).length,2,'Long task and background interruption excluded from speed.');assert.equal(history.pending().length,0);assert.equal(sent.length,0,'Local-only practice is never uploaded.');
- assert.match($('learning-today').textContent,/104 Silben.*1 Stern/);$('statistics-button').click();assert.match($('statistics-total').textContent,/1 Lesestern/);assert.equal(document.querySelectorAll('.calendar-stars').length,1);assert.match($('syllable-statistics-rows').textContent,/ma104/);$('statistics-close').click();
- choose('viola');await start();next(800);$('settings-button').click();assert.equal($('finish-reader').value,'viola');$('finish-upload').click();await flush();await flush();
- history=new LearningHistory({storage:window.localStorage});assert.equal(history.list('viola').length,1);assert.equal(sent.length,1);assert.equal(sent[0].reader,'viola');assert.equal(history.pending().length,0);assert.equal(history.list('luis').length,1);
+ $('finish-button').click();assert.equal($('finish-dialog').open,true);assert.match($('finish-summary').textContent,/104 Silben/);
+ assert.equal(new LearningHistory({storage:window.localStorage}).list('luis').length,1,'A round is stored only when saved.');
+ $('finish-save').click();$('finish-save').click();await flush();
+ let history=new LearningHistory({storage:window.localStorage});const luis=history.list('luis').find(item=>item.id!==historical.id);
+ assert.equal(history.list('luis').length,2);assert.equal(luis.tasks.length,52);assert.equal(luis.tasks.filter(t=>!t.timed).length,2,'Long task and background interruption excluded from speed.');
+ assert.deepEqual(history.pending().map(item=>item.id),[luis.id]);assert.equal(sent.length,0,'Offline rounds wait on this phone.');
+ assert.equal($('finish-dialog').open,false);assert.equal($('pi-settings').open,false,'Finishing offline must not open Raspberry settings.');
+ assert.match($('learning-status').textContent,/gespeichert.*vorgemerkt/);
+ assert.match($('learning-today').textContent,/104 Silben.*1 Stern/);$('statistics-button').click();assert.match($('statistics-total').textContent,/1 Lesestern/);
+ assert.match($('statistics-total').textContent,/2 Lesetage/);
+ const sameMonth=finishedYesterday.getMonth()===new Date().getMonth()&&finishedYesterday.getFullYear()===new Date().getFullYear();
+ assert.equal(document.querySelectorAll('.calendar-stars').length,sameMonth?2:1,'Calendar keeps historical practice in its own month.');
+ assert.match($('syllable-statistics-rows').textContent,/ma104/);$('statistics-close').click();
+ choose('viola');await start();next(800);$('settings-button').click();assert.equal($('finish-reader').value,'viola');$('finish-save').click();await flush();await flush();
+ history=new LearningHistory({storage:window.localStorage});const viola=history.list('viola')[0];
+ assert.equal(history.list('viola').length,1);assert.equal(sent.length,0);assert.equal(history.pending().length,2);assert.equal(history.list('luis').length,2);
+ assert.equal($('pi-settings').open,false);assert.equal($('sync-feedback').classList.contains('is-success'),false);
+ assert.deepEqual(new LearningHistory({storage:window.localStorage}).pending().map(item=>item.id),[luis.id,viola.id],'Queued IDs survive reloading the store.');
+ wifi=true;window.dispatchEvent(new window.Event('online'));await flush();await flush();
+ history=new LearningHistory({storage:window.localStorage});assert.equal(history.pending().length,0);assert.equal(sent.length,2);
+ assert.deepEqual(new Set(sent.map(item=>item.id)),new Set([luis.id,viola.id]));
+ assert.equal($('pi-settings').open,false,'An automatic home-WLAN sync stays out of settings.');
  // Another phone's same-day work is merged exactly once and changes the stars.
- const other={...luis[0],id:'00000000-0000-4000-8000-000000000001',tasks:Array.from({length:48},()=>({...luis[0].tasks[0],syllables:['ma','ma']}))};assert.ok(validateSession(other));remote.push(other);
+ const other={...luis,id:'00000000-0000-4000-8000-000000000001',tasks:Array.from({length:48},()=>({...luis.tasks[0],syllables:['ma','ma']}))};assert.ok(validateSession(other));remote.push(other);
  $('pi-sync').click();await flush();await flush();$('pi-sync').click();await flush();await flush();
- choose('luis');assert.match($('learning-today').textContent,/200 Silben.*2 Sterne/);history=new LearningHistory({storage:window.localStorage});assert.equal(history.list('luis').length,2);assert.equal(sent.filter(s=>s.reader==='luis').length,0,'Remote sync must not authorize the local-only Luis session.');
- console.log('Actual app learning integration passed: required reader, undo, pause exclusion, local-only consent, two profiles, shared deduplication, daily multi-stars and per-syllable statistics. WiFi is simulated.');
+ choose('luis');assert.match($('learning-today').textContent,/200 Silben.*2 Sterne/);history=new LearningHistory({storage:window.localStorage});assert.equal(history.list('luis').length,3);
+ assert.equal(sent.filter(item=>item.id===historical.id).length,0,'Remote sync must not authorize an old local-only session.');
+ assert.equal(sent.filter(item=>item.id===luis.id).length,1);assert.equal(sent.filter(item=>item.id===viola.id).length,1);
+ assert.ok(history.list().some(item=>item.id===historical.id));
+ console.log('Actual app learning integration passed: required reader, undo, pause exclusion, single save, automatic offline queue, historical local-only privacy, two profiles, shared deduplication, daily multi-stars and per-syllable statistics. WiFi is simulated.');
 }finally{for(const[name,descriptor]of originals){if(descriptor)Object.defineProperty(globalThis,name,descriptor);else delete globalThis[name];}window.close();}

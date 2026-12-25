@@ -80,7 +80,7 @@ try{
   assert.equal(manual.$('sync-feedback').getAttribute('role'),'alert');
   assert.equal(manual.$('sync-feedback').classList.contains('is-error'),true);
   assert.match(manual.$('sync-status').textContent,/nicht erreichbar.*Silbenserver/);
-  assert.match(manual.$('sync-pending').textContent,/1 freigegebene Übung wartet/);
+  assert.match(manual.$('sync-pending').textContent,/1 vorgemerkte Übung wartet/);
   assert.equal(manual.history().pending().length,1);
   assert.equal(manual.document.activeElement,manual.$('sync-feedback'));assert.deepEqual(manual.scrolls,['sync-feedback']);
   assert.equal(manual.$('sync-feedback').textContent.includes(code),false);
@@ -124,7 +124,7 @@ try{
   const batches=await open({configured:true,sessions:Array.from({length:201},(_,index)=>session(index+10))});
   const first=batches.last('sync');assert.equal(first.body.sessions.length,200);batches.result(first);await flush();
   assert.equal(batches.history().pending().length,1);assert.equal(batches.$('sync-feedback').classList.contains('is-success'),false);
-  assert.match(batches.$('sync-pending').textContent,/1 freigegebene Übung wartet/);
+  assert.match(batches.$('sync-pending').textContent,/1 vorgemerkte Übung wartet/);
   const second=batches.last('sync');assert.equal(second.body.sessions.length,1);
   batches.result(second,[...first.body.sessions,...second.body.sessions]);await flush();
   assert.equal(batches.$('sync-feedback').classList.contains('is-success'),true);assert.equal(batches.scrolls.length,0);

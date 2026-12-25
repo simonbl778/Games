@@ -1,4 +1,4 @@
-Silbengenerator 1.15.2
+Silbengenerator 1.15.3
 
 1. APK auf das Android-Handy herunterladen und oeffnen.
 2. Ist bereits eine APK ab Version 1.1.0 installiert: normal darueber installieren.
@@ -81,7 +81,7 @@ ist der Silbenmix moeglich; der reine Wortmodus braucht weitere Bausteine.
 Die gespeicherten Stufen, Zaehler, Timer, Belohnungsklang und Schriften
 bleiben erhalten. Alle Woerter und Spieldateien funktionieren offline.
 
-Nach der Installation steht unten auf der Startseite: Version 1.15.2.
+Nach der Installation steht unten auf der Startseite: Version 1.15.3.
 
 
 NEU: Auto-Bewertung im Spiel
@@ -147,3 +147,12 @@ Verbindungsfehlern fuer den naechsten Versuch erhalten.
 Den vollstaendigen Code einschliesslich SILBEN1: kopieren. Der reine Code
 bleibt ebenfalls moeglich; normale Leerzeichen/Zeilenumbrueche sind erlaubt.
 Der Pi-Abgleich braucht die installierte Android-App und WLAN.
+
+
+NEU IN 1.15.3: NUR NOCH EIN SPEICHERKNOPF
+Nach "Fertig" den Leser bestaetigen und einmal speichern. Jede neue Runde
+wird lokal gesichert und automatisch fuer den Raspberry-Abgleich vorgemerkt.
+Ohne Heim-WLAN wartet sie auf diesem Handy. Spaeter im Heim-WLAN die App
+oeffnen; der Abgleich erfolgt automatisch. Die App muss dafuer geoeffnet sein.
+Frueher ausdruecklich nur lokal gespeicherte Runden bleiben lokal.
+Bestehende Pi-Kopplung, Lesedaten und Sterne bleiben beim APK-Update erhalten.
