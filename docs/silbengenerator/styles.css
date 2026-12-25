@@ -218,3 +218,30 @@ dialog .eyebrow{font-size:9px;padding-right:18px}
 .game-actions{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0}.game-actions .text-button{white-space:nowrap}
 @media(max-width:520px){.game-actions #fullscreen-button span{display:none}}
 @media(max-width:500px){.game-footer{grid-template-columns:1fr auto;gap:2px 6px}.game-footer .practice-speed{grid-column:1 / -1;grid-row:2;text-align:center}.game-actions{grid-column:2;gap:7px}.auto-reading-option{font-size:.75rem}}
+
+/* Round summary and the three explicit choices after reading. */
+#finish-dialog{max-width:620px;max-height:calc(100dvh - 24px);overflow:auto;padding:24px}
+.finish-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#finish-title{margin:0 0 4px}
+#finish-summary{margin:0;color:var(--green);font-size:16px}
+.finish-profile{display:flex;align-items:center;gap:10px;font-size:14px}
+#finish-dialog #finish-reader{width:auto;min-width:100px;margin:0;font-size:16px}
+#finish-note{border-top:1px solid var(--line);margin:18px 0 0;padding-top:14px;color:#515e54}
+#finish-dialog .learning-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#finish-dialog button{justify-content:center;min-height:48px;white-space:normal;font-size:14px;font-weight:600;line-height:1.35;padding:10px 8px}
+#finish-dialog button svg{display:block;width:20px;height:20px;margin:0}
+#finish-discard{background:var(--white);border-color:#d6b7ac;color:#8b4235}
+#finish-dialog button:active{filter:brightness(.93)}
+@media(max-width:459px),(max-width:600px) and (min-height:461px){
+  #finish-dialog{padding:20px}
+  .finish-heading{display:block}
+  .finish-profile{margin-top:14px;justify-content:space-between}
+  #finish-dialog #finish-reader{width:55%}
+  #finish-dialog .learning-actions{grid-template-columns:1fr}
+  #finish-dialog button{justify-content:flex-start;gap:10px;padding-left:16px}
+}
+@media(max-height:460px){
+  #finish-dialog{padding:16px 20px}
+  #finish-note{margin-top:12px;padding-top:8px}
+  #finish-dialog .learning-actions{margin-top:8px}
+}

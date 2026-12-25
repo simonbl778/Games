@@ -37,6 +37,7 @@ async function open(saved,mode){
  window.matchMedia=()=>({matches:false});window.requestAnimationFrame=()=>1;window.cancelAnimationFrame=()=>{};
  Object.defineProperties(window.HTMLElement.prototype,{clientWidth:{get:()=>1000},clientHeight:{get:()=>400}});
  window.HTMLElement.prototype.getBoundingClientRect=()=>({width:200,height:120,left:0,right:200,top:0,bottom:120});
+ window.localStorage.setItem('silbengenerator.reader','luis');
  if(saved)window.localStorage.setItem('silbengenerator.selection',saved);
  if(mode)window.localStorage.setItem('silbengenerator.practice-mode',mode);
  for(const [name,value] of Object.entries({window,document,navigator:window.navigator,FormData:window.FormData,getComputedStyle:window.getComputedStyle.bind(window),matchMedia:window.matchMedia,requestAnimationFrame:window.requestAnimationFrame,cancelAnimationFrame:window.cancelAnimationFrame,screen:{orientation:{}},localStorage:window.localStorage,performance:{now:()=>now},AudioContext,setInterval:callback=>{intervals.push(callback);return intervals.length;},clearInterval:()=>{}}))global(name,value);
@@ -50,6 +51,11 @@ function videoEvent(view,state){
  else view.$('reward-video').dispatchEvent(new view.window.Event(state));
 }
 function skipReward(view){if(view.window.nativeRewardVisible)videoEvent(view,'ended');else view.$('close-reward').click();}
+function endRound(view){
+ view.$('settings-button').click();
+ if(view.$('finish-dialog').open)view.$('finish-discard').click();
+ assert.equal(view.window.localStorage.getItem('silbengenerator.learning-history.v1'),null);
+}
 const originalRandom=Math.random;
 try{
  Math.random=()=>0.75;
@@ -86,7 +92,7 @@ try{
  $('level-select').value='a06';$('level-select').dispatchEvent(new window.Event('change',{bubbles:true}));
  for(const input of view.document.querySelectorAll('[name="known-syllable"]'))input.checked=['ma','me'].includes(input.value);
  $('syllable-options').dispatchEvent(new window.Event('change',{bubbles:true}));
- const saved=window.localStorage.getItem('silbengenerator.selection');assert.deepEqual(JSON.parse(saved),{levelId:'a06',syllables:['ma','me'],version:3});
+ const saved=window.localStorage.getItem('silbengenerator.selection.luis');assert.deepEqual(JSON.parse(saved),{levelId:'a06',syllables:['ma','me'],version:4});
  $('select-no-syllables').click();assert.equal($('start-button').disabled,true);assert.equal($('selection-error').hidden,false);
  $('practice-mode').value='words';$('practice-mode').dispatchEvent(new window.Event('change',{bubbles:true}));
  view.document.querySelector('[name="known-syllable"][value="e"]').checked=true;
@@ -110,8 +116,8 @@ try{
  hidden=false;view.document.dispatchEvent(new window.Event('visibilitychange'));now+=2000;intervals.at(-1)();assert.equal($('elapsed-time').textContent,'01:07');
  assert.equal($('practice-speed').textContent,`ca. ${firstCount*60} Silben/min`,'Only completed tasks enter the rate.');
  $('chain-button').click();assert.equal($('completed-count').textContent,String(firstCount+secondCount));assert.equal($('practice-speed').textContent,`ca. ${Math.round((firstCount+secondCount)*60000/67000)} Silben/min`);
- $('settings-button').click();assert.equal($('practice-clock').hidden,true);assert.equal($('setup-screen').hidden,false);
- const persisted=window.localStorage.getItem('silbengenerator.selection');
+ endRound(view);assert.equal($('practice-clock').hidden,true);assert.equal($('setup-screen').hidden,false);
+ const persisted=window.localStorage.getItem('silbengenerator.selection.luis');
  view=await open(persisted);assert.equal(view.$('level-select').value,'a06');assert.deepEqual([...view.document.querySelectorAll('[name="known-syllable"]:checked')].map(n=>n.value),['ma','e']);
  assert.equal(view.$('practice-count').hidden,true);
  let readyFont,query;
@@ -120,7 +126,7 @@ try{
  assert.equal(query,'400 48px "FibelNord"');assert.equal(view.$('game-screen').hidden,true);assert.equal(view.$('start-button').disabled,true);
  readyFont([{}]);await flush();
  assert.equal(view.$('completed-count').textContent,'0');assert.equal(view.$('elapsed-time').textContent,'00:00');assert.equal(view.$('chain-text').querySelector('svg'),null);
- view.$('settings-button').click();
+ endRound(view);
  view.document.fonts.load=async()=>[{}];
  // Reproduce the reported one-syllable Mumm bug through the actual setup form.
  view.$('level-select').value='a04';view.$('level-select').dispatchEvent(new view.window.Event('change',{bubbles:true}));
@@ -143,7 +149,7 @@ try{
   if(node.dataset.kind==='word')assert.equal(node.textContent,'um');
   now+=300;view.$('chain-button').click();
  }
- view.$('settings-button').click();
+ endRound(view);
  // Exercise the actual app event path, not just the generator, for every stage and maximum.
  for(const level of LEVELS.filter(level=>level.number>=4))for(let maximum=1;maximum<=5;maximum++){
   const doc=view.document,w=view.window,$=view.$;
@@ -183,23 +189,23 @@ try{
    assert.equal($('completed-label').textContent,total===1?'Silbe gelesen':'Silben gelesen');
   }
   assert.equal($('completed-count').textContent,String(total));
-  $('settings-button').click();
+  endRound(view);
  }
  // Practice mode changes the actual session and survives reopening.
  view.$('level-select').value='a08';view.$('level-select').dispatchEvent(new view.window.Event('change',{bubbles:true}));
  view.$('practice-mode').value='words';view.$('practice-mode').dispatchEvent(new view.window.Event('change',{bubbles:true}));
  view.$('setup-form').dispatchEvent(new view.window.Event('submit',{bubbles:true,cancelable:true}));await flush();
  for(let i=0;i<20;i++){assert.equal(view.$('chain-text').dataset.kind,'word');now+=300;view.$('chain-button').click();}
- view.$('settings-button').click();
+ endRound(view);
  const storedMode=view.window.localStorage.getItem('silbengenerator.practice-mode');assert.equal(storedMode,'words');
- view=await open(view.window.localStorage.getItem('silbengenerator.selection'),storedMode);assert.equal(view.$('practice-mode').value,'words');
+ view=await open(view.window.localStorage.getItem('silbengenerator.selection.luis'),storedMode);assert.equal(view.$('practice-mode').value,'words');
  view.$('practice-mode').value='mixed';view.$('practice-mode').dispatchEvent(new view.window.Event('change',{bubbles:true}));
  view.$('level-select').value='b01';view.$('level-select').dispatchEvent(new view.window.Event('change',{bubbles:true}));
  const five=view.document.querySelector('[name="max-syllables"][value="5"]');five.checked=true;five.dispatchEvent(new view.window.Event('change',{bubbles:true}));
  view.$('setup-form').dispatchEvent(new view.window.Event('submit',{bubbles:true,cancelable:true}));await flush();
  let mixedChain=false;
  for(let i=0;i<20;i++){if(view.$('chain-text').dataset.kind==='syllables'){mixedChain=true;assert.ok(Number(view.$('chain-text').dataset.syllableCount)<=3);}now+=300;view.$('chain-button').click();}
- assert.ok(mixedChain);view.$('settings-button').click();
+ assert.ok(mixedChain);endRound(view);
  // The reward follows the visible syllable total, even if a chain crosses 67 or 100.
  view.$('level-select').value='a01';view.$('level-select').dispatchEvent(new view.window.Event('change',{bubbles:true}));
  for(const input of view.document.querySelectorAll('[name="known-syllable"]'))input.checked=input.value==='mu';
@@ -238,18 +244,18 @@ try{
  }
  assert.deepEqual(shown,targets);assert.equal(videoPlays,playsBefore+targets.length+1+(nativeMode?1:0));
  assert.equal(view.$('elapsed-time').textContent,'02:30');assert.equal(view.$('practice-speed').textContent,'ca. 120 Silben/min');
- view.$('settings-button').click();view.$('reward-sound').checked=false;
+ endRound(view);view.$('reward-sound').checked=false;
  view.$('setup-form').dispatchEvent(new view.window.Event('submit',{bubbles:true,cancelable:true}));await flush();
  assert.equal(view.$('completed-count').textContent,'0');
  for(let i=0;i<34;i++){now+=1000;view.$('chain-button').click();}
  assert.equal(rewardVisible(view),true);assert.equal(view.$('reward-title').textContent,'67 Silben geschafft!');assert.equal(view.$('reward-video').muted,true);
  videoEvent(view,'error');if(nativeMode)videoEvent(view,'ended');assert.equal(rewardVisible(view),false);
- view.$('settings-button').click();view.$('reward-video-enabled').checked=false;
+ endRound(view);view.$('reward-video-enabled').checked=false;
  const withoutVideo=videoPlays;
  view.$('setup-form').dispatchEvent(new view.window.Event('submit',{bubbles:true,cancelable:true}));await flush();
  for(let i=0;i<101;i++){assert.equal(view.$('reward-preview').hidden,true);now+=1000;view.$('chain-button').click();}
  assert.equal(videoPlays,withoutVideo);assert.equal(rewardVisible(view),false);assert.equal(view.$('completed-count').textContent,'202');
- view.$('settings-button').click();view.$('reward-video-enabled').checked=true;
+ endRound(view);view.$('reward-video-enabled').checked=true;
  // Exact hits behave the same as crossings, and restarting resets all rewards.
  const single=view.document.querySelector('[name="max-syllables"][value="1"]');single.checked=true;single.dispatchEvent(new view.window.Event('change',{bubbles:true}));
  view.$('setup-form').dispatchEvent(new view.window.Event('submit',{bubbles:true,cancelable:true}));await flush();
@@ -262,7 +268,7 @@ try{
  const rewardedPlays=videoPlays;
  view.$('back-button').click();assert.equal(view.$('completed-count').textContent,'99');assert.equal(view.$('reward-preview').hidden,true);
  now+=1000;view.$('chain-button').click();assert.equal(view.$('completed-count').textContent,'100');assert.equal(rewardVisible(view),false);assert.equal(videoPlays,rewardedPlays,'Undo/redo does not replay a rewarded milestone.');
- view.$('settings-button').click();
+ endRound(view);
  // Undo restores the exact former word and the exact following task, with no extra random draw.
  view.$('level-select').value='a08';view.$('level-select').dispatchEvent(new view.window.Event('change',{bubbles:true}));
  view.$('practice-mode').value='words';view.$('practice-mode').dispatchEvent(new view.window.Event('change',{bubbles:true}));
@@ -277,7 +283,7 @@ try{
  now+=250;view.$('back-button').click();assert.equal(view.$('chain-text').textContent,firstWord);assert.equal(view.$('completed-count').textContent,'0');assert.equal(view.$('back-button').disabled,true);assert.equal(view.$('practice-speed').textContent,'— Silben/min');
  now+=1000;view.$('chain-button').click();assert.equal(view.$('chain-text').textContent,secondWord);assert.equal(view.$('completed-count').textContent,String(firstSyllables));
  now+=1000;view.$('chain-button').click();assert.equal(view.$('chain-text').textContent,thirdWord);assert.equal(view.$('completed-count').textContent,String(firstSyllables+secondSyllables));
- view.$('settings-button').click();
+ endRound(view);
  console.log(`${nativeMode?'Native bridge':'Web'} mode`);
  console.log('Actual app DOM passed: chapter/word/font behavior, 67/100/167/200/267/300-syllable milestones and crossings, warning photo before the correct task, native bridge auto-start or web playback, background pause, exact undo/redo, syllable refunds, no repeated milestone, skip/error/mute. Player hardware is mocked.');
 }finally{
